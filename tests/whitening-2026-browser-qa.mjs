@@ -562,7 +562,7 @@ try {
         contentSections:["causes","options","journey","suitability","team","reviews","visit","faq","consultation"].map(id=>Boolean(document.getElementById(id))),
         visitSection:(()=>{
           const section=document.getElementById("visit"),panel=section?.querySelector(".visit-layout"),mapStage=section?.querySelector(".visit-map-stage"),info=section?.querySelector(".visit-info-panel"),link=section?.querySelector("[data-visit-map-link]"),image=section?.querySelector("[data-visit-map-image]");
-          return {present:Boolean(section&&panel&&mapStage&&info),heading:section?.querySelector("#visit-title")?.innerText.trim()||"",identity:info?.querySelector("h3")?.innerText.trim()||"",city:section?.innerText.includes("الرياض"),country:section?.innerText.includes("المملكة العربية السعودية"),mapImageSrc:image?.getAttribute("src")||"",mapImageAlt:image?.getAttribute("alt")||"",mapImageLoading:image?.getAttribute("loading")||"",mapImageWidth:image?.getAttribute("width")||"",mapImageHeight:image?.getAttribute("height")||"",mapLink:link?.getAttribute("href")||"",mapTarget:link?.getAttribute("target")||"",mapRel:link?.getAttribute("rel")||"",mapIframeCount:section?.querySelectorAll("iframe").length||0,note:section?.querySelector(".visit-note")?.innerText.trim()||"",horizontalOverflow:section?section.scrollWidth>section.clientWidth:false};
+          return {present:Boolean(section&&panel&&mapStage&&info),heading:section?.querySelector("#visit-title")?.innerText.trim()||"",identity:info?.querySelector("h3")?.innerText.trim()||"",city:section?.innerText.includes("الرياض"),country:section?.innerText.includes("المملكة العربية السعودية"),mapImageSrc:image?.getAttribute("src")||"",mapImageAlt:image?.getAttribute("alt")||"",mapImageLoading:image?.getAttribute("loading")||"",mapImageWidth:image?.getAttribute("width")||"",mapImageHeight:image?.getAttribute("height")||"",mapLink:link?.getAttribute("href")||"",mapTarget:link?.getAttribute("target")||"",mapRel:link?.getAttribute("rel")||"",mapIframeCount:section?.querySelectorAll("iframe").length||0,note:section?.querySelector(".visit-note")?.innerText.trim()||"",locationDetails:section?.querySelector(".visit-location-details")?.innerText.trim()||"",horizontalOverflow:section?section.scrollWidth>section.clientWidth:false};
         })(),
         journeyStepCount:document.querySelectorAll("#journey .journey-step").length,
         journeyListTag:document.querySelector("#journey .journey-grid")?.tagName||"",
@@ -573,7 +573,7 @@ try {
           comparisonDetails:[...document.querySelectorAll("#options .option-card")].map(card=>card.querySelectorAll(".option-detail").length),
           feeQuestions:document.querySelectorAll("#options .fee-checklist li").length,
           decisionItems:document.querySelectorAll("#suitability .decision-check-item").length,
-          visitReminders:document.querySelectorAll("#visit .visit-prep-list li").length,
+          visitLocationDetails:document.querySelectorAll("#visit .visit-location-details li").length,
           optionsOverflow:(()=>{const el=document.querySelector("#options");return Boolean(el&&el.scrollWidth>el.clientWidth)})(),
           feeOverflow:(()=>{const el=document.querySelector("#options .fee-panel");return Boolean(el&&el.scrollWidth>el.clientWidth)})(),
           decisionOverflow:(()=>{const el=document.querySelector("#suitability .decision-checklist");return Boolean(el&&el.scrollWidth>el.clientWidth)})(),
@@ -1407,19 +1407,19 @@ try {
     assert.ok(state.contentSections.every(Boolean), `${vp.name}: one or more educational sections are missing`);
     assert.deepEqual(state.pageSectionOrder, ["top","causes","options","journey","suitability","team","reviews","visit","faq","consultation"], `${vp.name}: page sections are missing or not in the approved patient-journey order`);
      assert.equal(state.visitSection.present,true,`${vp.name}: Riyadh location section is missing`);
-     assert.equal(state.visitSection.heading,"خطّط لزيارتك إلى رُواء",`${vp.name}: patient-facing location heading is incorrect`);
+     assert.equal(state.visitSection.heading,"موقع رُواء في قلب الرياض",`${vp.name}: central Riyadh location heading is incorrect`);
      assert.equal(state.visitSection.city,true,`${vp.name}: location city must be Riyadh`);
      assert.equal(state.visitSection.country,true,`${vp.name}: location country is incorrect`);
      assert.equal(state.visitSection.mapImageSrc,"assets/riyadh-schematic-map.svg",`${vp.name}: visit artwork must use the committed local SVG asset`);
 
-     assert.ok(state.visitSection.mapImageAlt.includes("رسم توضيحي مستوحى من شبكة شوارع مدينة الرياض"),`${vp.name}: illustration alt text must disclose that it is not a real map`);
+     assert.ok(state.visitSection.mapImageAlt.includes("رسم توضيحي تجريدي لنطاق حي العليا")&&state.visitSection.mapImageAlt.includes("لا يحدد موقع مبنى"),`${vp.name}: schematic area artwork must not claim to pinpoint a clinic building`);
      assert.equal(state.visitSection.mapImageLoading,"lazy",`${vp.name}: location map image must load lazily`);
      assert.deepEqual([state.visitSection.mapImageWidth,state.visitSection.mapImageHeight],["1200","720"],`${vp.name}: map image dimensions must reserve layout space`);
-     assert.ok(state.visitSection.mapLink.startsWith("https://www.google.com/maps/search/?api=1&query=Riyadh"),`${vp.name}: external action must search for Riyadh, not navigate to a clinic pin`);
+     assert.ok(state.visitSection.mapLink.startsWith("https://www.google.com/maps/search/?api=1&query=Olaya+Street%2C+Al+Olaya"),`${vp.name}: external action must search the selected central Riyadh street without implying a clinic pin`);
       assert.equal(state.visitSection.mapTarget,"_blank",`${vp.name}: Google Maps city search must open in a new tab`);
       assert.ok(state.visitSection.mapRel.includes("noopener")&&state.visitSection.mapRel.includes("noreferrer"),`${vp.name}: external link safety attributes missing`);
       assert.equal(state.visitSection.mapIframeCount,0,`${vp.name}: the static image must not be presented as an interactive embed`);
-      assert.ok(state.visitSection.note.includes("لمحة بصرية عن مدينة الرياض")&&state.visitSection.note.includes("ليس خريطة فعلية أو مسارًا للملاحة")&&!state.visitSection.note.includes("النموذج التجريبي"),`${vp.name}: schematic artwork, fictional-demo and no-navigation disclosures are required without overflow`);
+      assert.ok(state.visitSection.note.includes("موقع توضيحي")&&state.visitSection.note.includes("ليس عنواناً وطنياً أو دبوساً لمبنى محدد"),`${vp.name}: the illustrative location must be clearly distinguished from a verified clinic address`);
       assert.equal(await page.locator("#visit .visit-map-image").count(),1,`${vp.name}: exactly one static map image must be present`);
       if(!cityMapImageLoadVerified){
         const mapImage=page.locator("#visit .visit-map-image");
@@ -1438,7 +1438,7 @@ try {
      assert.deepEqual(state.patientDecisionContent.comparisonDetails,[5,5,5],`${vp.name}: each option must show five comparable facts`);
      assert.equal(state.patientDecisionContent.feeQuestions,6,`${vp.name}: cost guide must contain six questions`);
      assert.equal(state.patientDecisionContent.decisionItems,7,`${vp.name}: pre-decision guide must contain seven considerations`);
-     assert.equal(state.patientDecisionContent.visitReminders,5,`${vp.name}: visit preparation must contain five reminders`);
+     assert.equal(state.patientDecisionContent.visitLocationDetails,3,`${vp.name}: central location must show street, district and city details`);
      assert.ok(!state.patientDecisionContent.optionsOverflow&&!state.patientDecisionContent.feeOverflow&&!state.patientDecisionContent.decisionOverflow&&!state.patientDecisionContent.visitOverflow,`${vp.name}: patient decision components overflow their containers`);
     assert.equal(state.journeyStepCount,4,`${vp.name}: treatment journey must contain four clear steps`);
     assert.equal(state.journeyListTag,"OL",`${vp.name}: treatment journey must use an ordered list`);
