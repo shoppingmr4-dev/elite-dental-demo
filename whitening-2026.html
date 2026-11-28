@@ -1296,14 +1296,11 @@ body,button,input,select,textarea{font-family:var(--body)}
 .team-intro>.section-marker{margin-inline:auto;justify-content:center}
 .team-intro h2{max-width:740px;margin:16px 0 12px;color:var(--ink);font-family:var(--display);font-size:clamp(30px,3.55vw,43px);font-weight:800;line-height:1.42;letter-spacing:-.04em;text-align:center}
 .team-lead{max-width:720px;margin:0 auto;color:var(--muted);font-size:15px;line-height:2;text-align:center}
-.team-disclosure{display:flex;align-items:center;justify-content:center;gap:8px;max-width:850px;margin:23px auto 0;padding:11px 16px;border:1px solid var(--line);border-radius:11px;background:#F7F9FA;color:var(--ink2);font-size:11px;line-height:1.85;text-align:center}
-.team-disclosure strong{flex:none;color:var(--blue-deep);font-weight:800}
 .team-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch;width:100%;max-width:1150px;margin:26px auto 0;padding:0;list-style:none}
 .team-card-item{display:flex;min-width:0}
 .team-card{display:block;width:100%;min-width:0;margin:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:0 12px 32px rgba(20,45,56,.055)}
 .team-card-media{position:relative;overflow:hidden;aspect-ratio:4/5;background:#eef2f3}
 .team-card-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%}
-.team-photo-note{position:absolute;top:13px;right:13px;z-index:1;display:inline-flex;align-items:center;min-height:29px;padding:5px 11px;border:1px solid rgba(20,45,56,.1);border-radius:8px;background:rgba(255,255,255,.95);color:var(--ink2);font-size:10px;font-weight:800;line-height:1.5;box-shadow:0 3px 10px rgba(20,45,56,.09)}
 @media(max-width:900px){
  .team-section{padding-block:58px}
  .team-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:760px}
@@ -1786,19 +1783,18 @@ body,button,input,select,textarea{font-family:var(--body)}
      <span class="section-marker-divider" aria-hidden="true"></span>
      <span class="section-marker-label">الفريق الطبي</span>
     </span>
-    <h2 id="team-title">فريق رُواء الطبي</h2>
-    <p class="team-lead">تُعرض هنا الملفات المهنية للأطباء، بما يشمل التخصص والمؤهلات والخبرة المعتمدة.</p>
+    <h2 id="team-title">أطباؤنا</h2>
+    <p class="team-lead">لكل ابتسامة احتياجاتها؛ ويبدأ اختيار الإجراء المناسب بتقييم صحة الأسنان واللثة.</p>
    </header>
-   <div class="team-disclosure"><strong>ملاحظة حول الصور:</strong><span>الصور الحالية تمثيلية لأغراض التصميم، ولا تمثّل أطباء يعملون في رُواء. تُضاف أسماء الأطباء وصورهم وملفاتهم المهنية بعد اعتماد بيانات الفريق الرسمية.</span></div>
-   <ul class="team-cards" aria-label="صور تمثيلية لأطباء الأسنان">
+   <ul class="team-cards" aria-label="أطباؤنا">
     <li class="team-card-item"><article class="team-card">
-     <div class="team-card-media"><img src="assets/ruwa-team-doctor-01.webp" width="545" height="681" alt="صورة تمثيلية لطبيب أسنان، وليست صورة لطبيب يعمل في رُواء." loading="lazy" decoding="async"><span class="team-photo-note">صورة تمثيلية</span></div>
+     <div class="team-card-media"><img src="assets/ruwa-team-doctor-01.webp" width="545" height="681" alt="طبيب أسنان" loading="lazy" decoding="async"></div>
     </article></li>
     <li class="team-card-item"><article class="team-card">
-     <div class="team-card-media"><img src="assets/ruwa-team-doctor-02.webp" width="560" height="700" alt="صورة تمثيلية لطبيب أسنان، وليست صورة لطبيب يعمل في رُواء." loading="lazy" decoding="async"><span class="team-photo-note">صورة تمثيلية</span></div>
+     <div class="team-card-media"><img src="assets/ruwa-team-doctor-02.webp" width="560" height="700" alt="طبيب أسنان" loading="lazy" decoding="async"></div>
     </article></li>
     <li class="team-card-item"><article class="team-card">
-     <div class="team-card-media"><img src="assets/ruwa-team-doctor-03.webp" width="560" height="700" alt="صورة تمثيلية لطبيب أسنان، وليست صورة لطبيب يعمل في رُواء." loading="lazy" decoding="async"><span class="team-photo-note">صورة تمثيلية</span></div>
+     <div class="team-card-media"><img src="assets/ruwa-team-doctor-03.webp" width="560" height="700" alt="طبيب أسنان" loading="lazy" decoding="async"></div>
     </article></li>
    </ul>
   </div>
@@ -1997,7 +1993,7 @@ body,button,input,select,textarea{font-family:var(--body)}
   </nav>
    <section class="footer-notes" aria-labelledby="footer-notes-title">
     <h2 class="footer-heading" id="footer-notes-title">معلومات مهمة</h2>
-    <p>رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو، ولا يمثّل عيادة قائمة أو جهة تقدّم خدمات طبية أو حجوزات فعلية. آراء المرضى المعروضة نصوص تمثيلية لأغراض التصميم وليست شهادات حقيقية من عملاء. الصور المستخدمة لأغراض العرض، ومنها صور مولّدة بالذكاء الاصطناعي، لا تمثّل أشخاصًا حقيقيين. والمحتوى للتثقيف العام ولا يغني عن تقييم طبيب الأسنان.</p>
+    <p>رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو، ولا يمثّل عيادة قائمة أو جهة تقدّم خدمات طبية أو حجوزات فعلية. آراء المرضى المعروضة نصوص تمثيلية لأغراض التصميم وليست شهادات حقيقية من عملاء. صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء. والمحتوى للتثقيف العام ولا يغني عن تقييم طبيب الأسنان.</p>
    </section>
   </div>
   <div class="footer-bottom">
