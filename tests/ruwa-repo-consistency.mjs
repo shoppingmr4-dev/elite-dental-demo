@@ -46,7 +46,7 @@ assert.ok(visitSection.includes('<h2 id="visit-title">في قلب الرياض: 
 assert.ok(visitSection.includes("طريق الملك فهد") && visitSection.includes("القلب التجاري للرياض") && visitSection.includes("الخط الأزرق لمترو الرياض"), "The central-area and metro details must be described accurately");
 assert.ok(visitSection.includes("حيّ العليا · شارع العليا") && visitSection.includes("تصوير توضيحي للمنطقة، وليس خريطة لموقع العيادة"), "Map caption must identify the illustration without implying a clinic pin");
 assert.ok(visitSection.includes("الشارع") && visitSection.includes("شارع العليا") && visitSection.includes("العليا"), "Location details must show the selected street and district");
-const mapImage = visitSection.match(/<img\\b[^>]*data-visit-map-image[^>]*>/)?.[0] || "";
+const mapImage = visitSection.match(/<img\b[^>]*data-visit-map-image[^>]*>/)?.[0] || "";
 assert.ok(mapImage.includes('src="assets/riyadh-schematic-map.svg"'), "Use the committed local schematic SVG illustration");
 assert.ok(mapImage.includes('loading="lazy"') && mapImage.includes('width="1200"') && mapImage.includes('height="720"'), "Local illustration must lazy-load and reserve its intrinsic dimensions");
 assert.ok(mapImage.includes("تصوير تجريدي مستوحى من حي العليا") && mapImage.includes("لا يمثّل خريطة جغرافية"), "Illustration alt text must disclose its schematic, non-geographic nature");
