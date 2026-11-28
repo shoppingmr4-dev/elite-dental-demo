@@ -509,7 +509,7 @@ try {
             return context.getImageData(0,0,1,1).data[3];
           }catch{return -1;}
         })(),
-        heroImageDisclosurePresent:Boolean(document.querySelector(".footer-notes")?.innerText.includes("صور مولّدة بالذكاء الاصطناعي")),
+        heroImageDisclosurePresent:Boolean(document.querySelector(".footer-notes")?.innerText.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض")),
         heroBottomItemCount:document.querySelectorAll(".hero-bottom-item").length,
         heroLegacyCssPresent:[".photo-frame",".visual-backdrop",".visual-outline",".visual-index",".visual-caption",".visual-side-note",".photo-label","photoEnter"].some(selector=>
           [...document.querySelectorAll("style")].some(style=>style.textContent.includes(selector))),
