@@ -130,9 +130,11 @@ assert.deepEqual(teamImageSources, [
   "assets/ruwa-team-doctor-02.webp",
   "assets/ruwa-team-doctor-03.webp"
 ], "RUWA must use three distinct existing dentist portraits");
-assert.ok(teamSection.includes("كيف تختار طبيب الأسنان المناسب؟") && teamSection.includes("تحقّق من ترخيص طبيب الأسنان وتخصصه") && teamSection.includes("خبرة الطبيب في طرق التبييض المختلفة"), "Team section must explain what verified professional information helps patients assess");
-assert.equal([...teamSection.matchAll(/<article class="team-card"/g)].length, 3, "RUWA team must contain exactly three profile cards");
-assert.deepEqual([...teamSection.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match=>match[1]), ["الترخيص والتخصص","خبرة في تبييض الأسنان","خطة واضحة ومتابعة"], "Team cards must provide useful dentist-selection criteria without invented identities");
+assert.ok(teamSection.includes("قبل التبييض، تأكّد من هذه النقاط") && teamSection.includes("الهيئة السعودية للتخصصات الصحية") && teamSection.includes("فحص الأسنان واللثة") && teamSection.includes("لا يغيّر لون هذه التركيبات"), "Team section must give patients accurate, actionable checks before whitening");
+assert.ok(teamSection.includes("الصور المعروضة توضيحية فقط، ولا تمثّل أطباء أو موظفين في رُواء") && teamSection.includes("لا تُعرض أسماء أو مؤهلات مهنية دون بيانات موثّقة"), "Illustrative doctor portraits and the absence of verified staff credentials must be disclosed clearly");
+assert.equal([...teamSection.matchAll(/<span class="team-photo-note"/g)].length, 3, "Every illustrative portrait must carry a visible disclosure label");
+assert.equal([...teamSection.matchAll(/<article class="team-card"/g)].length, 3, "The doctor-guidance section must contain exactly three patient-information cards");
+assert.deepEqual([...teamSection.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match=>match[1]), ["تحقّق من الترخيص","قيّم الحالة قبل التبييض","افهم النتائج وحدودها"], "Team cards must cover professional registration, clinical assessment, and realistic outcomes without invented identities");
 
 
 const reviewsStart = html.indexOf('id="reviews"');
