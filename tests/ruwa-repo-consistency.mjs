@@ -268,7 +268,7 @@ assert.ok(footer.includes('<a href="#journey">خطوات التقييم</a>'), "
 assert.ok(footer.includes('<a href="#visit">الموقع وطرق الوصول</a>'), "Footer must link to the proposed-location section");
 assert.deepEqual(footerTargets.filter(target => !ids.has(target)), [], "Every RUWA footer navigation target must exist on the page");
 assert.match(footer, /رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو/);
-assert.match(footer, /الصور المستخدمة لأغراض العرض، ومنها صور مولّدة بالذكاء الاصطناعي، لا تمثّل أشخاصًا حقيقيين/);
+assert.match(footer, /صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء/);
 assert.match(footer, /المحتوى للتثقيف العام ولا يغني عن تقييم طبيب الأسنان/);
 
 
