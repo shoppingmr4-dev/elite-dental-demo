@@ -565,6 +565,10 @@ try {
           return {present:Boolean(section&&panel&&mapStage&&info),heading:section?.querySelector("#visit-title")?.innerText.trim()||"",identity:info?.querySelector("h3")?.innerText.trim()||"",city:section?.innerText.includes("الرياض"),country:section?.innerText.includes("المملكة العربية السعودية"),mapImageSrc:image?.getAttribute("src")||"",mapImageAlt:image?.getAttribute("alt")||"",mapImageLoading:image?.getAttribute("loading")||"",mapImageWidth:image?.getAttribute("width")||"",mapImageHeight:image?.getAttribute("height")||"",mapLink:link?.getAttribute("href")||"",mapTarget:link?.getAttribute("target")||"",mapRel:link?.getAttribute("rel")||"",mapIframeCount:section?.querySelectorAll("iframe").length||0,note:section?.querySelector(".visit-note")?.innerText.trim()||"",locationDetails:section?.querySelector(".visit-location-details")?.innerText.trim()||"",horizontalOverflow:section?section.scrollWidth>section.clientWidth:false};
         })(),
         journeyStepCount:document.querySelectorAll("#journey .journey-step").length,
+        journeyHeading:document.querySelector("#journey-title")?.innerText.trim()||"",
+        consultationHeading:document.querySelector("#consultation-title")?.innerText.trim()||"",
+        decisionChecklistHeading:document.querySelector("#decision-checklist-title")?.innerText.trim()||"",
+        decisionOutcomeHeading:[...document.querySelectorAll("#suitability .decision-check-item h3")].find(node=>node.innerText.trim()==="النتائج المتوقعة وحدودها")?.innerText.trim()||"",
         journeyListTag:document.querySelector("#journey .journey-grid")?.tagName||"",
         journeyListLabel:document.querySelector("#journey .journey-grid")?.getAttribute("aria-label")||"",
         teamProfile:(()=>{const section=document.getElementById("team"),wrap=section?.querySelector(".team-wrap"),heading=section?.querySelector("h2"),cards=[...(section?.querySelectorAll(".team-card")||[])],images=[...(section?.querySelectorAll(".team-card img")||[])],rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,centerX:r.left+r.width/2};},hr=heading?rect(heading):null,wr=wrap?rect(wrap):null;return {heading:heading?.innerText.trim()||"",imageSources:images.map(image=>image.getAttribute("src")||""),imageAlts:images.map(image=>image.getAttribute("alt")||""),photoLabels:[...(section?.querySelectorAll(".team-photo-note")||[])].map(node=>node.innerText.trim()),cardHeadings:cards.map(card=>card.querySelector("h3")?.innerText.trim()||""),imagesLoaded:images.length===3&&images.every(image=>image.complete&&image.naturalWidth>0),sectionText:section?.innerText.trim()||"",footerDisclosure:document.querySelector(".footer-notes p")?.innerText.trim()||"",cardCount:cards.length,cardWidths:cards.map(card=>rect(card).width),gridColumns:section?.querySelector(".team-cards")?getComputedStyle(section.querySelector(".team-cards")).gridTemplateColumns.trim().split(/\s+/).length:0,headingCenterDelta:hr&&wr?Math.abs(hr.centerX-(wr.left+wr.right)/2):999,thirdCardCenterDelta:cards.length===3&&wr?Math.abs(rect(cards[2]).centerX-(wr.left+wr.right)/2):999};})(),
@@ -1440,13 +1444,17 @@ try {
      assert.equal(state.patientDecisionContent.decisionItems,7,`${vp.name}: pre-decision guide must contain seven considerations`);
      assert.equal(state.patientDecisionContent.visitLocationDetails,3,`${vp.name}: central location must show street, district and city details`);
      assert.ok(!state.patientDecisionContent.optionsOverflow&&!state.patientDecisionContent.feeOverflow&&!state.patientDecisionContent.decisionOverflow&&!state.patientDecisionContent.visitOverflow,`${vp.name}: patient decision components overflow their containers`);
+    assert.equal(state.journeyHeading,"مراحل التبييض: من التقييم إلى المتابعة",`${vp.name}: treatment journey heading is incorrect`);
+    assert.equal(state.consultationHeading,"ابدأ بتقييم صحة أسنانك قبل اختيار التبييض",`${vp.name}: consultation headline is incorrect`);
+    assert.equal(state.decisionChecklistHeading,"ما الذي ينبغي تقييمه قبل التبييض؟",`${vp.name}: pre-decision checklist heading is incorrect`);
+    assert.equal(state.decisionOutcomeHeading,"النتائج المتوقعة وحدودها",`${vp.name}: outcome consideration heading is incorrect`);
     assert.equal(state.journeyStepCount,4,`${vp.name}: treatment journey must contain four clear steps`);
     assert.equal(state.journeyListTag,"OL",`${vp.name}: treatment journey must use an ordered list`);
     assert.equal(state.journeyListLabel,"الخطوات الأربع لتقييم خيارات تبييض الأسنان",`${vp.name}: treatment journey list must have an accessible Arabic label`);
     assert.equal(state.causeCards, 2, `${vp.name}: stain explanation cards are incomplete`);
 
      assert.equal(state.expectationsSection.cardCount,4,"Four realistic-expectations cards must be present");
-     assert.deepEqual(state.expectationsSection.cardTitles,["النتائج تختلف من شخص لآخر","قد تحدث حساسية أو تهيّج مؤقت","الحشوات والتيجان والقشور لا يتغيّر لونها بالتبييض","العناية بعد التبييض"],"Expectations card copy or order changed");
+     assert.deepEqual(state.expectationsSection.cardTitles,["النتائج تختلف من شخص لآخر","قد تحدث حساسية أو تهيّج مؤقت","الحشوات والتيجان والقشور لا تستجيب للتبييض","العناية بعد التبييض"],"Expectations card copy or order changed");
      assert.equal(state.expectationsSection.gridColumnCount,vp.width<=600?1:2,"Expectations grid must use two columns except on mobile");
      assert.equal(state.expectationsSection.horizontalOverflow,false,"Expectations section must not overflow horizontally");
      assert.equal(state.expectationsSection.cardsWithinSection,true,"Expectations cards must remain within section bounds");
