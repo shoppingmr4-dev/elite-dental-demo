@@ -1407,7 +1407,7 @@ try {
     assert.ok(state.contentSections.every(Boolean), `${vp.name}: one or more educational sections are missing`);
     assert.deepEqual(state.pageSectionOrder, ["top","causes","options","journey","suitability","team","reviews","visit","faq","consultation"], `${vp.name}: page sections are missing or not in the approved patient-journey order`);
      assert.equal(state.visitSection.present,true,`${vp.name}: Riyadh location section is missing`);
-     assert.equal(state.visitSection.heading,"تحقّق من عنوان العيادة قبل الزيارة.",`${vp.name}: location heading is incorrect`);
+     assert.equal(state.visitSection.heading,"خطّط لزيارتك إلى رُواء",`${vp.name}: patient-facing location heading is incorrect`);
      assert.equal(state.visitSection.city,true,`${vp.name}: location city must be Riyadh`);
      assert.equal(state.visitSection.country,true,`${vp.name}: location country is incorrect`);
      assert.equal(state.visitSection.mapImageSrc,"assets/riyadh-schematic-map.svg",`${vp.name}: visit artwork must use the committed local SVG asset`);
