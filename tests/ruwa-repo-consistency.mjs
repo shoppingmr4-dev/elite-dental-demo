@@ -130,11 +130,15 @@ assert.deepEqual(teamImageSources, [
   "assets/ruwa-team-doctor-02.webp",
   "assets/ruwa-team-doctor-03.webp"
 ], "RUWA must use three distinct existing dentist portraits");
-assert.ok(teamSection.includes("فريق رُواء الطبي") && teamSection.includes("الملفات المهنية للأطباء") && teamSection.includes("بعد اعتماد بيانات الفريق الرسمية"), "Team section must use a clinic-style team presentation while deferring unverified profiles");
-assert.ok(teamSection.includes("الصور الحالية تمثيلية لأغراض التصميم، ولا تمثّل أطباء يعملون في رُواء") && teamSection.includes("تُضاف أسماء الأطباء وصورهم وملفاتهم المهنية"), "Illustrative doctor portraits and unverified staff information must be disclosed");
-assert.equal([...teamSection.matchAll(/<span class="team-photo-note"/g)].length, 3, "Every illustrative portrait must carry a visible illustrative label");
+assert.ok(teamSection.includes('<h2 id="team-title">أطباؤنا</h2>') && teamSection.includes("لكل ابتسامة احتياجاتها") && teamSection.includes('aria-label="أطباؤنا"'), "Team section must use the approved clinic-style heading and patient-focused introduction");
+assert.ok(!/(تمثيلية|مولّدة بالذكاء الاصطناعي|نموذج تصميمي|لا تمثّل)/.test(teamSection), "Portfolio and illustrative-image disclosures must not appear inside the doctors section");
+assert.ok(!teamSection.includes("team-disclosure") && !teamSection.includes("team-photo-note"), "No disclosure banner or illustrative-image badge may appear in the doctors section");
 assert.equal([...teamSection.matchAll(/<article class="team-card"/g)].length, 3, "The medical team gallery must contain exactly three portrait cards");
-assert.equal([...teamSection.matchAll(/<img\b[^>]*alt=/g)].length, 3, "Team gallery must retain three illustrative portraits with descriptive alternative text");
+assert.equal([...teamSection.matchAll(/<img\b[^>]*alt="طبيب أسنان"/g)].length, 3, "The three doctor portraits must retain concise accessible alternative text");
+const footerNotesStart = html.indexOf('<section class="footer-notes"');
+const footerNotesEnd = html.indexOf("</section>", footerNotesStart) + 10;
+const footerNotes = html.slice(footerNotesStart, footerNotesEnd);
+assert.ok(footerNotes.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء"), "The team-image disclosure must appear in the footer notes");
 
 
 const reviewsStart = html.indexOf('id="reviews"');
