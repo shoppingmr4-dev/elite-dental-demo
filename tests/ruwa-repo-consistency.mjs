@@ -130,11 +130,11 @@ assert.deepEqual(teamImageSources, [
   "assets/ruwa-team-doctor-02.webp",
   "assets/ruwa-team-doctor-03.webp"
 ], "RUWA must use three distinct existing dentist portraits");
-assert.ok(teamSection.includes("قبل التبييض، تأكّد من هذه النقاط") && teamSection.includes("الهيئة السعودية للتخصصات الصحية") && teamSection.includes("فحص الأسنان واللثة") && teamSection.includes("لا يغيّر لون هذه التركيبات"), "Team section must give patients accurate, actionable checks before whitening");
-assert.ok(teamSection.includes("الصور المعروضة توضيحية فقط، ولا تمثّل أطباء أو موظفين في رُواء") && teamSection.includes("لا تُعرض أسماء أو مؤهلات مهنية دون بيانات موثّقة"), "Illustrative doctor portraits and the absence of verified staff credentials must be disclosed clearly");
-assert.equal([...teamSection.matchAll(/<span class="team-photo-note"/g)].length, 3, "Every illustrative portrait must carry a visible disclosure label");
+assert.ok(teamSection.includes("تعرّف على أطباء الأسنان") && teamSection.includes("الملفات المهنية للأطباء") && teamSection.includes("بعد اعتماد بيانات الفريق الرسمية"), "Team section must use a clinic-style team presentation while deferring unverified profiles");
+assert.ok(teamSection.includes("الصور الحالية تمثيلية لأغراض التصميم، ولا تمثّل أطباء يعملون في رُواء") && teamSection.includes("تُضاف أسماء الأطباء وصورهم وملفاتهم المهنية"), "Illustrative doctor portraits and unverified staff information must be disclosed");
+assert.equal([...teamSection.matchAll(/<span class="team-photo-note"/g)].length, 3, "Every illustrative portrait must carry a visible illustrative label");
 assert.equal([...teamSection.matchAll(/<article class="team-card"/g)].length, 3, "The doctor-guidance section must contain exactly three patient-information cards");
-assert.deepEqual([...teamSection.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match=>match[1]), ["تحقّق من الترخيص","قيّم الحالة قبل التبييض","افهم النتائج وحدودها"], "Team cards must cover professional registration, clinical assessment, and realistic outcomes without invented identities");
+assert.equal([...teamSection.matchAll(/<img\b[^>]*alt=/g)].length, 3, "Team gallery must retain three illustrative portraits with descriptive alternative text");
 
 
 const reviewsStart = html.indexOf('id="reviews"');
