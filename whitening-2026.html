@@ -242,7 +242,6 @@ body.dialog-open{overflow:hidden}
 .visit-map-city-tag svg{width:17px;height:17px;flex:none;color:var(--blue)}
 .visit-map-fallback{min-height:420px;padding:28px;display:grid;place-content:center;justify-items:center;gap:14px;background:#EEF3F4;color:var(--ink2);font-size:13px;font-weight:700;text-align:center}
 .visit-map-fallback[hidden]{display:none}
-.visit-map-fallback a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--blue);color:#FFFFFF;font-weight:800}
 .visit-map-caption{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;flex-wrap:wrap;padding:17px 20px;border-top:1px solid var(--line);background:#FFFFFF;text-align:center}
 .visit-map-caption-title{color:var(--ink);font-size:12px;font-weight:800;line-height:1.7}
 .visit-map-caption-source{color:var(--muted);font-size:10px;font-weight:600;line-height:1.7}
@@ -250,17 +249,13 @@ body.dialog-open{overflow:hidden}
 .visit-info-kicker{margin:0 0 12px;color:var(--blue-deep);font-size:11px;font-weight:800;line-height:1.7;letter-spacing:.08em;direction:ltr;text-align:right}
 .visit-info-panel h3{margin:0;color:var(--ink);font-family:var(--display);font-size:clamp(24px,2.5vw,31px);font-weight:800;line-height:1.55}
 .visit-info-copy{margin:12px 0 0;color:var(--ink2);font-size:13px;line-height:2}
-.visit-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
-.visit-info-item{min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:#FFFFFF}
-.visit-info-item span{display:block;margin-bottom:5px;color:var(--muted);font-size:10px;font-weight:700;line-height:1.6}
-.visit-info-item strong{display:block;color:var(--ink);font-family:var(--display);font-size:14px;font-weight:800;line-height:1.7;overflow-wrap:anywhere}
 .visit-map-action{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;margin-top:16px;padding:10px 15px;border:0;border-radius:13px;background:var(--blue);color:#FFFFFF;font-size:12px;font-weight:800;line-height:1.6;text-align:center;box-shadow:0 7px 18px rgba(24,122,128,.16);transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
 .visit-map-action:hover{transform:translateY(-2px);background:var(--blue-deep);box-shadow:0 10px 24px rgba(24,122,128,.2)}
 .visit-map-action:focus-visible{outline:3px solid var(--coral);outline-offset:4px}
 .visit-map-action svg{width:17px;height:17px;flex:none}
-.visit-note{margin:17px 0 0;padding:14px 15px;border-right:3px solid var(--coral);border-radius:10px;background:#FFFFFF;color:var(--ink2);font-size:11px;line-height:2}
+.visit-note{margin:17px 0 0;padding:14px 15px;border-right:3px solid var(--blue);border-radius:10px;background:#FFFFFF;color:var(--ink2);font-size:11px;line-height:2}
 @media(max-width:900px){.visit-layout{grid-template-columns:1fr}.visit-map-image-frame{min-height:390px}.visit-info-panel{gap:20px}}
-@media(max-width:600px){.visit-head{margin-bottom:24px}.visit-layout{gap:13px}.visit-map-stage{border-radius:18px}.visit-map-image-frame{min-height:300px;aspect-ratio:4/3}.visit-map-city-tag{top:13px;right:13px;min-height:37px;padding:7px 11px;font-size:10px}.visit-map-caption{padding:14px 16px}.visit-info-panel{gap:17px;padding:20px;border-radius:18px}.visit-info-grid{grid-template-columns:1fr;gap:9px;margin-top:19px}.visit-info-item{padding:13px 14px}.visit-map-action{width:100%;font-size:11px}.visit-note{font-size:10px}}
+@media(max-width:600px){.visit-head{margin-bottom:24px}.visit-layout{gap:13px}.visit-map-stage{border-radius:18px}.visit-map-image-frame{min-height:300px;aspect-ratio:4/3}.visit-map-city-tag{top:13px;right:13px;min-height:37px;padding:7px 11px;font-size:10px}.visit-map-caption{padding:14px 16px}.visit-info-panel{gap:17px;padding:20px;border-radius:18px}.visit-map-action{width:100%;font-size:11px}.visit-note{font-size:10px}}
 .reviews-head{margin-bottom:clamp(26px,3.2vw,36px)}
 .reviews-head h2{max-width:720px}
 .reviews-panel{display:grid;gap:17px;max-width:1100px;margin-inline:auto}
@@ -1855,55 +1850,50 @@ body,button,input,select,textarea{font-family:var(--body)}
     <span class="section-marker-divider" aria-hidden="true"></span>
     <span class="section-marker-label">الموقع وطرق الوصول</span>
    </span>
-   <h2 id="visit-title">معلومات الموقع والزيارة</h2>
-   <p>قبل التوجه إلى عيادة الأسنان، تأكد من العنوان الدقيق وساعات العمل عبر قنواتها الرسمية، واحفظ موقع الفرع لتسهيل الوصول.</p>
+   <h2 id="visit-title">خطّط لزيارتك إلى رُواء</h2>
+   <p>قبل الانطلاق، راجع عنوان الفرع ووقت موعدك عبر قنوات العيادة الرسمية. ويمكنك استكشاف مدينة الرياض على خرائط Google للتعرّف إلى نطاقها العام.</p>
   </header>
   <div class="visit-layout">
    <figure class="visit-map-stage" aria-labelledby="visit-map-caption">
     <div class="visit-map-image-frame">
-     <img class="visit-map-image" data-visit-map-image src="assets/riyadh-schematic-map.svg" alt="رسم توضيحي مستوحى من شبكة شوارع مدينة الرياض." width="1200" height="720" loading="lazy" decoding="async">
+     <img class="visit-map-image" data-visit-map-image src="assets/riyadh-schematic-map.svg" alt="رسم توضيحي مستوحى من شبكة شوارع مدينة الرياض، ولا يحدد موقع فرع العيادة." width="1200" height="720" loading="lazy" decoding="async">
      <span class="visit-map-city-tag">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
       الرياض · المملكة العربية السعودية
      </span>
     </div>
     <div class="visit-map-fallback" data-visit-map-fallback hidden role="status">
-     <span>الرسم التوضيحي غير متاح حاليًا.</span>
-     <a href="https://www.google.com/maps/search/?api=1&amp;query=Riyadh%2C%20Saudi%20Arabia" target="_blank" rel="noopener noreferrer">استكشف مدينة الرياض على خرائط Google</a>
+     <span>تعذّر عرض المخطط التوضيحي لمدينة الرياض.</span>
     </div>
     <figcaption class="visit-map-caption" id="visit-map-caption">
-     <span class="visit-map-caption-title">لمحة بصرية عن مدينة الرياض</span>
-     <span class="visit-map-caption-source">الرياض · المملكة العربية السعودية</span>
+     <span class="visit-map-caption-title">مخطط توضيحي لمدينة الرياض</span>
+     <span class="visit-map-caption-source">لا يحدد موقع فرع العيادة أو مسار الوصول إليه</span>
     </figcaption>
    </figure>
-   <aside class="visit-info-panel" aria-label="معلومات الموقع وطرق الوصول في الرياض">
-    <div>
-     <p class="visit-info-kicker">الموقع · الرياض</p>
-     <h3>معلومات تساعدك على التخطيط للزيارة.</h3>
-     <p class="visit-info-copy">تأكد من عنوان العيادة وساعات العمل وتفاصيل الموعد عبر قنواتها الرسمية قبل التوجه.</p>
-     <div class="visit-prep-checklist" aria-labelledby="visit-prep-title">
-      <h4 id="visit-prep-title">معلومات مفيدة قبل الموعد</h4>
-      <ul class="visit-prep-list">
-       <li>المعلومات الصحية والأدوية ذات الصلة.</li><li>وجود حساسية أو ألم حالي.</li>
-       <li>الحشوات أو التيجان أو القشور الموجودة.</li><li>علاجات الأسنان السابقة التي قد تكون مهمة.</li>
-       <li>أسئلتك عن التوقعات والتكلفة والخطة.</li>
-      </ul>
+   <aside class="visit-info-panel" aria-label="إرشادات تساعدك على الاستعداد لزيارة عيادة الأسنان في الرياض">
+     <div>
+      <p class="visit-info-kicker">قبل الزيارة · الرياض</p>
+      <h3>استعد لاستشارتك في رُواء.</h3>
+      <p class="visit-info-copy">تساعد مشاركة المعلومات التالية طبيب الأسنان على فهم حالتك ومناقشة خيارات التبييض المناسبة لك.</p>
+      <div class="visit-prep-checklist" aria-labelledby="visit-prep-title">
+       <h4 id="visit-prep-title">ما الذي تجهّزه للاستشارة؟</h4>
+       <ul class="visit-prep-list">
+        <li>الأدوية التي تستخدمها، وأي حساسية أو حالة صحية ذات صلة.</li>
+        <li>أي ألم حالي أو حساسية سابقة في الأسنان.</li>
+        <li>الحشوات أو التيجان أو القشور الموجودة.</li>
+        <li>علاجات الأسنان السابقة التي قد تؤثر في خطة التبييض.</li>
+        <li>أسئلتك عن خيارات التبييض والتكلفة والنتائج المتوقعة.</li>
+       </ul>
+      </div>
      </div>
-    </div>
-    <div>
-     <div class="visit-info-grid">
-      <div class="visit-info-item"><span>المدينة</span><strong>الرياض</strong></div>
-      <div class="visit-info-item"><span>الدولة</span><strong>المملكة العربية السعودية</strong></div>
-      <div class="visit-info-item"><span>قبل الزيارة</span><strong>تحقّق من ساعات العمل</strong></div>
-      <div class="visit-info-item"><span>تفاصيل الموقع</span><strong>راجع العنوان الرسمي</strong></div>
+     <div>
+      <a class="visit-map-action" data-visit-map-link href="https://www.google.com/maps/search/?api=1&amp;query=Riyadh%2C%20Saudi%20Arabia" target="_blank" rel="noopener noreferrer" aria-label="افتح بحث مدينة الرياض على خرائط Google في نافذة جديدة">
+       <span>استكشف الرياض على خرائط Google</span>
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+      </a>
+      <p class="visit-note">هذا المخطط لمحة بصرية عن مدينة الرياض، وليس خريطة فعلية أو مسارًا للملاحة. كما أن رابط خرائط Google يستعرض المدينة بشكل عام ولا يحدد موقع فرع العيادة؛ اعتمد عنوان الفرع الرسمي لتحديد وجهتك بدقة.</p>
      </div>
-     <a class="visit-map-action" data-visit-map-link href="https://www.google.com/maps/search/?api=1&amp;query=Riyadh%2C%20Saudi%20Arabia" target="_blank" rel="noopener noreferrer" aria-label="استكشف مدينة الرياض على خرائط Google في نافذة جديدة">
-      <span>استكشف مدينة الرياض على خرائط Google</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
-     </a>
-     <p class="visit-note">الرسم المعروض لمحة بصرية عن مدينة الرياض، وليس خريطة فعلية أو مسارًا للملاحة. استخدم العنوان الدقيق المنشور عبر القنوات الرسمية لتحديد وجهتك.</p>
-    </div>
-   </aside>
+    </aside>
   </div>
  </div>
 </section>
