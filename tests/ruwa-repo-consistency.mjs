@@ -50,7 +50,7 @@ const mapImage = visitSection.match(/<img\b[^>]*data-visit-map-image[^>]*>/)?.[0
 assert.ok(mapImage.includes('src="assets/riyadh-schematic-map.svg"'), "Use the committed local schematic SVG illustration");
 assert.ok(mapImage.includes('loading="lazy"') && mapImage.includes('width="1200"') && mapImage.includes('height="720"'), "Local illustration must lazy-load and reserve its intrinsic dimensions");
 assert.ok(mapImage.includes("تصوير تجريدي مستوحى من حي العليا") && mapImage.includes("لا يمثّل خريطة جغرافية"), "Illustration alt text must disclose its schematic, non-geographic nature");
-assert.ok(visitSection.includes("ليس موقعًا معتمدًا لفرع رُواء") && visitSection.includes("لا يمثّل خريطة جغرافية أو يحدّد مبنى أو مدخلًا") && visitSection.includes("بعد اعتماد الموقع الفعلي"), "The proposed area and abstract artwork must not be represented as a verified clinic address or map");
+assert.ok(visitSection.includes("اختيار تصوّري لأغراض العرض فقط") && visitSection.includes("ليس موقعًا معتمدًا لفرع رُواء") && visitSection.includes("لا يمثّل خريطة جغرافية أو يحدّد مبنى أو مدخلًا") && visitSection.includes("بعد اعتماد الموقع الفعلي"), "The proposed area and abstract artwork must not be represented as a verified clinic address or map");
 const cityMapLink = visitSection.match(/<a class="visit-map-action"[^>]*href="([^"]+)"/)?.[1] || "";
 assert.ok(cityMapLink.startsWith("https://www.google.com/maps/search/?api=1&amp;query=Olaya+Street%2C+Al+Olaya"), "Open a Google Maps search for Olaya Street in Al Olaya, not an exact clinic pin");
 assert.match(visitSection, /target="_blank" rel="noopener noreferrer"/, "Google Maps must open safely in a new tab");
