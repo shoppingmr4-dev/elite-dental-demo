@@ -54,7 +54,7 @@ assert.ok(visitSection.includes("اختيار تصوّري لأغراض العر
 const cityMapLink = visitSection.match(/<a class="visit-map-action"[^>]*href="([^"]+)"/)?.[1] || "";
 assert.ok(cityMapLink.startsWith("https://www.google.com/maps/search/?api=1&amp;query=Olaya+Street%2C+Al+Olaya"), "Open a Google Maps search for Olaya Street in Al Olaya, not an exact clinic pin");
 assert.match(visitSection, /target="_blank" rel="noopener noreferrer"/, "Google Maps must open safely in a new tab");
-assert.ok(visitSection.includes("استكشف شارع العليا على خرائط Google"), "Map CTA must accurately identify the destination");
+assert.ok(visitSection.includes("الاتجاهات إلى شارع العليا"), "Map CTA must accurately identify the destination street");
 assert.ok(!visitSection.includes("<iframe") && !visitSection.includes("دبوساً لعنوان غير مؤكد"), "Do not imply an interactive or verified clinic pin");
 
 
@@ -259,7 +259,7 @@ assert.equal(footerAnchors.some(href => /instagram|snapchat|tiktok|x\.com/i.test
 const footerTargets = footerAnchors.filter(href => href.startsWith("#")).map(href => href.slice(1));
 assert.ok(footerTargets.length >= 9, "RUWA footer must provide useful internal navigation");
 assert.ok(footer.includes('<a href="#journey">خطوات التقييم</a>'), "Footer must link to the treatment journey");
-assert.ok(footer.includes('<a href="#visit">الموقع المقترح</a>'), "Footer must link to the proposed-location section");
+assert.ok(footer.includes('<a href="#visit">الموقع وطرق الوصول</a>'), "Footer must link to the proposed-location section");
 assert.deepEqual(footerTargets.filter(target => !ids.has(target)), [], "Every RUWA footer navigation target must exist on the page");
 assert.match(footer, /رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو/);
 assert.match(footer, /الصور المستخدمة لأغراض العرض، ومنها صور مولّدة بالذكاء الاصطناعي، لا تمثّل أشخاصًا حقيقيين/);
