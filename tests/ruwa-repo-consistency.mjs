@@ -130,7 +130,7 @@ assert.deepEqual(teamImageSources, [
   "assets/ruwa-team-doctor-02.webp",
   "assets/ruwa-team-doctor-03.webp"
 ], "RUWA must use three distinct existing dentist portraits");
-assert.ok(teamSection.includes("تعرّف على أطباء الأسنان") && teamSection.includes("الملفات المهنية للأطباء") && teamSection.includes("بعد اعتماد بيانات الفريق الرسمية"), "Team section must use a clinic-style team presentation while deferring unverified profiles");
+assert.ok(teamSection.includes("فريق رُواء الطبي") && teamSection.includes("الملفات المهنية للأطباء") && teamSection.includes("بعد اعتماد بيانات الفريق الرسمية"), "Team section must use a clinic-style team presentation while deferring unverified profiles");
 assert.ok(teamSection.includes("الصور الحالية تمثيلية لأغراض التصميم، ولا تمثّل أطباء يعملون في رُواء") && teamSection.includes("تُضاف أسماء الأطباء وصورهم وملفاتهم المهنية"), "Illustrative doctor portraits and unverified staff information must be disclosed");
 assert.equal([...teamSection.matchAll(/<span class="team-photo-note"/g)].length, 3, "Every illustrative portrait must carry a visible illustrative label");
 assert.equal([...teamSection.matchAll(/<article class="team-card"/g)].length, 3, "The medical team gallery must contain exactly three portrait cards");
