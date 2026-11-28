@@ -113,7 +113,7 @@ async function captureHeader(page, path) {
   }));
 }
 
-const expectedHeading = "ابتسامة أكثر إشراقًا تبييض الأسنان بخطة تناسب حالتك";
+const expectedHeading = "تبييض الأسنان بخطة تناسب حالتك";
 const failures = [];
 const results = [];
 const motionResults = [];
@@ -472,7 +472,7 @@ try {
         heroVisualNodeCount:document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
         imageCount:document.querySelectorAll(".hero img").length,
         heroImageLoaded:Boolean(heroPortrait?.complete&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
-        heroTitleKickerColor:getComputedStyle(document.querySelector(".hero-title-kicker")).color,
+        heroTitleKickerPresent:Boolean(document.querySelector(".hero-title-kicker")),
         heroLeadFontSize:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).fontSize),
         heroLeadLineHeight:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).lineHeight),
         heroCaptionFontSize:Number.parseFloat(getComputedStyle(document.querySelector(".hero-portrait-caption")).fontSize),
@@ -919,9 +919,9 @@ try {
         `${vp.name}: the three priority desktop links must remain single-line with comfortable hit areas`);
     }
     assert.equal(state.dir, "rtl", `${vp.name}: RTL direction missing`);
-    assert.equal(state.heading, expectedHeading, `${vp.name}: protected headline changed`);
+    assert.equal(state.heading, expectedHeading, `${vp.name}: primary Hero H1 wording changed`);
     assert.equal(state.heroLead, "تعرّف إلى خيارات تبييض الأسنان، وما إذا كان الإجراء مناسبًا لحالة أسنانك. يبدأ القرار بتقييم صحة الأسنان واللثة وشرح النتائج المتوقعة والتكلفة والمخاطر قبل الموافقة على الخطة.", `${vp.name}: hero supporting copy changed`);
-    assert.equal(state.heroTitleKickerColor, "rgb(48, 74, 84)", `${vp.name}: the introductory headline line must stay in the calm secondary ink tone`);
+    assert.equal(state.heroTitleKickerPresent, false, `${vp.name}: the primary H1 must not contain a separate promotional lead-in`);
     assert.equal(state.heroCaptionFontSize, 12, `${vp.name}: the Hero portrait caption must remain comfortably readable`);
     assert.ok(state.heroNumbersFontVariant.includes("tabular-nums"), `${vp.name}: numbered labels must use consistent tabular figures`);
     if (vp.width <= 720) {
@@ -930,8 +930,8 @@ try {
     }
 
     assert.equal(state.redundantHeroNotesPresent, false, `${vp.name}: repetitive hero notes should be removed`);
-    assert.equal(state.headlineLines, 3, `${vp.name}: headline must use the intended three-level composition`);
-    assert.equal(state.headlineKicker, "ابتسامة أكثر إشراقًا", `${vp.name}: headline introduction changed`);
+    assert.equal(state.headlineLines, 2, `${vp.name}: headline must use the intended two-level composition`);
+    assert.equal(state.headlineKicker, "", `${vp.name}: promotional lead-in must not be part of the H1`);
     assert.equal(state.headlineService, "تبييض الأسنان", `${vp.name}: primary service phrase changed`);
     assert.equal(state.headlineBenefit, "بخطة تناسب حالتك", `${vp.name}: headline benefit phrase changed`);
     assert.equal(state.headlineOverflow, false, `${vp.name}: headline content overflows its box`);
