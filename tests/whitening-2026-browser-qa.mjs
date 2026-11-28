@@ -1460,7 +1460,7 @@ try {
     assert.equal(state.reviewSection.placeholders,3,`${vp.name}: all review cards must await genuine patient statements`);
     assert.ok(state.reviewSection.cardCopy.every(copy=>/رأي مريض موثّق|تجربة مريض حقيقية|تجربة فعلية/.test(copy)),`${vp.name}: no invented patient quote may be shown as real`);
     assert.equal(state.faqItems, 7, `${vp.name}: the six focused FAQ entries are not present`);
-    assert.equal(state.teamProfile.heading,"تعرّف على أطباء الأسنان",vp.name + ": clinic-style doctor section heading changed");
+    assert.equal(state.teamProfile.heading,"فريق رُواء الطبي",vp.name + ": clinic-style doctor section heading changed");
     assert.deepEqual(state.teamProfile.imageSources,["assets/ruwa-team-doctor-01.webp","assets/ruwa-team-doctor-02.webp","assets/ruwa-team-doctor-03.webp"],vp.name + ": team portrait sources changed");
     assert.ok(state.teamProfile.imageAlts.every(alt=>/صورة تمثيلية لطبيب أسنان/.test(alt)&&/ليست صورة لطبيب يعمل في رُواء/.test(alt)),vp.name + ": illustrative portraits must not be presented as RUWA staff");
     assert.ok(state.teamProfile.disclosure.includes("الصور الحالية تمثيلية لأغراض التصميم")&&state.teamProfile.disclosure.includes("لا تمثّل أطباء يعملون في رُواء")&&state.teamProfile.disclosure.includes("تُضاف أسماء الأطباء"),`${"${vp.name}"}: illustrative portraits and pending real team profiles must be disclosed`);
