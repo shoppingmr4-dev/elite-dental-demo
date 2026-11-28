@@ -121,7 +121,7 @@ try {
       if (portrait && Math.abs(portrait.height / portrait.width - 1.5) > 0.03) issues.push("Hero dentist portrait aspect ratio is distorted");
       if (!disclosure || disclosure.width<=0 || disclosure.height<22 || disclosure.top<portrait.bottom-1 || disclosure.bottom>visual.bottom+1) issues.push("Visible Hero portrait caption is missing or detached from the portrait");
       if (disclosureText !== "العناية تبدأ بفهم احتياج ابتسامتك.") issues.push("Hero portrait caption does not match the approved patient-facing copy");
-      const footerAIImageDisclosure=document.querySelector(".footer-notes")?.textContent.includes("صور مولّدة بالذكاء الاصطناعي")||false;
+      const footerAIImageDisclosure=document.querySelector(".footer-notes")?.textContent.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض")||false;
       if(!footerAIImageDisclosure) issues.push("Footer must retain the AI-generated-image disclosure");
       if (!heroPortrait || heroPortrait.getAttribute("src")!=="assets/ruwa-hero-90-768.webp") issues.push("Hero must use the approved RUWA dentist portrait asset");
       if (heroPortrait && (heroPortrait.naturalWidth!==768 || heroPortrait.naturalHeight!==1152 || heroPortrait.getAttribute("width")!=="768" || heroPortrait.getAttribute("height")!=="1152")) issues.push("Hero portrait intrinsic dimensions or reserved layout dimensions changed");
