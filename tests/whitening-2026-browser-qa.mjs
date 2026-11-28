@@ -903,7 +903,7 @@ try {
     assert.equal(state.demoDialogInitialOpen, false, `${vp.name}: demo dialog should start closed`);
     assert.ok(state.demoDialogText.includes("لم يتم ربط رقم هاتف أو حساب واتساب بهذه الصفحة بعد."), `${vp.name}: contact dialog initial explanation is missing`);
     assert.ok(state.demoDialogText.includes("لن تبدأ هذه الصفحة اتصالًا أو ترسل رسالة من دون قناة تواصل مفعّلة."), `${vp.name}: unavailable contact destinations must be disclosed`);
-    assert.deepEqual(state.navLabels, ["أسباب تغيّر اللون","خيارات التبييض","خطوات التقييم","السلامة والتوقعات","اختيار الطبيب","آراء المرضى","الموقع وطرق الوصول","الأسئلة الشائعة"], `${vp.name}: navigation labels or order are incorrect`);
+    assert.deepEqual(state.navLabels, ["أسباب تغيّر اللون","خيارات التبييض","خطوات التقييم","السلامة والتوقعات","اختيار الطبيب","آراء المرضى","الموقع المقترح","الأسئلة الشائعة"], `${vp.name}: navigation labels or order are incorrect`);
     assert.deepEqual(state.navHrefs, ["#causes","#options","#journey","#suitability","#team","#reviews","#visit","#faq"], `${vp.name}: navigation destinations are incorrect`);
     assert.deepEqual(state.navSecondaryHrefs,["#causes","#options","#suitability","#reviews","#visit"],`${vp.name}: secondary navigation destinations changed`);
     assert.deepEqual(state.navVisibleHrefs,vp.width>920?["#journey","#team","#faq"]:[],`${vp.name}: expanded desktop header must show only three priority links`);
@@ -975,7 +975,7 @@ try {
       {number:"05",label:"السلامة والملاءمة",context:"paper"},
       {number:"06",label:"اختيار الطبيب",context:"paper"},
       {number:"07",label:"آراء المرضى",context:"canvas"},
-      {number:"08",label:"الموقع وطرق الوصول",context:"paper"},
+      {number:"08",label:"الموقع المقترح",context:"paper"},
       {number:"09",label:"الأسئلة الشائعة",context:"canvas"},
       {number:"10",label:"طلب التقييم",context:"dark"}
     ];
@@ -1407,19 +1407,19 @@ try {
     assert.ok(state.contentSections.every(Boolean), `${vp.name}: one or more educational sections are missing`);
     assert.deepEqual(state.pageSectionOrder, ["top","causes","options","journey","suitability","team","reviews","visit","faq","consultation"], `${vp.name}: page sections are missing or not in the approved patient-journey order`);
      assert.equal(state.visitSection.present,true,`${vp.name}: Riyadh location section is missing`);
-     assert.equal(state.visitSection.heading,"موقع رُواء في قلب الرياض",`${vp.name}: central Riyadh location heading is incorrect`);
+     assert.equal(state.visitSection.heading,"في قلب الرياض: حيّ العليا",`${vp.name}: proposed Al Olaya section heading is incorrect`);
      assert.equal(state.visitSection.city,true,`${vp.name}: location city must be Riyadh`);
      assert.equal(state.visitSection.country,true,`${vp.name}: location country is incorrect`);
      assert.equal(state.visitSection.mapImageSrc,"assets/riyadh-schematic-map.svg",`${vp.name}: visit artwork must use the committed local SVG asset`);
 
-     assert.ok(state.visitSection.mapImageAlt.includes("رسم توضيحي تجريدي لنطاق حي العليا")&&state.visitSection.mapImageAlt.includes("لا يحدد موقع مبنى"),`${vp.name}: schematic area artwork must not claim to pinpoint a clinic building`);
+     assert.ok(state.visitSection.mapImageAlt.includes("تصوير تجريدي مستوحى من حي العليا")&&state.visitSection.mapImageAlt.includes("لا يمثّل خريطة جغرافية"),`${vp.name}: abstract area artwork must not claim to be a geographic map`);
      assert.equal(state.visitSection.mapImageLoading,"lazy",`${vp.name}: location map image must load lazily`);
      assert.deepEqual([state.visitSection.mapImageWidth,state.visitSection.mapImageHeight],["1200","720"],`${vp.name}: map image dimensions must reserve layout space`);
      assert.ok(state.visitSection.mapLink.startsWith("https://www.google.com/maps/search/?api=1&query=Olaya+Street%2C+Al+Olaya"),`${vp.name}: external action must search the selected central Riyadh street without implying a clinic pin`);
       assert.equal(state.visitSection.mapTarget,"_blank",`${vp.name}: Google Maps city search must open in a new tab`);
       assert.ok(state.visitSection.mapRel.includes("noopener")&&state.visitSection.mapRel.includes("noreferrer"),`${vp.name}: external link safety attributes missing`);
       assert.equal(state.visitSection.mapIframeCount,0,`${vp.name}: the static image must not be presented as an interactive embed`);
-      assert.ok(state.visitSection.note.includes("موقع توضيحي")&&state.visitSection.note.includes("ليس عنواناً وطنياً أو دبوساً لمبنى محدد"),`${vp.name}: the illustrative location must be clearly distinguished from a verified clinic address`);
+      assert.ok(state.visitSection.note.includes("نموذج تصوّري")&&state.visitSection.note.includes("ليس موقعًا معتمدًا لفرع رُواء")&&state.visitSection.note.includes("لا يمثّل خريطة جغرافية"),`${vp.name}: proposed area and abstract artwork must be distinguished from a verified clinic address and map`);
       assert.equal(await page.locator("#visit .visit-map-image").count(),1,`${vp.name}: exactly one static map image must be present`);
       if(!cityMapImageLoadVerified){
         const mapImage=page.locator("#visit .visit-map-image");
