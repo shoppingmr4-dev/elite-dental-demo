@@ -1419,7 +1419,7 @@ try {
       assert.equal(state.visitSection.mapTarget,"_blank",`${vp.name}: Google Maps city search must open in a new tab`);
       assert.ok(state.visitSection.mapRel.includes("noopener")&&state.visitSection.mapRel.includes("noreferrer"),`${vp.name}: external link safety attributes missing`);
       assert.equal(state.visitSection.mapIframeCount,0,`${vp.name}: the static image must not be presented as an interactive embed`);
-      assert.ok(state.visitSection.note.includes("نموذج تصوّري")&&state.visitSection.note.includes("ليس موقعًا معتمدًا لفرع رُواء")&&state.visitSection.note.includes("لا يمثّل خريطة جغرافية"),`${vp.name}: proposed area and abstract artwork must be distinguished from a verified clinic address and map`);
+      assert.ok(state.visitSection.note.includes("اختيار تصوّري لأغراض العرض فقط")&&state.visitSection.note.includes("ليس موقعًا معتمدًا لفرع رُواء")&&state.visitSection.note.includes("لا يمثّل خريطة جغرافية"),`${vp.name}: proposed area and abstract artwork must be distinguished from a verified clinic address and map`);
       assert.equal(await page.locator("#visit .visit-map-image").count(),1,`${vp.name}: exactly one static map image must be present`);
       if(!cityMapImageLoadVerified){
         const mapImage=page.locator("#visit .visit-map-image");
