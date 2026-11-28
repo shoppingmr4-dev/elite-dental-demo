@@ -60,14 +60,14 @@ try {
       assert.ok(socialMeta.imageAlt.includes("صورة توضيحية لطبيب أسنان"), "Open Graph image alt must accurately describe the portrait");
       const footerDisclosure=await page.locator(".footer-notes").innerText();
       assert.ok(footerDisclosure.includes("رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو") && footerDisclosure.includes("لا يمثّل عيادة قائمة"), "Fictional-project disclosure must appear in the footer");
-      assert.ok(footerDisclosure.includes("صور مولّدة بالذكاء الاصطناعي") && footerDisclosure.includes("لا تمثّل أشخاصًا حقيقيين"), "AI-generated-image disclosure must appear in the footer");
+      assert.ok(footerDisclosure.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض") && footerDisclosure.includes("لا تمثّل أشخاصًا حقيقيين"), "AI-generated-image disclosure must appear in the footer");
       const preFooterCopy=await page.locator("body").evaluate(el=>{
         const footer=el.querySelector(".footer");
         const clone=el.cloneNode(true);
         clone.querySelector(".footer")?.remove();
         return clone.innerText;
       });
-      assert.doesNotMatch(preFooterCopy,/هذا النموذج|هذه صفحة تجريبية|نموذج توضيحي|نموذج تجريبي|نموذج تصميمي|مشروع تجريبي|النموذج التجريبي/, "Do not identify the site as a demo outside the footer");
+      assert.doesNotMatch(preFooterCopy,/هذا النموذج|هذه صفحة تجريبية|نموذج توضيحي|نموذج تجريبي|نموذج تصميمي|مشروع تجريبي|النموذج التجريبي|صور الأطباء في قسم «أطباؤنا»|مولّدة بالذكاء الاصطناعي/, "Keep all portfolio and AI-image disclosures in the footer only");
       assert.equal(socialMeta.twitterCard, "summary_large_image", "Twitter large-image card type is missing");
       assert.equal(socialMeta.twitterImage, socialMeta.image, "Twitter and Open Graph image URLs must match");
       const imageResponse = await context.request.get(socialMeta.image, { timeout: 45000 });
