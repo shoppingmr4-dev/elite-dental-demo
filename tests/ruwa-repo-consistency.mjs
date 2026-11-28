@@ -62,7 +62,7 @@ const faqSection = html.slice(faqPosition, html.indexOf("</section>", faqPositio
 assert.ok(faqSection.includes('<h2 id="faq-title">أسئلة شائعة عن تبييض الأسنان</h2>'), "FAQ section headline is missing");
 const consultationPosition = html.indexOf('id="consultation"');
 const consultationSection = html.slice(consultationPosition, html.indexOf("</section>", consultationPosition) + 10);
-assert.ok(consultationSection.includes('<h2 id="consultation-title">ابدأ بتقييم أسنانك قبل اختيار طريقة التبييض</h2>'), "Consultation section headline is missing");
+assert.ok(consultationSection.includes('<h2 id="consultation-title">ابدأ بتقييم صحة أسنانك قبل اختيار التبييض</h2>'), "Consultation section headline is missing");
 const journeyStart = html.indexOf('id="journey"');
 const optionsStart = html.indexOf('id="options"');
 const suitabilityStart = html.indexOf('id="suitability"');
@@ -70,7 +70,7 @@ assert.ok(optionsStart < journeyStart && journeyStart < suitabilityStart, "Treat
 const optionsHeadlineMarkup = html.slice(optionsStart, journeyStart);
 assert.ok(optionsHeadlineMarkup.includes('<h2 id="options-title">خيارات تبييض الأسنان</h2>'), "Whitening options section headline is missing");
 const journeySection = html.slice(journeyStart, html.indexOf("</section>", journeyStart) + 10);
-assert.ok(journeySection.includes('<h2 id="journey-title">خطوات التبييض من التقييم إلى المتابعة</h2>'), "Treatment journey headline is missing");
+assert.ok(journeySection.includes('<h2 id="journey-title">مراحل التبييض: من التقييم إلى المتابعة</h2>'), "Treatment journey headline is missing");
 assert.ok(journeySection.includes("الاتفاق على خطة العلاج"), "Agreed treatment-plan step is missing");
 assert.ok(journeySection.includes("العناية والمتابعة"), "Aftercare and follow-up step is missing");
 assert.match(journeySection, /<ol class="journey-grid" aria-label="الخطوات الأربع لتقييم خيارات تبييض الأسنان">/);
@@ -83,7 +83,7 @@ assert.ok(suitabilityStart > journeyStart, "Merged safety and expectations must 
 assert.ok(expectationsSection.includes("من المهم معرفة ما يمكن للتبييض تغييره وما لا يمكنه تغييره"), "Merged safety section must introduce realistic expectations");
 assert.deepEqual(
   [...expectationsSection.matchAll(/<article class="expect-card">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map(match => match[1]),
-  ["النتائج تختلف من شخص لآخر", "قد تحدث حساسية أو تهيّج مؤقت", "الحشوات والتيجان والقشور لا يتغيّر لونها بالتبييض", "العناية بعد التبييض"],
+  ["النتائج تختلف من شخص لآخر", "قد تحدث حساسية أو تهيّج مؤقت", "الحشوات والتيجان والقشور لا تستجيب للتبييض", "العناية بعد التبييض"],
   "Merged expectations must contain four focused cards in the approved order"
 );
 assert.ok(expectationsSection.includes("اللون الأصلي للأسنان وسبب التصبغ وعمقه"), "Factors influencing results are missing");
@@ -91,11 +91,12 @@ assert.ok(expectationsSection.includes("لا يمكن ضمان درجة لون �
 assert.ok(expectationsSection.includes("قد يسبب التبييض حساسية مؤقتة في الأسنان أو تهيّجًا في اللثة"), "Temporary sensitivity and gum irritation must be disclosed");
 assert.ok(expectationsSection.includes("شديدة أو مستمرة"), "Significant or persistent symptoms must prompt professional advice");
 assert.ok(expectationsSection.includes("مواد الحشوات والتيجان والقشور لا تستجيب للتبييض مثل الأسنان الطبيعية"), "Restoration limits must be disclosed");
+assert.ok(expectationsSection.includes("الحشوات والتيجان والقشور لا تستجيب للتبييض"), "Restoration heading must state the clinical distinction concisely");
 assert.ok(expectationsSection.includes("التزم بتعليمات العناية التي يحددها طبيبك"), "Individualized aftercare guidance is missing");
 assert.ok(expectationsSection.includes("حافظ على تنظيف الأسنان واللثة"), "Normal oral hygiene guidance is missing");
 assert.ok(expectationsSection.includes("قد تتغير درجة اللون مع الوقت"), "Changing whitening results must be disclosed");
 assert.ok(expectationsSection.includes("اسأله قبل تكرار التبييض أو استخدام منتج إضافي"), "Professional advice before repeating whitening is missing");
-assert.ok(expectationsSection.includes("قبل أن تقرر التبييض"), "Pre-decision checklist title missing");
+assert.ok(expectationsSection.includes("ما الذي ينبغي تقييمه قبل التبييض؟"), "Pre-decision checklist title missing");
 assert.equal([...expectationsSection.matchAll(/class="check-item decision-check-item"/g)].length, 7, "Pre-decision list must contain seven items");
 assert.ok(expectationsSection.includes("الحمل أو الرضاعة") && expectationsSection.includes("لا توصي هيئة الخدمات الصحية البريطانية (NHS) بتبييض الأسنان خلال الحمل أو الرضاعة"), "Pregnancy and breastfeeding precautions must remain present");
 assert.doesNotMatch(expectationsSection, /\b\d+\s*(?:دقائق?|ساعات?|أيام?|أسابيع?|أشهر?|سنوات?)\b/, "Do not invent numerical aftercare waiting periods or result longevity");
