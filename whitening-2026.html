@@ -249,6 +249,10 @@ body.dialog-open{overflow:hidden}
 .visit-info-kicker{margin:0 0 12px;color:var(--blue-deep);font-size:11px;font-weight:800;line-height:1.7;letter-spacing:.08em;direction:ltr;text-align:right}
 .visit-info-panel h3{margin:0;color:var(--ink);font-family:var(--display);font-size:clamp(24px,2.5vw,31px);font-weight:800;line-height:1.55}
 .visit-info-copy{margin:12px 0 0;color:var(--ink2);font-size:13px;line-height:2}
+.visit-location-details{display:grid;gap:0;margin:22px 0 0;padding:0;border-top:1px solid var(--line);list-style:none}
+.visit-location-details li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.visit-location-details span{color:var(--muted);font-size:11px;font-weight:700;line-height:1.6}
+.visit-location-details strong{color:var(--ink);font-family:var(--display);font-size:13px;font-weight:800;line-height:1.7}
 .visit-map-action{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;margin-top:16px;padding:10px 15px;border:0;border-radius:13px;background:var(--blue);color:#FFFFFF;font-size:12px;font-weight:800;line-height:1.6;text-align:center;box-shadow:0 7px 18px rgba(24,122,128,.16);transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
 .visit-map-action:hover{transform:translateY(-2px);background:var(--blue-deep);box-shadow:0 10px 24px rgba(24,122,128,.2)}
 .visit-map-action:focus-visible{outline:3px solid var(--coral);outline-offset:4px}
@@ -1532,13 +1536,13 @@ body,button,input,select,textarea{font-family:var(--body)}
 #suitability .decision-check-item:last-child{grid-column:1/-1}
 #suitability .decision-check-item h3{font-size:13px;line-height:1.65}
 #suitability .decision-check-item p{font-size:11px;line-height:1.8}
-#visit .visit-prep-checklist{margin-top:17px;padding-top:16px;border-top:1px solid var(--line)}
-#visit .visit-prep-checklist h4{margin:0 0 10px;color:var(--ink);font-family:var(--display);font-size:13px;font-weight:800;line-height:1.7}
-#visit .visit-prep-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 13px;margin:0;padding:0;list-style:none}
-#visit .visit-prep-list li{position:relative;min-width:0;padding-right:14px;color:var(--ink2);font-size:11px;line-height:1.85;overflow-wrap:anywhere}
-#visit .visit-prep-list li::before{content:"";position:absolute;top:.82em;right:0;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+
+
+
+
+
 @media (min-width:721px) and (max-width:920px){#options .options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#options .option-card:last-child{grid-column:1/-1}}
-@media (max-width:720px){#options .options-grid{grid-template-columns:1fr}#options .option-card:last-child{grid-column:auto}#options .fee-panel{grid-template-columns:1fr}#suitability .decision-checklist-grid{grid-template-columns:1fr}#suitability .decision-check-item:last-child{grid-column:auto}#visit .visit-prep-list{grid-template-columns:1fr}}
+@media (max-width:720px){#options .options-grid{grid-template-columns:1fr}#options .option-card:last-child{grid-column:auto}#options .fee-panel{grid-template-columns:1fr}#suitability .decision-checklist-grid{grid-template-columns:1fr}#suitability .decision-check-item:last-child{grid-column:auto}}
 
 </style>
 
@@ -1850,50 +1854,45 @@ body,button,input,select,textarea{font-family:var(--body)}
     <span class="section-marker-divider" aria-hidden="true"></span>
     <span class="section-marker-label">الموقع وطرق الوصول</span>
    </span>
-   <h2 id="visit-title">خطّط لزيارتك إلى رُواء</h2>
-   <p>قبل الانطلاق، راجع عنوان الفرع ووقت موعدك عبر قنوات العيادة الرسمية. ويمكنك استكشاف مدينة الرياض على خرائط Google للتعرّف إلى نطاقها العام.</p>
+   <h2 id="visit-title">موقع رُواء في قلب الرياض</h2>
+   <p>الموقع المقترح لعيادة رُواء في شارع العليا بحي العليا، بالقرب من طريق الملك فهد، ضمن المنطقة التجارية المركزية في الرياض.</p>
   </header>
   <div class="visit-layout">
    <figure class="visit-map-stage" aria-labelledby="visit-map-caption">
     <div class="visit-map-image-frame">
-     <img class="visit-map-image" data-visit-map-image src="assets/riyadh-schematic-map.svg" alt="رسم توضيحي مستوحى من شبكة شوارع مدينة الرياض، ولا يحدد موقع فرع العيادة." width="1200" height="720" loading="lazy" decoding="async">
+     <img class="visit-map-image" data-visit-map-image src="assets/riyadh-schematic-map.svg" alt="رسم توضيحي تجريدي لنطاق حي العليا في وسط الرياض؛ لا يحدد موقع مبنى أو مدخل عيادة." width="1200" height="720" loading="lazy" decoding="async">
      <span class="visit-map-city-tag">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
-      الرياض · المملكة العربية السعودية
+      حي العليا · وسط الرياض
      </span>
     </div>
     <div class="visit-map-fallback" data-visit-map-fallback hidden role="status">
-     <span>تعذّر عرض المخطط التوضيحي لمدينة الرياض.</span>
+     <span>تعذّر عرض المخطط التوضيحي لحي العليا.</span>
     </div>
     <figcaption class="visit-map-caption" id="visit-map-caption">
-     <span class="visit-map-caption-title">مخطط توضيحي لمدينة الرياض</span>
-     <span class="visit-map-caption-source">لا يحدد موقع فرع العيادة أو مسار الوصول إليه</span>
+     <span class="visit-map-caption-title">نطاق حي العليا · شارع العليا</span>
+     <span class="visit-map-caption-source">موقع مقترح للتصميم، وليس عنوان فرع معتمداً</span>
     </figcaption>
    </figure>
-   <aside class="visit-info-panel" aria-label="إرشادات تساعدك على الاستعداد لزيارة عيادة الأسنان في الرياض">
-     <div>
-      <p class="visit-info-kicker">قبل الزيارة · الرياض</p>
-      <h3>استعد لاستشارتك في رُواء.</h3>
-      <p class="visit-info-copy">تساعد مشاركة المعلومات التالية طبيب الأسنان على فهم حالتك ومناقشة خيارات التبييض المناسبة لك.</p>
-      <div class="visit-prep-checklist" aria-labelledby="visit-prep-title">
-       <h4 id="visit-prep-title">ما الذي تجهّزه للاستشارة؟</h4>
-       <ul class="visit-prep-list">
-        <li>الأدوية التي تستخدمها، وأي حساسية أو حالة صحية ذات صلة.</li>
-        <li>أي ألم حالي أو حساسية سابقة في الأسنان.</li>
-        <li>الحشوات أو التيجان أو القشور الموجودة.</li>
-        <li>علاجات الأسنان السابقة التي قد تؤثر في خطة التبييض.</li>
-        <li>أسئلتك عن خيارات التبييض والتكلفة والنتائج المتوقعة.</li>
-       </ul>
-      </div>
-     </div>
-     <div>
-      <a class="visit-map-action" data-visit-map-link href="https://www.google.com/maps/search/?api=1&amp;query=Riyadh%2C%20Saudi%20Arabia" target="_blank" rel="noopener noreferrer" aria-label="افتح بحث مدينة الرياض على خرائط Google في نافذة جديدة">
-       <span>استكشف الرياض على خرائط Google</span>
-       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
-      </a>
-      <p class="visit-note">هذا المخطط لمحة بصرية عن مدينة الرياض، وليس خريطة فعلية أو مسارًا للملاحة. كما أن رابط خرائط Google يستعرض المدينة بشكل عام ولا يحدد موقع فرع العيادة؛ اعتمد عنوان الفرع الرسمي لتحديد وجهتك بدقة.</p>
-     </div>
-    </aside>
+   <aside class="visit-info-panel" aria-label="الموقع المقترح لعيادة رُواء في حي العليا، الرياض">
+    <div>
+     <p class="visit-info-kicker">وسط الرياض · حي العليا</p>
+     <h3>رُواء في حي العليا.</h3>
+     <p class="visit-info-copy">اختير شارع العليا كنطاق مقترح للعيادة، بالقرب من طريق الملك فهد وفي قلب المنطقة التجارية للرياض.</p>
+     <ul class="visit-location-details" aria-label="تفاصيل المنطقة المقترحة">
+      <li><span>الشارع</span><strong>شارع العليا</strong></li>
+      <li><span>الحي</span><strong>العليا</strong></li>
+      <li><span>المدينة</span><strong>الرياض</strong></li>
+     </ul>
+    </div>
+    <div>
+     <a class="visit-map-action" data-visit-map-link href="https://www.google.com/maps/search/?api=1&amp;query=Olaya+Street%2C+Al+Olaya%2C+Riyadh%2C+Saudi+Arabia" target="_blank" rel="noopener noreferrer" aria-label="استكشف شارع العليا في حي العليا على خرائط Google في نافذة جديدة">
+      <span>استكشف شارع العليا على خرائط Google</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+     </a>
+     <p class="visit-note">الموقع المعروض توضيحي ومقترح لاختيار نطاق مركزي للعيادة، وليس عنواناً وطنياً أو دبوساً لمبنى محدد. يُعتمد موقع الفرع الفعلي بعد تأكيد بيانات العيادة.</p>
+    </div>
+   </aside>
   </div>
  </div>
 </section>
