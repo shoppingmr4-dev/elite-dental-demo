@@ -28,7 +28,7 @@ The Hero portrait at `assets/ruwa-hero-90-768.webp` is the approved AI-generated
 
 The team contains three distinct illustrative male dentist portraits. The footer discloses that the imagery is AI-generated and does not represent real doctors or clinic employees. No doctor identities, degrees, licences, experience, verified reviews, ratings, treatment outcomes, clinic addresses, opening hours, fees, phone numbers, or operational booking services are supplied.
 
-The Hero secondary action and header action lead directly to the appointment-request section. The page retains three WhatsApp demo controls (Hero, final section, and floating control); each opens the accessible contact-unavailable dialog because no real account is connected. The appointment form asks for name, mobile number, and service, validates the fields in the browser, then displays a demo-only confirmation. It does not transmit or store visitor data; do not enter real personal details in this preview. The floating control appears after the Hero WhatsApp button leaves the viewport.
+The Hero secondary action and header action lead directly to the appointment-request section. The page retains three WhatsApp demo controls (Hero, final section, and floating control); each opens the accessible contact-unavailable dialog because no real account is connected. The appointment form asks for name, mobile number, and service, validates the fields in the browser, then displays a demo-only confirmation. It does not transmit or store visitor data; do not enter real personal details in this preview. The floating WhatsApp control appears after the Hero WhatsApp button leaves the viewport.
 
 ## Page architecture
 
