@@ -833,7 +833,7 @@ try {
             "#reviews .reviews-head h2","#reviews .reviews-head p","#reviews .review-card-label","#causes .info-card h3","#reviews .review-card-copy","#reviews .review-card-footer > span:first-child","#reviews .review-card-footer-note",
             "#faq .faq-item summary","#faq .faq-answer",
             "#faq .reference-note","#consultation .contact-action--whatsapp",
-             "#consultation .contact-action--phone","#consultation .contact-privacy-note",".footer"
+             "#consultation .appointment-field label","#consultation .appointment-demo-note",".footer"
           ];
           return selectors.map(selector=>{
             const el=document.querySelector(selector);
@@ -1051,10 +1051,10 @@ try {
     assert.equal(state.ctaHref, "", `${vp.name}: restored Hero WhatsApp button must not contain a fabricated destination`);
     assert.equal(state.heroCtaText, "تواصل عبر واتساب", vp.name + ": Hero WhatsApp button label is incorrect");
     assert.ok(state.heroSecondaryCta, vp.name + ": the secondary consultation link must remain visible");
-    assert.equal(state.heroSecondaryCta.text, "اتصل بنا", vp.name + ": Hero call-us button label is incorrect");
-    assert.equal(state.heroSecondaryCta.href, null, vp.name + ": Hero phone button must not contain a fabricated destination");
-     assert.equal(state.heroSecondaryCta.tag, "BUTTON", vp.name + ": Hero secondary action must be a real button");
-     assert.equal(state.heroSecondaryCta.channel, "phone", vp.name + ": Hero call-us button must use the phone demo-dialog action");
+    assert.equal(state.heroSecondaryCta.text, "اطلب استشارة", vp.name + ": Hero consultation CTA label is incorrect");
+    assert.equal(state.heroSecondaryCta.href, "#consultation", vp.name + ": Hero consultation CTA must lead to the appointment form");
+    assert.equal(state.heroSecondaryCta.tag, "A", vp.name + ": Hero secondary action must be an anchor to the appointment form");
+    assert.equal(state.heroSecondaryCta.channel, null, vp.name + ": Hero consultation link must not masquerade as an unavailable phone action");
     assert.ok(state.heroSecondaryCta.minHeight>=44, vp.name + ": secondary CTA click target must be at least 44px tall");
     assert.ok(state.heroSecondaryCta.gap>=7&&state.heroSecondaryCta.gap<=18,
       vp.name + ": primary/secondary CTA spacing is not balanced: " + JSON.stringify(state.heroSecondaryCta));
@@ -1090,8 +1090,8 @@ try {
     assert.equal(audit.faq.referenceMargin,"24px", vp.name + ": reference note spacing changed");
     assert.ok(Number.parseFloat(audit.contactFooter.contactToFooter)>=52, vp.name + ": contact-to-footer separation is too tight");
     assert.equal(state.liveContactChannelPresent, false, `${vp.name}: demo must not contain a live WhatsApp or phone destination`);
-    assert.ok(state.finalWhatsAppButton && state.finalPhoneButton, `${vp.name}: final WhatsApp and phone contact actions are missing`);
-     assert.deepEqual(state.contactChannelCounts,{whatsapp:3,phone:3},`${vp.name}: Hero/header/final-section/floating contact controls must retain their WhatsApp/phone roles`);
+    assert.ok(state.finalWhatsAppButton && !state.finalPhoneButton, `${vp.name}: the final section must offer WhatsApp plus the appointment form, not an unavailable phone action`);
+     assert.deepEqual(state.contactChannelCounts,{whatsapp:3,phone:0},`${vp.name}: only the three disclosed WhatsApp demo controls should use contact actions`);
     const dialog=page.locator("#contact-unavailable-dialog");
     const heroTrigger=page.locator(".primary-cta");
     const headerTrigger=page.locator(".header-action");
@@ -1106,7 +1106,9 @@ try {
     );
     assert.deepEqual(brokenControls, [], vp.name + ": every aria-controls target must exist");
     assert.equal(await heroTrigger.getAttribute("data-contact-action"), "whatsapp", vp.name + ": Hero primary CTA must open the WhatsApp demo dialog");
-    assert.equal(await headerTrigger.getAttribute("data-contact-action"), "phone", vp.name + ": header CTA must open the phone demo dialog");
+    assert.equal(await headerTrigger.evaluate(element=>element.tagName), "A", vp.name + ": header appointment CTA must be a link");
+    assert.equal(await headerTrigger.getAttribute("href"), "#consultation", vp.name + ": header appointment CTA must lead to the form");
+    assert.equal(await headerTrigger.innerText(), "اطلب موعدًا", vp.name + ": header appointment CTA label is incorrect");
     assert.equal(await page.locator('#consultation a[href="#faq"]').count(), 1, vp.name + ": final FAQ link is missing");
     assert.equal(await page.locator('#consultation a[href="#journey"]').count(), 1, vp.name + ": final assessment link is missing");
     await heroTrigger.focus();
@@ -1115,16 +1117,35 @@ try {
     assert.equal(await page.locator("#contact-dialog-title").innerText(), "التواصل عبر واتساب غير متاح حاليًا", `${vp.name}: Hero WhatsApp button must identify its unavailable demo channel`);
     await page.locator("#contact-dialog-close").click();
     await page.waitForFunction(() => !document.querySelector("#contact-unavailable-dialog")?.open && document.activeElement?.classList.contains("whatsapp-cta"), null, { timeout: 3000 });
-    const heroPhoneTrigger=page.locator(".hero-actions .consultation-cta");
-    assert.equal(await heroPhoneTrigger.getAttribute("data-contact-action"), "phone", `${vp.name}: Hero call-us button must use the phone demo channel`);
-    await heroPhoneTrigger.click();
-    await page.waitForFunction(() => document.querySelector("#contact-unavailable-dialog")?.open === true, null, { timeout: 3000 });
-    assert.equal(await page.locator("#contact-dialog-title").innerText(), "الاتصال الهاتفي غير متاح حاليًا", `${vp.name}: Hero call-us button must show the unavailable phone dialog`);
-    await page.locator("#contact-dialog-close").click();
+    const heroAppointmentLink=page.locator(".hero-actions .consultation-cta");
+    assert.equal(await heroAppointmentLink.getAttribute("href"), "#consultation", `${vp.name}: Hero secondary CTA must scroll to the appointment form`);
+    await heroAppointmentLink.click();
+    await page.waitForFunction(() => location.hash === "#consultation", null, { timeout: 3000 });
     await headerTrigger.click();
-    await page.waitForFunction(() => document.querySelector("#contact-unavailable-dialog")?.open === true, null, { timeout: 3000 });
-    assert.equal(await page.locator("#contact-dialog-title").innerText(), "الاتصال الهاتفي غير متاح حاليًا", `${vp.name}: header call-us button must show the unavailable phone dialog`);
-    await page.locator("#contact-dialog-close").click();
+    await page.waitForFunction(() => location.hash === "#consultation", null, { timeout: 3000 });
+
+    const appointmentForm=page.locator("#appointment-request-form");
+    assert.equal(await appointmentForm.count(),1,`${vp.name}: the appointment request form is missing`);
+    assert.equal(await appointmentForm.getAttribute("action"),null,`${vp.name}: the demo form must not point to an unapproved endpoint`);
+    assert.equal(await appointmentForm.getAttribute("method"),null,`${vp.name}: the demo form must not submit through a browser navigation`);
+    assert.equal(await appointmentForm.locator("#appointment-name").getAttribute("required"),"",`${vp.name}: name must be required`);
+    assert.equal(await appointmentForm.locator("#appointment-phone").getAttribute("required"),"",`${vp.name}: mobile number must be required`);
+    assert.equal(await appointmentForm.locator("#appointment-service").getAttribute("required"),"",`${vp.name}: requested service must be required`);
+    assert.ok(await page.locator("#appointment-demo-note").innerText().then(text=>text.includes("لا تدخل بيانات شخصية حقيقية")&&text.includes("لا تُرسل المدخلات")),`${vp.name}: appointment demo privacy notice is missing`);
+    let formPostRequests=0;
+    const trackFormPost=request=>{if(request.method()==="POST")formPostRequests+=1;};
+    page.on("request",trackFormPost);
+    await appointmentForm.locator("#appointment-name").fill("اختبار");
+    await appointmentForm.locator("#appointment-phone").fill("0551234567");
+    await appointmentForm.locator("#appointment-service").selectOption("whitening");
+    await appointmentForm.locator('button[type="submit"]').click();
+    await page.waitForFunction(()=>!document.querySelector("#appointment-form-status")?.hidden,null,{timeout:3000});
+    const formStatus=await page.locator("#appointment-form-status").innerText();
+    assert.ok(formStatus.includes("لم يتم إرسال البيانات أو حفظها"),`${vp.name}: demo form must disclose that no data was sent or stored`);
+    assert.equal(await appointmentForm.locator("#appointment-name").inputValue(),"",`${vp.name}: demo form should clear test data after submission`);
+    assert.equal(await appointmentForm.locator("#appointment-phone").inputValue(),"",`${vp.name}: demo form should clear test phone data after submission`);
+    assert.equal(formPostRequests,0,`${vp.name}: demo form must not transmit a POST request`);
+    page.off("request",trackFormPost);
     await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
     const heroWhatsAppControl=page.locator(".hero-actions .primary-cta");
     const floatingWhatsAppControl=page.locator("#whatsapp-float");
@@ -1150,7 +1171,7 @@ try {
 
     const heroOutsideScrollY=await heroWhatsAppControl.evaluate(el=>window.scrollY+el.getBoundingClientRect().bottom+4);
     const maxFloatingScrollY=await page.evaluate(()=>Math.max(0,document.documentElement.scrollHeight-window.innerHeight));
-    const safeScrollStep=Math.max(180,Math.round(window.innerHeight*.4));
+    const safeScrollStep=Math.max(180,Math.round(vp.height*.4));
     let safeFloatingScrollY=null;
     // The fixed control may correctly stay hidden at the first post-Hero position
     // when text or an interactive element occupies its bottom-right footprint.
@@ -1433,7 +1454,7 @@ try {
     }
     assert.equal(state.contactHasDeadEnd, false, `${vp.name}: contact section still contains a dead-end return link`);
     assert.ok(state.contentSections.every(Boolean), `${vp.name}: one or more educational sections are missing`);
-    assert.deepEqual(state.pageSectionOrder, ["top","causes","options","journey","suitability","team","reviews","visit","faq","consultation"], `${vp.name}: page sections are missing or not in the approved patient-journey order`);
+    assert.deepEqual(state.pageSectionOrder, ["top","causes","options","journey","suitability","team","reviews","visit","consultation","faq"], `${vp.name}: page sections are missing or not in the approved patient-journey order`);
      assert.equal(state.visitSection.present,true,`${vp.name}: Riyadh location section is missing`);
      assert.equal(state.visitSection.heading,"في قلب الرياض: حيّ العليا",`${vp.name}: proposed Al Olaya section heading is incorrect`);
      assert.equal(state.visitSection.city,true,`${vp.name}: location city must be Riyadh`);
@@ -1469,7 +1490,7 @@ try {
      assert.equal(state.patientDecisionContent.visitLocationDetails,3,`${vp.name}: central location must show street, district and city details`);
      assert.ok(!state.patientDecisionContent.optionsOverflow&&!state.patientDecisionContent.feeOverflow&&!state.patientDecisionContent.decisionOverflow&&!state.patientDecisionContent.visitOverflow,`${vp.name}: patient decision components overflow their containers`);
     assert.equal(state.journeyHeading,"مراحل التبييض: من التقييم إلى المتابعة",`${vp.name}: treatment journey heading is incorrect`);
-    assert.equal(state.consultationHeading,"ابدأ بتقييم صحة أسنانك قبل اختيار التبييض",`${vp.name}: consultation headline is incorrect`);
+    assert.equal(state.consultationHeading,"اطلب موعدًا لتقييم تبييض الأسنان",`${vp.name}: appointment request headline is incorrect`);
     assert.equal(state.decisionChecklistHeading,"ما الذي ينبغي تقييمه قبل التبييض؟",`${vp.name}: pre-decision checklist heading is incorrect`);
     assert.equal(state.decisionOutcomeHeading,"النتائج المتوقعة وحدودها",`${vp.name}: outcome consideration heading is incorrect`);
     assert.equal(state.journeyStepCount,4,`${vp.name}: treatment journey must contain four clear steps`);
