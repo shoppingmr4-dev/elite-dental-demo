@@ -30,7 +30,7 @@ The actual current DOM order is:
 
 | DOM order | ID | Section | Decision | Evidence-based rationale |
 |---:|---|---|---|---|
-| Header | main-nav | Brand, eight section links, «اتصل بنا» phone button | KEEP / demo contact action | Button opens the disclosed contact-unavailable dialog; no phone number is invented. |
+| Header | main-nav | Brand, eight section links, «اطلب موعدًا» anchor | KEEP / conversion path | CTA scrolls to the appointment-request form; it does not imply a live phone channel. |
 | 01 | top | Hero | KEEP / protect | Explains the whitening subject and presents the approved illustrative portrait and first actions. |
 | 02 | causes | Causes of discoloration | KEEP | Provides concise context about surface and deeper colour changes. |
 | 03 | options | Whitening options | KEEP / clinical review for a real clinic | General education is not proof that a real clinic offers all listed options. |
@@ -39,8 +39,8 @@ The actual current DOM order is:
 | 06 | team | Dentist/team | KEEP / unchanged demo-only section | The three distinct illustrative male portraits remain exactly as approved; no real clinician identity or credentials are claimed. The footer discloses the AI-generated imagery. |
 | 07 | reviews | Patient reviews | KEEP / verified material only | Three clearly labelled slots are reserved for genuine, verified and permissioned patient feedback. No fabricated patient quotations, star icons, scores, or review count are shown. |
 | 08 | visit | Location and access | KEEP / verified details required | The section identifies Riyadh and offers a city-wide Google Maps search, but does not invent a branch address or precise clinic pin. |
-| 09 | faq | Frequently asked questions | KEEP | Six focused native details/summary entries cover session count, result longevity, surface versus internal discoloration, DIY-whitening cautions, temporary sensitivity, and whitening limits for restorations. |
-| 10 | consultation | Next step | KEEP / internal links | The section links to FAQ and assessment content. It does not pretend to place a call, send a message, or book an appointment. |
+| 09 | consultation | Appointment request | KEEP / demo-only form | Three fields (name, mobile, service) demonstrate a concise request journey; the notice and submit response state that no data is sent or stored. |
+| 10 | faq | Frequently asked questions | KEEP | Seven focused native details/summary entries cover session count, result longevity, surface versus internal discoloration, DIY-whitening cautions, temporary sensitivity, restoration limits, and what to discuss with a dentist. |
 | Footer | — | Portfolio and image disclosures | KEEP | Prevents the sample from being mistaken for a real operating clinic. |
 
 The dentist-selection section contains three cards about licensing, whitening experience and treatment-plan clarity; the footer discloses the illustrative AI-generated portraits. The cards do not invent doctor names, identities, qualifications, or licences. The patient-review section contains three clearly labelled slots for genuine, verified and permissioned patient feedback. It does not claim invented statements are actual reviews. The location section refers to Riyadh and uses a city-wide Google Maps search; it does not invent a branch address or clinic pin. No before-and-after gallery, real clinic gallery, verified pricing, or opening hours are supplied.
@@ -54,14 +54,14 @@ The Hero, causes, treatment options, assessment journey, suitability, realistic 
 - The current Hero image is assets/ruwa-hero-90-768.webp.
 - The current Hero image alt text and visible caption explicitly identify it as AI-generated and not a real dentist.
 - FAQ count: **7 native details entries**.
-- Contact controls: **six contact buttons** across the Header, Hero, final section, and floating WhatsApp control (three WhatsApp actions and three phone actions). All six open the same contact-unavailable dialog.
+- Contact controls: **three WhatsApp demo buttons** across the Hero, final section, and floating control. The Hero secondary and header actions link to the appointment form; no unavailable phone CTA is presented.
 - WHATSAPP_NUMBER and PHONE_NUMBER remain intentionally empty.
 - The page includes one floating WhatsApp control that opens the local contact-unavailable dialog, which explicitly states that no real WhatsApp, phone, or booking channel is connected.
 - Contact dialog ID: contact-unavailable-dialog.
-- The page has no HTML form, lead endpoint, appointment availability, booking confirmation, data collection, or analytics/ad pixels.
+- The page contains one front-end appointment-request demonstration form with name, mobile number, and service fields. It performs browser validation and shows a demo-only status; it has no backend, lead endpoint, appointment availability, booking confirmation, or data collection. Analytics/ad pixels are not present.
 - It does not transmit or store visitor details.
 
-The Hero WhatsApp button, Hero call-us button, header call-us button, final-section WhatsApp and phone buttons, and floating WhatsApp control reference contact-unavailable-dialog. The dialog explains that a phone number or WhatsApp account is not connected yet; it does not place calls or open WhatsApp. The consistency and browser tests enforce these boundaries.
+The Hero, header, and final-section appointment links lead to the same appointment-request section. The Hero, final-section, and floating WhatsApp buttons reference contact-unavailable-dialog. The dialog explains that no real WhatsApp channel is connected; it does not open WhatsApp or send a message. The form has no network destination and clears its test values after displaying a demo-only status. The consistency and browser tests enforce these boundaries.
 
 ## 5. Protected Hero image
 
@@ -157,6 +157,6 @@ The results above are historical and predate the section consolidation; they do 
 
 ## 11. Final verdict
 
-The RUWA portfolio page contains ten main sections in DOM order, including the consolidated treatment journey and safety/expectations section. The protected team portraits remain unchanged, but the AI-image disclosure is retained in the footer. The patient-review area contains three clearly labelled slots for authentic patient feedback. It does not publish invented quotations, endorsements, ratings, or treatment outcomes; each review must be verified and authorized before publication. The Hero, header, final section, and floating control use contact actions that open the contact-unavailable dialog; no live contact or booking is claimed. Adding fabricated clinicians, patient reviews, ratings, clinic facts, or prices would be a regression.
+The RUWA portfolio page contains ten main sections in DOM order, including an appointment-request demonstration before the FAQ. The protected team portraits remain unchanged, and the AI-image disclosure remains in the footer. The patient-review area contains three clearly labelled slots for authentic feedback; it publishes no invented quotations, endorsements, ratings, or outcomes. The three-field form is interactive for demonstration but sends and stores no visitor data; WhatsApp actions remain disclosed as unavailable until a real account is configured. Adding fabricated clinicians, patient reviews, ratings, clinic facts, or prices would be a regression.
 
-The RUWA implementation remains staged on the feature branch. The Hero, header, final-section and floating WhatsApp/phone controls all open the contact-unavailable dialog because no phone number or WhatsApp account is configured. Do not merge the PR, publish a production site, or activate a contact channel without explicit approval and verified clinic information.
+The RUWA implementation remains staged on the feature branch. The appointment form is a non-transmitting prototype; WhatsApp controls open the contact-unavailable dialog because no real account is configured. Do not merge the PR, publish a production site, or activate data collection or contact channels without explicit approval, verified clinic information, and an approved privacy/lead-handling destination.
