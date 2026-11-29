@@ -207,7 +207,7 @@ try {
     assert.equal(initial.heroCopyLayoutValid, true, `${viewport.name}: Hero copy is outside its approved responsive content column`);
     assert.equal(initial.horizontalOverflow, false, `${viewport.name}: horizontal overflow detected`);
 
-    assert.deepEqual(initial.expectations.cardTitles,["النتائج تختلف من شخص لآخر","قد تحدث حساسية أو تهيّج مؤقت","الحشوات والتيجان والقشور لا تتبيّض","العناية بعد التبييض"],"Published expectations cards are incomplete or out of order");
+    assert.deepEqual(initial.expectations.cardTitles,["النتائج تختلف من شخص لآخر","قد تحدث حساسية أو تهيّج مؤقت","الحشوات والتيجان والقشور لا تستجيب للتبييض","العناية بعد التبييض"],"Published expectations cards are incomplete or out of order");
     assert.equal(initial.expectations.gridColumnCount,2,"Desktop expectations must use two balanced columns");
     assert.equal(initial.expectations.horizontalOverflow,false,"Published expectations section must not overflow horizontally");
     assert.deepEqual(initial.markerSystem.markers.map(({number,label,context})=>({number,label,context})),[
