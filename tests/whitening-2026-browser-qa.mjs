@@ -830,7 +830,7 @@ try {
              "#visit .visit-head h2","#visit .visit-head p","#visit .visit-info-panel h3",
             "#suitability .suitability-copy p","#suitability .check-item p",
             "#suitability .expectations-panel .expect-card p","#team .team-intro h2","#team .team-lead","#team .team-intro .section-marker-number","#team .team-intro .section-marker-label",
-            "#reviews .reviews-head h2","#reviews .reviews-head p","#reviews .review-card-label","#reviews .review-card-index","#reviews .review-card-copy","#reviews .review-card-footer > span:first-child","#reviews .review-card-footer-note",
+            "#reviews .reviews-head h2","#reviews .reviews-head p","#reviews .review-card-label","#causes .info-card h3","#reviews .review-card-copy","#reviews .review-card-footer > span:first-child","#reviews .review-card-footer-note",
             "#faq .faq-item summary","#faq .faq-answer",
             "#faq .reference-note","#consultation .contact-action--whatsapp",
              "#consultation .contact-action--phone","#consultation .contact-privacy-note",".footer"
