@@ -80,7 +80,7 @@ assert.deepEqual([...journeySection.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match =>
 
 const expectationsSection = html.slice(suitabilityStart, html.indexOf('id="team"', suitabilityStart));
 assert.ok(suitabilityStart > journeyStart, "Merged safety and expectations must follow the treatment journey");
-assert.ok(expectationsSection.includes("من المهم معرفة ما يمكن للتبييض تغييره وما لا يمكنه تغييره"), "Merged safety section must introduce realistic expectations");
+assert.ok(expectationsSection.includes("تختلف النتيجة والآثار المحتملة باختلاف الحالة والطريقة"), "Merged safety section must introduce realistic expectations");
 assert.deepEqual(
   [...expectationsSection.matchAll(/<article class="expect-card">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map(match => match[1]),
   ["النتائج تختلف من شخص لآخر", "قد تحدث حساسية أو تهيّج مؤقت", "الحشوات والتيجان والقشور لا تستجيب للتبييض", "العناية بعد التبييض"],
@@ -92,10 +92,10 @@ assert.ok(expectationsSection.includes("قد يسبب التبييض حساسي�
 assert.ok(expectationsSection.includes("شديدة أو مستمرة"), "Significant or persistent symptoms must prompt professional advice");
 assert.ok(expectationsSection.includes("مواد الحشوات والتيجان والقشور لا تستجيب للتبييض مثل الأسنان الطبيعية"), "Restoration limits must be disclosed");
 assert.ok(expectationsSection.includes("الحشوات والتيجان والقشور لا تستجيب للتبييض"), "Restoration heading must state the clinical distinction concisely");
-assert.ok(expectationsSection.includes("التزم بتعليمات العناية التي يحددها طبيبك"), "Individualized aftercare guidance is missing");
+assert.ok(expectationsSection.includes("اتبع تعليمات طبيب الأسنان"), "Individualized aftercare guidance is missing");
 assert.ok(expectationsSection.includes("حافظ على تنظيف الأسنان واللثة"), "Normal oral hygiene guidance is missing");
-assert.ok(expectationsSection.includes("قد تتغير درجة اللون مع الوقت"), "Changing whitening results must be disclosed");
-assert.ok(expectationsSection.includes("اسأله قبل تكرار التبييض أو استخدام منتج إضافي"), "Professional advice before repeating whitening is missing");
+assert.ok(expectationsSection.includes("قد يتغير اللون مع الوقت"), "Changing whitening results must be disclosed");
+assert.ok(expectationsSection.includes("استشره قبل تكرار التبييض أو استخدام منتج إضافي"), "Professional advice before repeating whitening is missing");
 assert.ok(expectationsSection.includes("ما الذي ينبغي تقييمه قبل التبييض؟"), "Pre-decision checklist title missing");
 assert.equal([...expectationsSection.matchAll(/class="check-item decision-check-item"/g)].length, 7, "Pre-decision list must contain seven items");
 assert.ok(expectationsSection.includes("الحمل أو الرضاعة") && expectationsSection.includes("لا توصي هيئة الخدمات الصحية البريطانية (NHS) بتبييض الأسنان خلال الحمل أو الرضاعة"), "Pregnancy and breastfeeding precautions must remain present");
@@ -179,23 +179,23 @@ assert.deepEqual(
   ],
   "FAQ questions must address distinct visitor concerns in the approved order"
 );
-assert.ok(faqAuditMarkup.includes("الإفراط في استخدام منتجات التبييض") && faqAuditMarkup.includes("قد يضر بالمينا واللثة"), "Enamel FAQ must caution against overuse and unsafe mixtures");
+assert.ok(faqAuditMarkup.includes("الإفراط في المنتجات") && faqAuditMarkup.includes("قد يضر بالمينا واللثة"), "Enamel FAQ must caution against overuse and unsafe mixtures");
 assert.ok(html.slice(optionsStart, html.indexOf("</section>", optionsStart)).includes("التصبغات السطحية"), "Whitening options must distinguish surface stains from tooth colour");
 const optionsSection = html.slice(optionsStart, html.indexOf("</section>", optionsStart));
 assert.equal([...optionsSection.matchAll(/<article class="option-card">/g)].length, 3, "Three whitening choices must remain");
 assert.equal([...optionsSection.matchAll(/<dl class="option-detail-list">/g)].length, 3, "Each choice must share the comparison structure");
 assert.equal([...optionsSection.matchAll(/<div class="option-detail">/g)].length, 15, "Five facts per choice must be provided");
 assert.ok(["مكان الإجراء","الإشراف المهني","الهدف الأساسي","ما الذي يمكن أن يعالجه؟","اعتبارات مهمة"].every(label=>optionsSection.includes(label)), "Comparison criteria are incomplete");
-assert.ok(optionsSection.includes("قد يكفي إذا كان التغيّر سطحيًا") && optionsSection.includes("لا يغيّر اللون الداخلي الطبيعي للسن"), "Cleaning and whitening must remain distinct");
+assert.ok(optionsSection.includes("قد يكفي للتغيّر السطحي") && optionsSection.includes("لا يغيّر اللون الداخلي للسن"), "Cleaning and whitening must remain distinct");
 assert.ok(optionsSection.includes("ماذا ينبغي أن يشمل عرض السعر؟"), "Cost guide heading is missing");
 assert.equal([...optionsSection.matchAll(/class="fee-check-number"/g)].length, 6, "Cost guide must contain six questions");
-assert.ok(optionsSection.includes("ليست عرض سعر") && optionsSection.includes("ما هو اختياري") && optionsSection.includes("بشكل منفصل"), "Cost guide must explain included, optional and separate items");
+assert.ok(optionsSection.includes("ليست عرض سعر") && optionsSection.includes("البنود الاختيارية") && optionsSection.includes("بشكل منفصل"), "Cost guide must explain included, optional and separate items");
 assert.ok(faqAuditMarkup.includes("التبييض ليس دائمًا، ولا يمكن ضمان مدة واحدة للجميع"), "Result-longevity answer must avoid a universal promise");
-assert.ok(faqAuditMarkup.includes("التصبغات السطحية على خارج السن") && faqAuditMarkup.includes("التصبغات الداخلية"), "FAQ must explain surface versus intrinsic discoloration");
-assert.ok(faqAuditMarkup.includes("الأحماض قد تضر بمينا الأسنان") && faqAuditMarkup.includes("استشر طبيب الأسنان"), "FAQ must caution against unverified home-whitening mixtures");
+assert.ok(faqAuditMarkup.includes("التصبغات الخارجية تكون على سطح السن") && faqAuditMarkup.includes("التصبغات الداخلية"), "FAQ must explain surface versus intrinsic discoloration");
+assert.ok(faqAuditMarkup.includes("قد تضر بالمينا") && faqAuditMarkup.includes("اسأل طبيب الأسنان"), "FAQ must caution against unverified home-whitening mixtures");
 assert.ok(faqAuditMarkup.includes("mouthhealthy.org/all-topics-a-z/teeth-whitening") && faqAuditMarkup.includes("oral-health-topics/whitening"), "FAQ must link to authoritative ADA guidance");
-assert.ok(faqAuditMarkup.includes("حساسية مؤقتة في الأسنان") && faqAuditMarkup.includes("الأعراض شديدة أو لا تتحسن"), "Sensitivity FAQ must explain common temporary effects and when to seek advice");
-assert.ok(faqAuditMarkup.includes("لا يغيّر التبييض لون الحشوات أو التيجان أو القشور الخزفية") && faqAuditMarkup.includes("فرق في اللون بعد الإجراء"), "Restoration FAQ must explain that restorations do not whiten like natural teeth");
+assert.ok(faqAuditMarkup.includes("حساسية مؤقتة") && faqAuditMarkup.includes("الأعراض شديدة أو استمرت"), "Sensitivity FAQ must explain common temporary effects and when to seek advice");
+assert.ok(faqAuditMarkup.includes("لا يتغير لون الحشوات والتيجان والقشور") && faqAuditMarkup.includes("يظهر تفاوت في اللون"), "Restoration FAQ must explain that restorations do not whiten like natural teeth");
 assert.doesNotMatch(faqAuditMarkup, /ما العناية المطلوبة بعد التبييض/, "The FAQ must not repeat the dedicated aftercare section");
 assert.match(html, /:focus-visible\{outline:3px solid var\(--coral\);outline-offset:4px\}/, "A visible global keyboard focus indicator must remain available");
 
