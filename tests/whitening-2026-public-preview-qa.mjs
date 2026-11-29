@@ -217,10 +217,10 @@ try {
       {number:"04",label:"خطوات التقييم",context:"canvas"},
       {number:"05",label:"السلامة والملاءمة",context:"paper"},
       {number:"06",label:"الفريق الطبي",context:"paper"},
-      {number:"07",label:"تجربة المريض",context:"canvas"},
+      {number:"07",label:"آراء المرضى",context:"canvas"},
       {number:"08",label:"الموقع وطرق الوصول",context:"paper"},
       {number:"09",label:"الأسئلة الشائعة",context:"canvas"},
-      {number:"10",label:"الخطوة التالية",context:"dark"}
+      {number:"10",label:"طلب التقييم",context:"dark"}
     ], `${viewport.name}: immutable preview does not render the complete approved ten-marker system`);
     assert.ok(initial.markerSystem.markers.every(marker=>marker.numberWidth>=10&&marker.numberWidth<=22&&
       marker.numberHeight>=12&&marker.numberHeight<=18&&marker.numberBorder==="0px"&&
@@ -237,7 +237,7 @@ try {
       initial.markerSystem.benefit.underlineElements===0,
       `${viewport.name}: published Hero benefit line does not use the complete, unadorned RUWA Teal treatment`);
     assert.deepEqual(initial.navLabels,
-      ["أسباب تغيّر اللون","خيارات التبييض","خطوات التقييم","السلامة والتوقعات","الفريق الطبي","تجربة المريض","الموقع وطرق الوصول","الأسئلة الشائعة"],
+      ["أسباب تغيّر اللون","خيارات التبييض","خطوات التقييم","السلامة والتوقعات","الفريق الطبي","آراء المرضى","الموقع وطرق الوصول","الأسئلة الشائعة"],
       `${viewport.name}: the eight navigation labels or their order changed`);
     assert.ok(initial.navLinkTypography.every(link=>
       link.fontFamily.includes("IBM Plex Sans Arabic")&&link.fontSize===14&&
@@ -248,7 +248,7 @@ try {
     assert.equal(initial.navLinkTypography.filter(link=>link.height>=36).length,3,
       `${viewport.name}: expanded desktop navigation must show exactly its three primary links`);
     assert.equal(initial.navLinkTypography.filter(link=>link.height===0).length,5,
-      `${viewport.name}: the four secondary links must remain collapsed until navigation opens`);
+      `${viewport.name}: the five secondary links must remain collapsed until navigation opens`);
 
     await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
     await page.waitForFunction(() => {
