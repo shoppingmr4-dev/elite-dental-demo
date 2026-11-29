@@ -31,7 +31,7 @@ const [
 const sectionIds = [...html.matchAll(/<section\b[^>]*\bid=["']([^"']+)["']/gi)].map(match => match[1]);
 assert.deepEqual(
   sectionIds,
-  ["top", "causes", "options", "journey", "suitability", "team", "reviews", "visit", "faq", "consultation"],
+  ["top", "causes", "options", "journey", "suitability", "team", "reviews", "visit", "consultation", "faq"],
   "RUWA must keep the approved ten-section visitor journey in order"
 );
 
@@ -39,7 +39,8 @@ assert.deepEqual(
 const reviewsPosition = html.indexOf('id="reviews"');
 const visitPosition = html.indexOf('id="visit"');
 const faqPosition = html.indexOf('id="faq"');
-assert.ok(reviewsPosition < visitPosition && visitPosition < faqPosition, "Riyadh location must follow reviews and precede FAQ");
+const consultationPosition = html.indexOf('id="consultation"');
+assert.ok(reviewsPosition < visitPosition && visitPosition < consultationPosition && consultationPosition < faqPosition, "Appointment request must follow reviews/location and precede FAQ");
 const visitSection = html.slice(visitPosition, html.indexOf("</section>", visitPosition) + 10);
 assert.ok(visitSection.includes("الرياض") && visitSection.includes("المملكة العربية السعودية"), "Riyadh city and country must be visible");
 assert.ok(visitSection.includes('<h2 id="visit-title">في قلب الرياض: حيّ العليا</h2>') && visitSection.includes("حيّ العليا") && visitSection.includes("شارع العليا"), "Location section must present Al Olaya as the proposed central Riyadh area");
@@ -62,7 +63,7 @@ const faqSection = html.slice(faqPosition, html.indexOf("</section>", faqPositio
 assert.ok(faqSection.includes('<h2 id="faq-title">أسئلة شائعة عن تبييض الأسنان</h2>'), "FAQ section headline is missing");
 const consultationPosition = html.indexOf('id="consultation"');
 const consultationSection = html.slice(consultationPosition, html.indexOf("</section>", consultationPosition) + 10);
-assert.ok(consultationSection.includes('<h2 id="consultation-title">ابدأ بتقييم صحة أسنانك قبل اختيار التبييض</h2>'), "Consultation section headline is missing");
+assert.ok(consultationSection.includes('<h2 id="consultation-title">اطلب موعدًا لتقييم تبييض الأسنان</h2>'), "Appointment request section headline is missing");
 const journeyStart = html.indexOf('id="journey"');
 const optionsStart = html.indexOf('id="options"');
 const suitabilityStart = html.indexOf('id="suitability"');
@@ -146,7 +147,7 @@ assert.doesNotMatch(footerNotes, /آراء المرضى المعروضة نصو�
 
 const reviewsStart = html.indexOf('id="reviews"');
 const faqStart = html.indexOf('id="faq"');
-assert.ok(reviewsStart > html.indexOf('id="team"') && reviewsStart < visitPosition && visitPosition < faqStart, "Reviews remain after team; location follows reviews and precedes FAQ");
+assert.ok(reviewsStart > html.indexOf('id="team"') && reviewsStart < visitPosition && visitPosition < consultationPosition && consultationPosition < faqStart, "Reviews, location, and appointment request remain in the approved pre-FAQ sequence");
 const reviewsSection = html.slice(reviewsStart, html.indexOf("</section>", reviewsStart) + 10);
 assert.ok(reviewsSection.includes("القسم السابع: آراء المرضى"), "Patient review section marker must be number 07");
 assert.ok(reviewsSection.includes("آراء المرضى وتجاربهم"), "Patient review headline is missing");
@@ -201,7 +202,7 @@ assert.match(html, /:focus-visible\{outline:3px solid var\(--coral\);outline-off
 
 const contactActions = [...html.matchAll(/data-contact-action=["'](whatsapp|phone)["']/gi)].map(match => match[1]);
 assert.equal(contactActions.filter(action => action === "whatsapp").length, 3, "Hero, final-section, and floating WhatsApp controls must use the disclosed contact dialog");
-assert.equal(contactActions.filter(action => action === "phone").length, 3, "Hero, header, and final-section phone controls must use the disclosed contact dialog");
+assert.equal(contactActions.filter(action => action === "phone").length, 0, "No unavailable phone CTA should be presented while the real number is empty");
 
 const contactHeaderScanStart = html.indexOf('<header class="site-header"');
 const contactHeaderScanEnd = html.indexOf("</header>", contactHeaderScanStart) + "</header>".length;
@@ -217,7 +218,7 @@ assert.ok(html.includes("hasContentCollision") && html.includes("is-collision-hi
 const consultationStart = html.indexOf('<section class="contact-section"');
 const consultationEnd = html.indexOf("</section>", consultationStart) + 10;
 const consultationMarkup = html.slice(consultationStart, consultationEnd);
-assert.ok(consultationMarkup.includes("تواصل عبر واتساب") && consultationMarkup.includes("اتصل بنا"), "Final contact actions must use honest, consistent labels");
+assert.ok(consultationMarkup.includes("تواصل عبر واتساب") && consultationMarkup.includes('id="appointment-request-form"') && consultationMarkup.includes("إرسال طلب الموعد"), "Appointment section must contain a concise form and WhatsApp alternative");
 assert.doesNotMatch(consultationMarkup, /احجز تقييمك عبر واتساب|اتصل بالعيادة/, "Final contact actions must not promise unavailable booking or clinic contact");
 assert.match(html, /right:max\(12px,env\(safe-area-inset-right\)\)/, "Desktop floating WhatsApp button must sit slightly closer to the right edge");
 assert.match(html, /right:max\(10px,env\(safe-area-inset-right\)\)/, "Mobile floating WhatsApp button must sit slightly closer to the right edge");
@@ -234,7 +235,11 @@ assert.deepEqual(brokenControls, [], "Every aria-controls token must point to an
 assert.match(html, /id=["']contact-unavailable-dialog["']/);
 assert.match(html, /const WHATSAPP_NUMBER = "";/);
 assert.match(html, /const PHONE_NUMBER = "";/);
-assert.equal((html.match(/<form\b/gi) || []).length, 0, "The portfolio demo must not claim to collect lead forms");
+assert.equal((html.match(/<form\b/gi) || []).length, 1, "The portfolio preview must contain exactly one clearly disclosed appointment-request demo form");
+const appointmentFormMarkup = html.match(/<form\b[^>]*id="appointment-request-form"[^>]*>[\\s\\S]*?<\\/form>/i)?.[0] || "";
+assert.ok(appointmentFormMarkup.includes('id="appointment-name"') && appointmentFormMarkup.includes('id="appointment-phone"') && appointmentFormMarkup.includes('id="appointment-service"'), "Appointment form must request only name, mobile number, and service");
+assert.ok(appointmentFormMarkup.includes('type="submit"') && html.includes("لا تدخل بيانات شخصية حقيقية") && html.includes("لا يتم إرسال البيانات أو حفظها"), "Demo form must disclose its non-transmitting behavior");
+assert.doesNotMatch(appointmentFormMarkup.match(/<form\\b[^>]*>/i)?.[0] || "", /\\baction=/i, "Demo form must not claim a live collection endpoint");
 const anchorHrefs = [...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
 assert.equal(
   anchorHrefs.some(href => /^(?:tel:|https:\/\/wa\.me\/)/i.test(href)),
@@ -247,7 +252,7 @@ const heroEnd = html.indexOf("</section>", heroStart);
 const heroSection = heroStart >= 0 && heroEnd > heroStart ? html.slice(heroStart, heroEnd + 10) : "";
 assert.ok(heroSection, "The canonical Hero section must remain present");
 assert.match(heroSection, /class="primary-cta whatsapp-cta" type="button" data-contact-action="whatsapp"[^>]*>[\s\S]*?تواصل عبر واتساب/, "Hero primary CTA must restore the WhatsApp contact button");
-assert.match(heroSection, /class="text-link consultation-cta phone-cta" type="button" data-contact-action="phone"[^>]*>اتصل بنا/, "Hero secondary CTA must restore the call-us button");
+assert.match(heroSection, /class="text-link consultation-cta" href="#consultation">اطلب استشارة/, "Hero secondary CTA must lead directly to the appointment request");
 
 assert.match(heroSection, /<h1 id="hero-title">[\s\S]*?<span class="hero-title-main">تبييض الأسنان<\/span>[\s\S]*?<span class="hero-title-benefit">بخطة تناسب حالتك<\/span>[\s\S]*?<\/h1>/, "Hero H1 must state the teeth-whitening service and personalized plan clearly");
 const heroH1Markup=heroSection.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] || "";
@@ -320,6 +325,6 @@ assert.match(productionAudit, /7 native details entries/);
 assert.match(productionAudit, /one floating WhatsApp control/);
 
 console.log("RUWA repository consistency: PASS");
-console.log("Sections: 10 | Reviews: verified-review slots only, no fabricated quotes or ratings | FAQ: 7 | Contact: six WhatsApp/phone controls use the contact-unavailable dialog");
+console.log("Sections: 10 | Reviews: verified-review slots only | FAQ: 7 | Contact: three disclosed WhatsApp actions plus one non-transmitting appointment form");
 console.log("ARIA controls: all targets exist | Hero AI illustration disclosure: present");
 console.log("Repository root and legacy preview paths: redirect to whitening-2026.html");
