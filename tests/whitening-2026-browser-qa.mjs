@@ -827,10 +827,10 @@ try {
             "#options .option-card p","#options .option-card .option-note",
              "#options .option-detail dt","#options .option-detail dd","#options .fee-checklist li",
              "#suitability .decision-checklist-title","#suitability .decision-check-item h3","#suitability .decision-check-item p",
-             "#visit .visit-prep-checklist h4","#visit .visit-prep-list li",
+             "#visit .visit-head h2","#visit .visit-head p","#visit .visit-info-panel h3",
             "#suitability .suitability-copy p","#suitability .check-item p",
-            "#suitability .expectations-panel .expect-card p","#team .team-intro h2","#team .team-lead","#team .team-card h3","#team .team-card p","#team .team-disclosure",
-            "#reviews .reviews-head h2","#reviews .reviews-head p","#reviews .reviews-preview-title","#reviews .reviews-rating-disclosure","#reviews .review-card-copy","#reviews .reviews-status-note","#reviews .reviews-criteria-list p",
+            "#suitability .expectations-panel .expect-card p","#team .team-intro h2","#team .team-lead","#team .team-intro .section-marker-number","#team .team-intro .section-marker-label",
+            "#reviews .reviews-head h2","#reviews .reviews-head p","#reviews .review-card-label","#reviews .review-card-index","#reviews .review-card-copy","#reviews .review-card-footer > span:first-child","#reviews .review-card-footer-note",
             "#faq .faq-item summary","#faq .faq-answer",
             "#faq .reference-note","#consultation .contact-action--whatsapp",
              "#consultation .contact-action--phone","#consultation .contact-privacy-note",".footer"
