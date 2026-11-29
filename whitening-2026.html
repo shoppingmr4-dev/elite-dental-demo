@@ -951,11 +951,12 @@ body,button,input,select,textarea{font-family:var(--body)}
   height:calc(36px - 1px * var(--header-progress));
  }
 }
-/* On desktop, keep the painted contact pill visibly compacting with the adaptive header.
-   The button itself retains its separate 44px keyboard/touch hit area. */
+/* On desktop, bind the painted contact pill directly to the same progress
+   value as the header. Keep the actual button hit area independently at 44px. */
 @media(min-width:921px) {
- .site-header:not(.is-compact) .header-action::before { height:42px; }
- .site-header.is-compact .header-action::before { height:37px; }
+ .site-header .header-action::before {
+  height:calc(42px - 5px * var(--header-progress)) !important;
+ }
 }
 .site-header .menu-toggle {
  box-sizing:border-box;
