@@ -329,7 +329,7 @@ assert.match(caseStudy, /10 أقسام رئيسية/);
 assert.match(caseStudy, /سبعة أسئلة/);
 assert.match(caseStudy, /ثلاثة أزرار واتساب/);
 assert.match(caseStudy, /«اطلب استشارة»/);
-assert.match(caseStudy, /نموذج طلب موعد.*الاسم.*رقم الجوال.*الخدمة/);
+assert.match(caseStudy, /نموذج عرض مختصر.*الاسم.*رقم الجوال.*الخدمة/);
 assert.match(productionAudit, /10 main content sections/);
 assert.match(productionAudit, /7 native details entries/);
 assert.match(productionAudit, /one floating WhatsApp control/);
