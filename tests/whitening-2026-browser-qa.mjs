@@ -1547,6 +1547,12 @@ try {
       assert.equal(opened.inert,false,`${vp.name}: opened mobile navigation must not be inert`);
       assert.deepEqual(opened.visibleLinks,["#causes","#options","#journey","#suitability","#team","#reviews","#visit","#faq"],`${vp.name}: mobile menu must expose every section destination`);
       await page.locator('#main-nav a[href="#journey"]').click();
+      // The browser completes native hash navigation asynchronously; wait for the
+      // hashchange handler to restore focus to the selected link before asserting.
+      await page.waitForFunction(() => {
+        const nav=document.querySelector("#main-nav");
+        return Boolean(nav&&nav.contains(document.activeElement));
+      },null,{timeout:3000});
       const selected = await page.evaluate(() => ({
         expanded:document.querySelector("#menu-toggle")?.getAttribute("aria-expanded"),
         display:getComputedStyle(document.querySelector("#main-nav")).display,
