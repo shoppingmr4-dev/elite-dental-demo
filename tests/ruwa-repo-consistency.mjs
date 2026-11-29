@@ -223,7 +223,7 @@ const consultationStart = html.indexOf('<section class="contact-section"');
 const consultationEnd = html.indexOf("</section>", consultationStart) + 10;
 const consultationMarkup = html.slice(consultationStart, consultationEnd);
 assert.ok(consultationMarkup.includes('data-contact-action="phone"') && consultationMarkup.includes("اتصل بنا") && consultationMarkup.includes("تواصل عبر واتساب") && consultationMarkup.includes('id="appointment-request-form"') && consultationMarkup.includes("إرسال طلب الموعد"), "Appointment section must contain phone and WhatsApp actions plus the request form");
-assert.ok(consultationMarkup.indexOf('data-contact-action="phone"') < consultationMarkup.indexOf('data-contact-action="whatsapp"'), "Phone CTA must precede WhatsApp in the final section");
+assert.ok(consultationMarkup.indexOf('data-contact-action="whatsapp"') < consultationMarkup.indexOf('data-contact-action="phone"'), "WhatsApp CTA must precede the phone CTA in the final section");
 assert.doesNotMatch(consultationMarkup, /استعرض الأسئلة الشائعة|راجع خطوات التقييم|ملاحظة المعاينة|appointment-form-note/, "Removed secondary links and visible form notes must stay absent");
 assert.doesNotMatch(consultationMarkup, /احجز تقييمك عبر واتساب|اتصل بالعيادة/, "Final contact actions must not promise unavailable booking or clinic contact");
 assert.match(html, /right:max\(12px,env\(safe-area-inset-right\)\)/, "Desktop floating WhatsApp button must sit slightly closer to the right edge");
