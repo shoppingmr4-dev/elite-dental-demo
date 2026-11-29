@@ -61,7 +61,9 @@ async function readCollisionState(page) {
       tabIndex:button.tabIndex,
       disabled:button.disabled,
       heroVisible,
-      collision:collisions.length>0,
+      // The production control only activates collision suppression after the Hero CTA leaves view.
+      // Ignore geometric overlap samples while the Hero CTA itself is still keeping the float hidden.
+      collision:!heroVisible&&collisions.length>0,
       collisions
     };
   }, { contentSelector: CONTENT_SELECTOR, interactiveSelector: INTERACTIVE_SELECTOR });
