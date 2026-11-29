@@ -31,7 +31,7 @@ const [
 const sectionIds = [...html.matchAll(/<section\b[^>]*\bid=["']([^"']+)["']/gi)].map(match => match[1]);
 assert.deepEqual(
   sectionIds,
-  ["top", "causes", "options", "journey", "suitability", "team", "reviews", "visit", "consultation", "faq"],
+  ["top", "causes", "options", "journey", "suitability", "team", "reviews", "visit", "faq", "consultation"],
   "RUWA must keep the approved ten-section visitor journey in order"
 );
 
@@ -40,7 +40,7 @@ const reviewsPosition = html.indexOf('id="reviews"');
 const visitPosition = html.indexOf('id="visit"');
 const faqPosition = html.indexOf('id="faq"');
 const consultationPosition = html.indexOf('id="consultation"');
-assert.ok(reviewsPosition < visitPosition && visitPosition < consultationPosition && consultationPosition < faqPosition, "Appointment request must follow reviews/location and precede FAQ");
+assert.ok(reviewsPosition < visitPosition && visitPosition < faqPosition && faqPosition < consultationPosition, "FAQ must follow reviews/location and precede the final appointment request");
 const visitSection = html.slice(visitPosition, html.indexOf("</section>", visitPosition) + 10);
 assert.ok(visitSection.includes("الرياض") && visitSection.includes("المملكة العربية السعودية"), "Riyadh city and country must be visible");
 assert.ok(visitSection.includes('<h2 id="visit-title">في قلب الرياض: حيّ العليا</h2>') && visitSection.includes("حيّ العليا") && visitSection.includes("شارع العليا"), "Location section must present Al Olaya as the proposed central Riyadh area");
@@ -150,7 +150,7 @@ assert.doesNotMatch(footerNotes, /آراء المرضى المعروضة نصو�
 
 const reviewsStart = html.indexOf('id="reviews"');
 const faqStart = html.indexOf('id="faq"');
-assert.ok(reviewsStart > html.indexOf('id="team"') && reviewsStart < visitPosition && visitPosition < consultationPosition && consultationPosition < faqStart, "Reviews, location, and appointment request remain in the approved pre-FAQ sequence");
+assert.ok(reviewsStart > html.indexOf('id="team"') && reviewsStart < visitPosition && visitPosition < faqStart && faqStart < consultationPosition, "Reviews and location must precede FAQ, with appointment request last");
 const reviewsSection = html.slice(reviewsStart, html.indexOf("</section>", reviewsStart) + 10);
 assert.ok(reviewsSection.includes("القسم السابع: آراء المرضى"), "Patient review section marker must be number 07");
 assert.ok(reviewsSection.includes("آراء المرضى وتجاربهم"), "Patient review headline is missing");
@@ -161,7 +161,8 @@ assert.equal([...reviewsSection.matchAll(/class="review-card-copy">(?:تُدرج
 assert.equal([...reviewsSection.matchAll(/reviews-stars|★|★★★★★/g)].length, 0, "Do not display unverified star ratings");
 assert.ok(reviewsSection.includes("بعد موافقة المريض") && reviewsSection.includes("تجربة بموافقة صاحبها"), "Review cards must reiterate patient permission before publication");
 assert.doesNotMatch(html, /AggregateRating|reviewCount|ratingValue|itemprop=["']review/i, "No review or rating structured data may be added");
-assert.match(html, /القسم العاشر: الأسئلة الشائعة/);
+assert.match(html, /القسم التاسع: الأسئلة الشائعة/);
+assert.match(html, /القسم العاشر: طلب الموعد/);
 assert.deepEqual([...html.matchAll(/class="section-marker-number(?: [^"]*)?" aria-hidden="true">(\d+)<\/span>/g)].map(match => match[1]), ["01","02","03","04","05","06","07","08","09","10"], "All ten visible section markers must follow the page order");
 
 
@@ -210,7 +211,7 @@ assert.equal(contactActions.filter(action => action === "phone").length, 0, "No 
 const contactHeaderScanStart = html.indexOf('<header class="site-header"');
 const contactHeaderScanEnd = html.indexOf("</header>", contactHeaderScanStart) + "</header>".length;
 const contactHeaderMarkup = html.slice(contactHeaderScanStart, contactHeaderScanEnd);
-assert.ok(contactHeaderMarkup.includes('<a class="header-action phone-cta" href="#consultation">اطلب موعدًا</a>'), "Header appointment CTA must lead to the form without inventing a phone number");
+assert.ok(contactHeaderMarkup.includes('<a class="header-action phone-cta" href="#consultation">اتصل بنا</a>'), "Header appointment CTA must lead to the form without inventing a phone number");
 
 assert.match(html, /id=["']whatsapp-float["']/);
 assert.match(html, /class=["']whatsapp-float["']/);
