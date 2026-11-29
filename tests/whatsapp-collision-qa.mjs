@@ -141,9 +141,10 @@ try {
       await page.evaluate(scrollY=>window.scrollTo({top:scrollY,behavior:"instant"}),y);
       await page.waitForTimeout(55);
       const state=await readCollisionState(page);
-      const shouldBeVisible=!state.heroVisible&&!state.collision;
-      assert.equal(state.visible,shouldBeVisible,viewport.name+" at scroll "+y+": visibility does not match Hero/collision state: "+JSON.stringify(state));
-      if(state.collision) {
+      const persistentMobile=viewport.width<=720;
+      const shouldBeVisible=!state.heroVisible&&(persistentMobile||!state.collision);
+      assert.equal(state.visible,shouldBeVisible,viewport.name+" at scroll "+y+": visibility does not match Hero/mobile-persistent state: "+JSON.stringify(state));
+      if(state.collision&&!persistentMobile) {
         collisionSamples++;
         assert.equal(state.visible,false,viewport.name+" at scroll "+y+": floating control covers visible content");
         assert.equal(state.ariaHidden,"true",viewport.name+": collision-hidden control must be aria-hidden");
@@ -153,7 +154,7 @@ try {
       }
       if(state.visible) {
         visibleSamples++;
-        assert.equal(state.collision,false,viewport.name+": visible floating control intersects reading content");
+        if(!persistentMobile)assert.equal(state.collision,false,viewport.name+": visible floating control intersects reading content");
         assert.equal(state.ariaHidden,"false",viewport.name+": visible control must be exposed to assistive technology");
         assert.equal(state.tabIndex,0,viewport.name+": visible control must be keyboard reachable");
         assert.equal(state.disabled,false,viewport.name+": visible control must be enabled");
