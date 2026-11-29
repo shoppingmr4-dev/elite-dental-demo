@@ -206,12 +206,12 @@ assert.match(html, /:focus-visible\{outline:3px solid var\(--coral\);outline-off
 
 const contactActions = [...html.matchAll(/data-contact-action=["'](whatsapp|phone)["']/gi)].map(match => match[1]);
 assert.equal(contactActions.filter(action => action === "whatsapp").length, 3, "Hero, final-section, and floating WhatsApp controls must use the disclosed contact dialog");
-assert.equal(contactActions.filter(action => action === "phone").length, 0, "No unavailable phone CTA should be presented while the real number is empty");
+assert.equal(contactActions.filter(action => action === "phone").length, 1, "The final section must provide one phone CTA through the disclosed contact dialog");
 
 const contactHeaderScanStart = html.indexOf('<header class="site-header"');
 const contactHeaderScanEnd = html.indexOf("</header>", contactHeaderScanStart) + "</header>".length;
 const contactHeaderMarkup = html.slice(contactHeaderScanStart, contactHeaderScanEnd);
-assert.ok(contactHeaderMarkup.includes('<a class="header-action phone-cta" href="#consultation">اتصل بنا</a>'), "Header appointment CTA must lead to the form without inventing a phone number");
+assert.ok(contactHeaderMarkup.includes('<a class="header-action phone-cta" href="#consultation"><svg class="phone-brand-icon"') && contactHeaderMarkup.includes('<span>اتصل بنا</span>'), "Header Contact CTA must include a phone icon and lead to the appointment form without inventing a number");
 
 assert.match(html, /id=["']whatsapp-float["']/);
 assert.match(html, /class=["']whatsapp-float["']/);
@@ -222,7 +222,9 @@ assert.ok(html.includes("hasContentCollision") && html.includes("is-collision-hi
 const consultationStart = html.indexOf('<section class="contact-section"');
 const consultationEnd = html.indexOf("</section>", consultationStart) + 10;
 const consultationMarkup = html.slice(consultationStart, consultationEnd);
-assert.ok(consultationMarkup.includes("تواصل عبر واتساب") && consultationMarkup.includes('id="appointment-request-form"') && consultationMarkup.includes("إرسال طلب الموعد"), "Appointment section must contain a concise form and WhatsApp alternative");
+assert.ok(consultationMarkup.includes('data-contact-action="phone"') && consultationMarkup.includes("اتصل بنا") && consultationMarkup.includes("تواصل عبر واتساب") && consultationMarkup.includes('id="appointment-request-form"') && consultationMarkup.includes("إرسال طلب الموعد"), "Appointment section must contain phone and WhatsApp actions plus the request form");
+assert.ok(consultationMarkup.indexOf('data-contact-action="phone"') < consultationMarkup.indexOf('data-contact-action="whatsapp"'), "Phone CTA must precede WhatsApp in the final section");
+assert.doesNotMatch(consultationMarkup, /استعرض الأسئلة الشائعة|راجع خطوات التقييم|ملاحظة المعاينة|appointment-form-note/, "Removed secondary links and visible form notes must stay absent");
 assert.doesNotMatch(consultationMarkup, /احجز تقييمك عبر واتساب|اتصل بالعيادة/, "Final contact actions must not promise unavailable booking or clinic contact");
 assert.match(html, /right:max\(12px,env\(safe-area-inset-right\)\)/, "Desktop floating WhatsApp button must sit slightly closer to the right edge");
 assert.match(html, /right:max\(10px,env\(safe-area-inset-right\)\)/, "Mobile floating WhatsApp button must sit slightly closer to the right edge");
