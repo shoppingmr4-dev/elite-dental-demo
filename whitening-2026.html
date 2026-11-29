@@ -2639,7 +2639,7 @@ body,button,input,select,textarea{font-family:var(--body)}
  const showUnavailable=(trigger,channel)=>{
   lastTrigger=trigger;
   const whatsapp=channel==="whatsapp";
-  title.textContent=whatsapp?"الحجز عبر واتساب غير متاح حاليًا":"الاتصال بالعيادة غير متاح حاليًا";
+  title.textContent=whatsapp?"التواصل عبر واتساب غير متاح حاليًا":"الاتصال الهاتفي غير متاح حاليًا";
   description.textContent="هذه نسخة عرض لمشروع RUWA وليست عيادة عاملة. لم يُربط بها رقم واتساب أو هاتف، لذلك لن يُرسل طلب حجز ولن يُنشأ موعد. أضف قنوات المنشأة الرسمية قبل إطلاق الحملة.";
   document.body.classList.add("dialog-open");
   dialog.showModal();
