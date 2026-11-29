@@ -1856,8 +1856,16 @@ try {
           `${vp.name}: ${target.id} underline is not full-width: ${JSON.stringify(underline)}`);
         assert.ok(underline.lineScale>=.99&&underline.lineScale<=1.01,
           `${vp.name}: ${target.id} active underline transform is not 100%: ${JSON.stringify(underline)}`);
-        await page.keyboard.press("Escape");
+        // Same-page navigation deliberately keeps the panel open. Keep it open
+        // across all eight destinations and close it once after the final check.
       }
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(()=>{
+        const nav=document.querySelector("#main-nav");
+        const button=document.querySelector("#menu-toggle");
+        return nav?.dataset.ruwaMenuState==="closed"&&nav.inert===true&&
+          button?.getAttribute("aria-expanded")==="false"&&document.activeElement===button;
+      },null,{timeout:3000});
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.waitForFunction(()=>!document.querySelector(".site-header")?.classList.contains("is-compact"),null,{timeout:3000});
     }
