@@ -1598,6 +1598,16 @@ body,button,input,select,textarea{font-family:var(--body)}
  .hero-lead-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 }
 
+
+/* Mobile-only placement refinements requested for the Hero/header. */
+@media(max-width:600px){
+ .hero-lead .hero-lead-text{order:1;text-align:right}
+ .hero-lead .hero-lead-toggle{order:2}
+}
+@media(max-width:720px){
+ .site-header .menu-toggle{translate:5px 0}
+}
+
 </style>
 
 <!-- Pinned GSAP runtime: deferred so it never blocks the initial Hero render. -->
@@ -2359,6 +2369,8 @@ body,button,input,select,textarea{font-family:var(--body)}
     nav.dataset.ruwaMenuAnimating="true";
     nav.dataset.ruwaMenuFrameState="circle-reveal-exit";
     nav.dataset.ruwaMenuExitMotion="circle-reveal-reverse";
+    if(window.matchMedia("(max-width:720px)").matches)menuTimeline.timeScale(3);
+    else menuTimeline.timeScale(1);
     menuTimeline.reverse();
    }else{
     finishClosed(true);
@@ -2404,6 +2416,7 @@ body,button,input,select,textarea{font-family:var(--body)}
     clearInlineMotion();
    }
    if(menuTimeline){
+    menuTimeline.timeScale(1);
     nav.dataset.ruwaMenuState="opening";
     nav.dataset.ruwaMenuAnimating="true";
     menuTimeline.play();
@@ -2682,8 +2695,8 @@ body,button,input,select,textarea{font-family:var(--body)}
 })();
 
 
-// Context-aware floating WhatsApp control: it appears after the Hero CTA leaves the viewport,
- // but immediately hides whenever its fixed position would cover visible reading text or controls.
+// Floating WhatsApp: stays hidden while the Hero CTA is visible, then remains visible on mobile.
+// Tablet and larger screens retain the existing content-collision safeguard.
 (function(){
  const heroWhatsapp=document.querySelector(".hero-actions .primary-cta");
  const floatingWhatsapp=document.getElementById("whatsapp-float");
@@ -2758,7 +2771,12 @@ body,button,input,select,textarea{font-family:var(--body)}
    setFloatingVisibility(false,false);
    return;
   }
-  // Always test the final visible-size geometry before exposing the fixed control.
+  // On phones, keep the floating action available throughout the reading journey.
+  // On tablets and larger screens, preserve the existing collision safeguard.
+  if(window.matchMedia("(max-width:720px)").matches){
+   setFloatingVisibility(true,false);
+   return;
+  }
   const collision=hasContentCollision(getVisibleButtonRect());
   setFloatingVisibility(!collision,collision);
  };
