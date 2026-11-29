@@ -115,7 +115,11 @@ const headerStart = html.indexOf('<header class="site-header">');
 const headerEnd = html.indexOf("</header>", headerStart) + "</header>".length;
 const headerMarkup = html.slice(headerStart, headerEnd);
 assert.ok(headerStart >= 0 && headerEnd > headerStart, "RUWA semantic header is missing");
-const headerLinks = [...headerMarkup.matchAll(/<a\b[^>]*href=["'](#[^"']+)["'][^>]*>/g)].map(match => match[1]);
+const brandHref = headerMarkup.match(/<a class="brand" href=["'](#[^"']+)["']/)?.[1] || "";
+const navStart = headerMarkup.indexOf('<nav class="nav"');
+const navEnd = headerMarkup.indexOf("</nav>", navStart) + "</nav>".length;
+const navMarkup = navStart >= 0 && navEnd > navStart ? headerMarkup.slice(navStart, navEnd) : "";
+const headerLinks = [brandHref, ...[...navMarkup.matchAll(/<a\b[^>]*href=["'](#[^"']+)["'][^>]*>/g)].map(match => match[1])];
 assert.deepEqual(headerLinks, ["#top","#causes","#options","#journey","#suitability","#team","#reviews","#visit","#faq"], "Header must preserve its brand anchor and eight navigation destinations while using a separate contact button");
 const secondaryHeaderLinks = [...headerMarkup.matchAll(/<a\b[^>]*class=["']nav-secondary["'][^>]*href=["'](#[^"']+)["'][^>]*>/g)].map(match => match[1]);
 assert.deepEqual(secondaryHeaderLinks, ["#causes","#options","#suitability","#reviews","#visit"], "Only the five secondary destinations may be hidden from the expanded desktop navigation");
@@ -157,7 +161,7 @@ assert.equal([...reviewsSection.matchAll(/class="review-card-copy">(?:تُدرج
 assert.equal([...reviewsSection.matchAll(/reviews-stars|★|★★★★★/g)].length, 0, "Do not display unverified star ratings");
 assert.ok(reviewsSection.includes("بعد موافقة المريض") && reviewsSection.includes("تجربة بموافقة صاحبها"), "Review cards must reiterate patient permission before publication");
 assert.doesNotMatch(html, /AggregateRating|reviewCount|ratingValue|itemprop=["']review/i, "No review or rating structured data may be added");
-assert.match(html, /القسم التاسع: الأسئلة الشائعة/);
+assert.match(html, /القسم العاشر: الأسئلة الشائعة/);
 assert.deepEqual([...html.matchAll(/class="section-marker-number(?: [^"]*)?" aria-hidden="true">(\d+)<\/span>/g)].map(match => match[1]), ["01","02","03","04","05","06","07","08","09","10"], "All ten visible section markers must follow the page order");
 
 
@@ -206,7 +210,7 @@ assert.equal(contactActions.filter(action => action === "phone").length, 0, "No 
 const contactHeaderScanStart = html.indexOf('<header class="site-header"');
 const contactHeaderScanEnd = html.indexOf("</header>", contactHeaderScanStart) + "</header>".length;
 const contactHeaderMarkup = html.slice(contactHeaderScanStart, contactHeaderScanEnd);
-assert.ok(contactHeaderMarkup.includes('<button class="header-action phone-cta" type="button" data-contact-action="phone"') && contactHeaderMarkup.includes("اتصل بنا") && contactHeaderMarkup.includes("M22 16.92"), "Header must restore the phone-icon call button and route it to the disclosed demo dialog");
+assert.ok(contactHeaderMarkup.includes('<a class="header-action phone-cta" href="#consultation">اطلب موعدًا</a>'), "Header appointment CTA must lead to the form without inventing a phone number");
 
 assert.match(html, /id=["']whatsapp-float["']/);
 assert.match(html, /class=["']whatsapp-float["']/);
@@ -323,7 +327,8 @@ assert.match(designSystem, /7 native HTML details\/summary FAQ entries/);
 assert.match(designSystem, /one circular WhatsApp preview/);
 assert.match(caseStudy, /10 أقسام رئيسية/);
 assert.match(caseStudy, /سبعة أسئلة/);
-assert.match(caseStudy, /زري تواصل في Hero.*واتساب.*اتصل بنا/);
+assert.match(caseStudy, /Hero.*واتساب.*اطلب استشارة/);
+assert.match(caseStudy, /نموذج طلب موعد.*الاسم.*رقم الجوال.*الخدمة/);
 assert.match(productionAudit, /10 main content sections/);
 assert.match(productionAudit, /7 native details entries/);
 assert.match(productionAudit, /one floating WhatsApp control/);
