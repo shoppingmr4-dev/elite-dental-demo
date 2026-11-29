@@ -189,7 +189,7 @@ assert.ok(["مكان الإجراء","الإشراف المهني","الهدف �
 assert.ok(optionsSection.includes("قد يكفي للتغيّر السطحي") && optionsSection.includes("لا يغيّر اللون الداخلي للسن"), "Cleaning and whitening must remain distinct");
 assert.ok(optionsSection.includes("ماذا ينبغي أن يشمل عرض السعر؟"), "Cost guide heading is missing");
 assert.equal([...optionsSection.matchAll(/class="fee-check-number"/g)].length, 6, "Cost guide must contain six questions");
-assert.ok(optionsSection.includes("ليست عرض سعر") && optionsSection.includes("البنود الاختيارية") && optionsSection.includes("بشكل منفصل"), "Cost guide must explain included, optional and separate items");
+assert.ok(optionsSection.includes("ليست عرض سعر") && optionsSection.includes("البنود الاختيارية") && optionsSection.includes("منفصلًا"), "Cost guide must explain included, optional and separate items");
 assert.ok(faqAuditMarkup.includes("التبييض ليس دائمًا، ولا يمكن ضمان مدة واحدة للجميع"), "Result-longevity answer must avoid a universal promise");
 assert.ok(faqAuditMarkup.includes("التصبغات الخارجية تكون على سطح السن") && faqAuditMarkup.includes("التصبغات الداخلية"), "FAQ must explain surface versus intrinsic discoloration");
 assert.ok(faqAuditMarkup.includes("قد تضر بالمينا") && faqAuditMarkup.includes("اسأل طبيب الأسنان"), "FAQ must caution against unverified home-whitening mixtures");
