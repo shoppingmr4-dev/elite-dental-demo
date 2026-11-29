@@ -1149,14 +1149,33 @@ try {
     assert.equal(floatingHiddenMetrics.opacity,0,`${vp.name}: hidden floating WhatsApp control must be transparent`);
 
     const heroOutsideScrollY=await heroWhatsAppControl.evaluate(el=>window.scrollY+el.getBoundingClientRect().bottom+4);
-    await page.evaluate(y=>window.scrollTo({top:y,behavior:"instant"}),heroOutsideScrollY);
-    await page.waitForFunction(()=>{
-      const hero=document.querySelector(".hero-actions .primary-cta");
-      const floating=document.querySelector("#whatsapp-float");
-      if(!hero||!floating)return false;
-      const rect=hero.getBoundingClientRect();
-      return (rect.bottom<=0||rect.top>=innerHeight)&&floating.classList.contains("is-visible")&&floating.getAttribute("aria-hidden")==="false";
-    },null,{timeout:4000});
+    const maxFloatingScrollY=await page.evaluate(()=>Math.max(0,document.documentElement.scrollHeight-window.innerHeight));
+    const safeScrollStep=Math.max(180,Math.round(window.innerHeight*.4));
+    let safeFloatingScrollY=null;
+    // The fixed control may correctly stay hidden at the first post-Hero position
+    // when text or an interactive element occupies its bottom-right footprint.
+    // Move through the page until a genuinely unobstructed position is available.
+    for(let y=heroOutsideScrollY;y<=maxFloatingScrollY;y+=safeScrollStep){
+      await page.evaluate(scrollY=>window.scrollTo({top:scrollY,behavior:"instant"}),y);
+      await page.waitForTimeout(70);
+      const state=await page.evaluate(()=>{
+        const hero=document.querySelector(".hero-actions .primary-cta");
+        const floating=document.querySelector("#whatsapp-float");
+        if(!hero||!floating)return {heroOutside:false,visible:false};
+        const rect=hero.getBoundingClientRect();
+        return {
+          heroOutside:rect.bottom<=0||rect.top>=innerHeight,
+          visible:floating.classList.contains("is-visible")&&floating.getAttribute("aria-hidden")==="false"
+        };
+      });
+      if(state.heroOutside&&state.visible){
+        safeFloatingScrollY=y;
+        break;
+      }
+    }
+    assert.notEqual(safeFloatingScrollY,null," ${vp.name}: floating WhatsApp control must become visible at a safe position after the Hero CTA leaves the viewport.");
+    await page.evaluate(y=>window.scrollTo({top:y,behavior:"instant"}),safeFloatingScrollY);
+    await page.waitForTimeout(280);
     const floatingVisibleMetrics=await floatingWhatsAppControl.evaluate(el=>{
       const style=getComputedStyle(el),rect=el.getBoundingClientRect();
       return {position:style.position,visibility:style.visibility,opacity:Number.parseFloat(style.opacity),
