@@ -2327,6 +2327,14 @@ body,button,input,select,textarea{font-family:var(--body)}
   }
  });
 
+ // Keep keyboard focus on the selected destination while the adaptive menu remains open.
+ // The native same-page hash navigation is preserved; focus movement does not force extra scrolling.
+ nav.addEventListener("click",event=>{
+  const link=event.target instanceof Element?event.target.closest("a"):null;
+  if(!link||!nav.contains(link)||button.getAttribute("aria-expanded")!=="true")return;
+  link.focus({preventScroll:true});
+ });
+
  // Navigation links intentionally keep the panel open after same-page navigation.
  // The visitor can continue browsing; the hamburger, Escape key, or outside click closes it.
 
