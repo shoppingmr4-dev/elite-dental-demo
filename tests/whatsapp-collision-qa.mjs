@@ -18,7 +18,10 @@ const viewports = [
 const CONTENT_SELECTOR = [
   "main h1","main h2","main h3","main h4","main p","main li","main dt","main dd",
   "main summary","main a","main button","main input","main select","main textarea",
-  "main label","main [role='button']"
+  "main label","main [role='button']",
+  "footer h1","footer h2","footer h3","footer h4","footer p","footer li","footer dt","footer dd",
+  "footer summary","footer a","footer button","footer input","footer select","footer textarea",
+  "footer label","footer [role='button']"
 ].join(",");
 const INTERACTIVE_SELECTOR = "a,button,input,select,textarea,summary,[role='button']";
 
