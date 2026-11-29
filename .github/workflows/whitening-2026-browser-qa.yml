@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Check out the staged landing page
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify the approved RUWA Hero image is unchanged
         shell: bash
@@ -51,9 +51,9 @@ jobs:
           echo "The approved Hero image asset is byte-for-byte unchanged."
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Verify RUWA page, aliases, contact channels, and documentation stay consistent
         run: npm run test:ruwa:consistency
@@ -67,7 +67,9 @@ jobs:
       - name: Install Chromium for Playwright browser checks
         run: npx playwright install --with-deps chromium
 
-      - name: Start a compression-enabled local preview server
+      - name: Start compression-enabled current and baseline preview servers
+        env:
+          BASELINE_SHA: 0af67201025eb679b26030a5ed7e4cbc638be514
         run: |
           cat > /tmp/ruwa-gzip-server.py <<'PY'
           import gzip
@@ -93,9 +95,13 @@ jobs:
                       return io.BytesIO(payload)
                   return super().send_head()
 
-          ThreadingHTTPServer(("127.0.0.1", 4173), GzipStaticHandler).serve_forever()
+          root = os.environ.get("RUWA_STATIC_ROOT", os.getcwd())
+          port = int(os.environ.get("RUWA_SERVER_PORT", "4173"))
+          os.chdir(root)
+          ThreadingHTTPServer(("127.0.0.1", port), GzipStaticHandler).serve_forever()
           PY
-          python3 /tmp/ruwa-gzip-server.py > /tmp/ruwa-http.log 2>&1 &
+
+          RUWA_STATIC_ROOT="$GITHUB_WORKSPACE" RUWA_SERVER_PORT=4173 python3 /tmp/ruwa-gzip-server.py > /tmp/ruwa-http.log 2>&1 &
           echo $! > /tmp/ruwa-gzip-server.pid
           ready=0
           for attempt in $(seq 1 30); do
@@ -112,8 +118,32 @@ jobs:
           headers="$(curl --fail --silent --head -H "Accept-Encoding: gzip" http://127.0.0.1:4173/whitening-2026.html)"
           printf '%s\n' "$headers"
           printf '%s\n' "$headers" | tr -d '\r' | grep -qi "Content-Encoding: gzip" || {
-            echo "The local preview server did not return gzip-encoded HTML."
+            echo "The current local preview server did not return gzip-encoded HTML."
             cat /tmp/ruwa-http.log
+            exit 1
+          }
+
+          git fetch --no-tags --depth=1 origin "$BASELINE_SHA"
+          mkdir -p /tmp/ruwa-baseline
+          git archive "$BASELINE_SHA" | tar -x -C /tmp/ruwa-baseline
+          RUWA_STATIC_ROOT=/tmp/ruwa-baseline RUWA_SERVER_PORT=4174 python3 /tmp/ruwa-gzip-server.py > /tmp/ruwa-baseline-http.log 2>&1 &
+          echo $! > /tmp/ruwa-baseline-server.pid
+          baseline_ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4174/whitening-2026.html -o /dev/null; then
+              baseline_ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$baseline_ready" -ne 1 ]; then
+            cat /tmp/ruwa-baseline-http.log
+            exit 1
+          fi
+          baseline_headers="$(curl --fail --silent --head -H "Accept-Encoding: gzip" http://127.0.0.1:4174/whitening-2026.html)"
+          printf '%s\n' "$baseline_headers" | tr -d '\r' | grep -qi "Content-Encoding: gzip" || {
+            echo "The baseline local preview server did not return gzip-encoded HTML."
+            cat /tmp/ruwa-baseline-http.log
             exit 1
           }
 
@@ -147,6 +177,30 @@ jobs:
           BASE_URL: http://127.0.0.1:4173/whitening-2026.html
         run: node tests/whitening-2026-browser-qa.mjs
 
+      - name: Verify floating WhatsApp collision avoidance and contact-dialog accessibility
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whatsapp-collision-qa.mjs
+
+      - name: Compare baseline and updated Lighthouse performance
+        env:
+          BASELINE_URL: http://127.0.0.1:4174/whitening-2026.html
+          UPDATED_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: |
+          mkdir -p artifacts/whitening-2026/lighthouse
+          CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome | head -n 1)"
+          if [ -z "$CHROME_PATH" ] || [ ! -x "$CHROME_PATH" ]; then
+            echo "Playwright Chromium executable could not be resolved for Lighthouse."
+            exit 1
+          fi
+          export CHROME_PATH
+          npx --yes lighthouse@latest --version
+          npx --yes lighthouse@latest "$BASELINE_URL" --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/baseline-mobile.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          npx --yes lighthouse@latest "$UPDATED_URL" --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/updated-mobile.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          npx --yes lighthouse@latest "$BASELINE_URL" --preset=desktop --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/baseline-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          npx --yes lighthouse@latest "$UPDATED_URL" --preset=desktop --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/updated-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          node tests/ruwa-lighthouse-summary.mjs artifacts/whitening-2026/lighthouse/baseline-mobile.json artifacts/whitening-2026/lighthouse/updated-mobile.json artifacts/whitening-2026/lighthouse/baseline-desktop.json artifacts/whitening-2026/lighthouse/updated-desktop.json
+
       - name: Verify the immutable public RUWA preview in desktop Chromium
         env:
           PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
@@ -154,7 +208,7 @@ jobs:
 
       - name: Publish design-phase browser evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ruwa-text-first-hero-browser-qa
           path: artifacts/whitening-2026/

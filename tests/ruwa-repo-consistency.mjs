@@ -140,6 +140,8 @@ const footerNotesStart = html.indexOf('<section class="footer-notes"');
 const footerNotesEnd = html.indexOf("</section>", footerNotesStart) + 10;
 const footerNotes = html.slice(footerNotesStart, footerNotesEnd);
 assert.ok(footerNotes.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء"), "The team-image disclosure must appear in the footer notes");
+assert.ok(footerNotes.includes("قسم آراء المرضى مخصّص لإضافة تجارب حقيقية بعد التحقق من مصدرها والحصول على موافقة أصحابها") && footerNotes.includes("لا تُعرض هنا شهادات أو تقييمات فعلية"), "Footer must accurately describe the verified-review placeholders without calling them fabricated testimonials");
+assert.doesNotMatch(footerNotes, /آراء المرضى المعروضة نصوص تمثيلية/, "Footer must not describe empty verified-review slots as representative testimonials");
 
 
 const reviewsStart = html.indexOf('id="reviews"');
@@ -210,7 +212,13 @@ assert.match(html, /id=["']whatsapp-float["']/);
 assert.match(html, /class=["']whatsapp-float["']/);
 assert.match(html, /aria-label=["']التواصل عبر واتساب["']/);
 assert.match(html, /new IntersectionObserver/);
-assert.ok(html.includes("document.querySelector('.hero-actions .primary-cta')"), "Observer must watch the Hero WhatsApp CTA");
+assert.ok(html.includes("document.querySelector(\".hero-actions .primary-cta\")"), "Floating control must continue to reference the Hero WhatsApp CTA");
+assert.ok(html.includes("hasContentCollision") && html.includes("is-collision-hidden") && html.includes("floatingWhatsapp.disabled=!next"), "Floating WhatsApp must hide immediately on content collision and leave keyboard navigation when hidden");
+const consultationStart = html.indexOf('<section class="contact-section"');
+const consultationEnd = html.indexOf("</section>", consultationStart) + 10;
+const consultationMarkup = html.slice(consultationStart, consultationEnd);
+assert.ok(consultationMarkup.includes("تواصل عبر واتساب") && consultationMarkup.includes("اتصل بنا"), "Final contact actions must use honest, consistent labels");
+assert.doesNotMatch(consultationMarkup, /احجز تقييمك عبر واتساب|اتصل بالعيادة/, "Final contact actions must not promise unavailable booking or clinic contact");
 assert.match(html, /right:max\(12px,env\(safe-area-inset-right\)\)/, "Desktop floating WhatsApp button must sit slightly closer to the right edge");
 assert.match(html, /right:max\(10px,env\(safe-area-inset-right\)\)/, "Mobile floating WhatsApp button must sit slightly closer to the right edge");
 assert.match(html, /background:var\(--wa\);color:#FFFFFF/, "Floating WhatsApp circle must stay green with a white icon");

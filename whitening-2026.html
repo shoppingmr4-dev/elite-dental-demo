@@ -1348,6 +1348,10 @@ body,button,input,select,textarea{font-family:var(--body)}
  opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
  transition:opacity .22s ease,transform .22s ease,visibility 0s;
 }
+/* A collision must hide immediately rather than fading over text or controls. */
+.whatsapp-float.is-collision-hidden{
+ opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.92);transition:none;
+}
 .whatsapp-float.is-visible:hover{
  transform:translateY(-2px) scale(1.035);
  box-shadow:0 12px 28px rgba(7,58,38,.26),0 3px 8px rgba(7,25,31,.14);
@@ -1657,35 +1661,35 @@ body,button,input,select,textarea{font-family:var(--body)}
    <div class="options-grid options-comparison" role="group" aria-label="مقارنة خيارات تبييض الأسنان">
     <article class="option-card">
      <span class="option-number">الخيار 01</span><h3>التبييض في عيادة الأسنان</h3>
-     <p>خيار يُجرى داخل العيادة مع حضور الطبيب ومتابعة الإجراء مباشرة.</p>
+     <p>يُجرى داخل العيادة مع متابعة الطبيب مباشرة.</p>
      <dl class="option-detail-list">
       <div class="option-detail"><dt>مكان الإجراء</dt><dd>داخل عيادة الأسنان.</dd></div>
-      <div class="option-detail"><dt>الإشراف المهني</dt><dd>إشراف مباشر من طبيب الأسنان خلال الإجراء.</dd></div>
-      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>تفتيح لون الأسنان الطبيعية باستخدام مادة مخصصة للتبييض.</dd></div>
-      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يناسب بعض التصبغات الخارجية أو الداخلية بحسب سبب تغيّر اللون وعمقه.</dd></div>
-      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>يتطلب تقييمًا مسبقًا وحماية اللثة، وقد تصاحبه حساسية مؤقتة.</dd></div>
+      <div class="option-detail"><dt>الإشراف المهني</dt><dd>يشرف طبيب الأسنان مباشرةً على الإجراء.</dd></div>
+      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>تفتيح الأسنان الطبيعية بمادة مخصّصة.</dd></div>
+      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يناسب تصبغات خارجية أو داخلية بحسب السبب والعمق.</dd></div>
+      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>يتطلب تقييمًا مسبقًا وحماية اللثة؛ وقد يسبب حساسية مؤقتة.</dd></div>
      </dl><span class="option-note">يُحدَّد بعد الفحص السريري</span>
     </article>
     <article class="option-card">
      <span class="option-number">الخيار 02</span><h3>قوالب مخصّصة للاستخدام المنزلي</h3>
-     <p>تُجهّز القوالب لدى طبيب الأسنان، ثم تُستخدم في المنزل وفق تعليماته.</p>
+     <p>تُجهّز لدى الطبيب وتُستخدم في المنزل وفق تعليماته.</p>
      <dl class="option-detail-list">
-      <div class="option-detail"><dt>مكان الإجراء</dt><dd>في المنزل بعد تجهيز القوالب لدى طبيب الأسنان.</dd></div>
-      <div class="option-detail"><dt>الإشراف المهني</dt><dd>يحدد الطبيب المادة والقالب والكمية وطريقة الاستخدام والمتابعة.</dd></div>
-      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>تفتيح تدريجي للون الأسنان الطبيعية باستخدام جل يحدده الطبيب.</dd></div>
-      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يناسب بعض حالات تغيّر لون الأسنان الطبيعية وفق التقييم.</dd></div>
-      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>يلزم الالتزام بالتعليمات وعدم تعديل الكمية أو مدة الاستخدام من تلقاء نفسك.</dd></div>
+      <div class="option-detail"><dt>مكان الإجراء</dt><dd>في المنزل بعد تجهيز القوالب لدى الطبيب.</dd></div>
+      <div class="option-detail"><dt>الإشراف المهني</dt><dd>يحدد الطبيب المادة والكمية وطريقة الاستخدام والمتابعة.</dd></div>
+      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>تفتيح تدريجي للأسنان الطبيعية بجل يحدده الطبيب.</dd></div>
+      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يناسب بعض حالات تغيّر لون الأسنان الطبيعية بعد التقييم.</dd></div>
+      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>التزم بالتعليمات ولا تعدّل الكمية أو مدة الاستخدام بنفسك.</dd></div>
      </dl><span class="option-note">تعليمات مهنية ومتابعة</span>
     </article>
     <article class="option-card">
      <span class="option-number">الخيار 03</span><h3>التنظيف وإزالة التصبغات السطحية</h3>
-     <p>يركز على إزالة الرواسب وبعض التصبغات الخارجية الموجودة على سطح الأسنان.</p>
+     <p>يركز على إزالة الرواسب والتصبغات الخارجية عن سطح الأسنان.</p>
      <dl class="option-detail-list">
-      <div class="option-detail"><dt>مكان الإجراء</dt><dd>في العيادة لدى طبيب الأسنان أو أخصائي صحة الفم.</dd></div>
-      <div class="option-detail"><dt>الإشراف المهني</dt><dd>تنظيف مهني للترسبات وتقييم ما يمكن إزالته من التصبغات السطحية.</dd></div>
+      <div class="option-detail"><dt>مكان الإجراء</dt><dd>داخل العيادة.</dd></div>
+      <div class="option-detail"><dt>الإشراف المهني</dt><dd>ينفّذه طبيب الأسنان أو أخصائي صحة الفم.</dd></div>
       <div class="option-detail"><dt>الهدف الأساسي</dt><dd>إزالة اللويحة والجير وبعض التصبغات الخارجية.</dd></div>
-      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يخفف التصبغات على السطح، لكنه لا يغيّر اللون الداخلي الطبيعي للسن.</dd></div>
-      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>قد يكفي إذا كان التغيّر سطحيًا؛ لكنه ليس بديلًا عن التبييض الكيميائي.</dd></div>
+      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يخفف التصبغات السطحية، لكنه لا يغيّر اللون الداخلي للسن.</dd></div>
+      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>قد يكفي للتغيّر السطحي، لكنه ليس بديلًا عن التبييض الكيميائي.</dd></div>
      </dl><span class="option-note">للتصبغات والرواسب السطحية</span>
     </article>
    </div>
@@ -1693,7 +1697,7 @@ body,button,input,select,textarea{font-family:var(--body)}
     <div class="fee-panel-copy">
      <span class="fee-panel-kicker">وضوح التكلفة قبل القرار</span>
      <h3 id="fee-panel-title">ماذا ينبغي أن يشمل عرض السعر؟</h3>
-     <p>اسأل عمّا يشمله العرض، وما هو اختياري، وما قد يُحسب بشكل منفصل. تختلف البنود بحسب التقييم والخطة، لذا قارن بين عروض متشابهة في تفاصيلها.</p>
+     <p>قارن ما يشمله العرض وما يُحسب منفصلًا، واسأل عن البنود الاختيارية. قارن عروضًا متشابهة في تفاصيلها.</p>
      <p class="fee-guide-note">هذه أسئلة للمقارنة، وليست عرض سعر أو تأكيدًا بأن جميع البنود مشمولة.</p>
     </div>
     <ul class="fee-checklist" aria-label="أسئلة توضيح تكلفة تبييض الأسنان">
@@ -1739,7 +1743,7 @@ body,button,input,select,textarea{font-family:var(--body)}
       <span class="section-marker-label">السلامة والملاءمة</span>
      </span>
      <h2 id="suitability-title">هل التبييض مناسب لأسنانك؟</h2>
-     <p>لا توجد طريقة واحدة تناسب الجميع. قبل التبييض، يحتاج طبيب الأسنان إلى فحص الأسنان واللثة ومراجعة أي ألم أو حساسية أو تشققات أو حشوات أو تيجان. يساعد هذا التقييم على تحديد ما إذا كان الإجراء مناسبًا، وما إذا كان ينبغي علاج مشكلة أخرى أولًا.</p>
+     <p>يُحدَّد مدى ملاءمة التبييض بعد فحص الأسنان واللثة ومراجعة الألم أو الحساسية أو التشققات أو الترميمات. وقد تحتاج بعض المشكلات إلى تقييم أو علاج قبل الإجراء.</p>
      <div class="clinical-note">إذا وُجد تسوّس أو التهاب في اللثة أو مشكلة نشطة في أحد الأسنان، فقد يلزم تقييمها وعلاجها أولًا. كما لا توصي هيئة الخدمات الصحية البريطانية (NHS) بتبييض الأسنان خلال الحمل أو الرضاعة؛ ناقش التوقيت المناسب مع طبيب الأسنان.</div>
     </div>
     <aside class="check-list decision-checklist" aria-labelledby="decision-checklist-title">
@@ -1761,7 +1765,7 @@ body,button,input,select,textarea{font-family:var(--body)}
       <span class="section-marker-label">توقعات واقعية</span>
      </span>
      <h3 id="expectations-title">ما الذي يمكن توقعه من التبييض؟</h3>
-     <p>من المهم معرفة ما يمكن للتبييض تغييره وما لا يمكنه تغييره، وفهم آثاره المحتملة قبل اتخاذ القرار. ناقش توقعاتك مع طبيب الأسنان حتى تكون النتيجة المتوقعة واقعية.</p>
+     <p>تختلف النتيجة والآثار المحتملة باختلاف الحالة والطريقة. ناقش مع طبيب الأسنان ما يمكن توقعه وحدود الإجراء في حالتك.</p>
     </div>
     <div class="expect-grid">
      <article class="expect-card">
@@ -1778,7 +1782,7 @@ body,button,input,select,textarea{font-family:var(--body)}
      </article>
      <article class="expect-card">
       <h3>العناية بعد التبييض</h3>
-      <p>التزم بتعليمات العناية التي يحددها طبيبك، وحافظ على تنظيف الأسنان واللثة. قد تتغير درجة اللون مع الوقت؛ اسأله قبل تكرار التبييض أو استخدام منتج إضافي، واطلب المشورة إذا كانت الحساسية شديدة أو استمرت أو ظهر تهيّج في اللثة.</p>
+      <p>اتبع تعليمات طبيب الأسنان، ولا تكرر التبييض أو تستخدم منتجًا إضافيًا من دون استشارته. اطلب المشورة إذا استمرت الحساسية أو ظهر تهيّج في اللثة.</p>
      </article>
     </div>
    </div>
@@ -1910,7 +1914,7 @@ body,button,input,select,textarea{font-family:var(--body)}
    <div class="faq-list">
     <details class="faq-item">
      <summary>هل يؤثر تبييض الأسنان في مينا السن؟</summary>
-     <div class="faq-answer">التبييض بالمواد المخصصة يهدف إلى تفتيح لون السن ولا يتطلب برد سطحه أو إزالة جزء منه. لكن الإفراط في استخدام منتجات التبييض أو استعمال خلطات حمضية أو كاشطة قد يضر بالمينا واللثة؛ لذلك التزم بتوجيهات طبيب الأسنان ولا تكرر الاستخدام من نفسك.</div>
+     <div class="faq-answer">التبييض المخصص يهدف إلى تفتيح لون السن دون برد سطحه. لكن الإفراط في المنتجات أو استخدام خلطات حمضية وكاشطة قد يضر بالمينا واللثة؛ التزم بتوجيهات طبيب الأسنان.</div>
     </details>
     <details class="faq-item">
      <summary>كم تدوم نتيجة التبييض؟</summary>
@@ -1918,23 +1922,23 @@ body,button,input,select,textarea{font-family:var(--body)}
     </details>
     <details class="faq-item">
      <summary>ما الفرق بين التصبغات الخارجية والتصبغات الداخلية؟</summary>
-     <div class="faq-answer">توجد التصبغات السطحية على خارج السن، وقد يساعد التنظيف المهني أو منتجات إزالة التصبغات على تقليل بعضها. أما التصبغات الداخلية فتكون ضمن بنية السن، وقد ترتبط بالعمر أو بعوامل أخرى. يحدد طبيب الأسنان طبيعة التصبغ وما يمكن أن يفيد بعد الفحص.</div>
+     <div class="faq-answer">التصبغات الخارجية تكون على سطح السن، وقد يقلل التنظيف المهني بعضها. أما الداخلية فتقع ضمن بنية السن؛ ويحدد طبيب الأسنان طبيعتها والخيارات الممكنة بعد الفحص.</div>
     </details>
     <details class="faq-item">
      <summary>هل الليمون والفحم وخلطات التبييض المنزلية آمنة؟</summary>
-     <div class="faq-answer">لا تستخدم الليمون أو الخلطات الحمضية على الأسنان؛ فالأحماض قد تضر بمينا الأسنان. كما أن فرك الأسنان بمواد كاشطة أو الاعتماد على وصفات الفحم لا يضمن تبييضًا آمنًا أو فعّالًا. استشر طبيب الأسنان قبل تجربة أي منتج، واختر طريقة تستند إلى إرشاد مهني.</div>
+     <div class="faq-answer">تجنّب الليمون والخلطات الحمضية؛ فقد تضر بالمينا. وفرك الأسنان بالفحم أو المواد الكاشطة لا يضمن تبييضًا آمنًا أو فعّالًا. اسأل طبيب الأسنان قبل استخدام أي منتج.</div>
     </details>
     <details class="faq-item">
      <summary>هل يسبب تبييض الأسنان حساسية؟</summary>
-     <div class="faq-answer">قد تظهر حساسية مؤقتة في الأسنان أو تهيّج في اللثة أثناء التبييض أو بعده. تختلف الاستجابة بحسب الشخص والطريقة المستخدمة؛ أخبر طبيب الأسنان عن أي حساسية سابقة، وراجعه إذا كانت الأعراض شديدة أو لا تتحسن.</div>
+     <div class="faq-answer">قد تحدث حساسية مؤقتة أو تهيّج في اللثة. أخبر طبيب الأسنان بأي حساسية سابقة، واطلب المشورة إذا كانت الأعراض شديدة أو استمرت.</div>
     </details>
     <details class="faq-item">
      <summary>هل تتغيّر ألوان الحشوات والتيجان مع التبييض؟</summary>
-     <div class="faq-answer">لا يغيّر التبييض لون الحشوات أو التيجان أو القشور الخزفية بالطريقة التي يغيّر بها لون الأسنان الطبيعية. لذلك قد يظهر فرق في اللون بعد الإجراء؛ أخبر الطبيب بوجود أي ترميمات قبل مناقشة الخطة.</div>
+     <div class="faq-answer">لا يتغير لون الحشوات والتيجان والقشور كاستجابة الأسنان الطبيعية؛ وقد يظهر تفاوت في اللون. اذكر أي ترميمات للطبيب قبل اختيار الخطة.</div>
     </details>
     <details class="faq-item">
      <summary>ما الذي أذكره لطبيب الأسنان قبل التبييض؟</summary>
-     <div class="faq-answer">أخبر الطبيب عن أي ألم أو حساسية، وعن الحشوات أو التيجان أو القشور الموجودة، واذكر الأدوية والحالات الصحية ذات الصلة. تساعده هذه المعلومات، إلى جانب فحص الأسنان واللثة، على تقييم ملاءمة التبييض ومناقشة الخيارات والاحتياطات المناسبة.</div>
+     <div class="faq-answer">اذكر للطبيب الألم أو الحساسية، والحشوات أو التيجان أو القشور، والأدوية والحالات الصحية ذات الصلة. تساعده هذه المعلومات وفحص الأسنان واللثة على تقييم الملاءمة والخيارات.</div>
     </details>
    </div>
    <p class="reference-note">مراجع تثقيفية: <a href="https://www.nhs.uk/tests-and-treatments/teeth-whitening/" target="_blank" rel="noopener noreferrer">إرشادات NHS حول تبييض الأسنان وملاءمته</a>، و<a href="https://www.ada.org/resources/ada-library/oral-health-topics/whitening" target="_blank" rel="noopener noreferrer">معلومات الجمعية الأمريكية لطب الأسنان عن تبييض الأسنان وآثاره</a>، و<a href="https://www.mouthhealthy.org/all-topics-a-z/teeth-whitening" target="_blank" rel="noopener noreferrer">دليل الجمعية الأمريكية لطب الأسنان حول منتجات التبييض</a>، و<a href="https://www.leedsth.nhs.uk/patients/resources/tooth-whitening-information-for-adult-patients/" target="_blank" rel="noopener noreferrer">دليل مستشفى Leeds NHS حول تبييض الأسنان</a>. هذه الصفحة توعوية ولا تغني عن التقييم السريري.</p>
@@ -1953,11 +1957,11 @@ body,button,input,select,textarea{font-family:var(--body)}
     <p>اسأل عن مدى ملاءمة التبييض لحالتك، والخيارات المتاحة، والنتائج الواقعية، والمخاطر والتكلفة الإجمالية قبل الموافقة على أي إجراء.</p>
    </div>
    <div class="contact-actions" aria-label="خيارات طلب التقييم والتواصل">
-    <button class="contact-action contact-action--whatsapp" type="button" data-contact-action="whatsapp" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg class="whatsapp-brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2.01c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.47 1.34 4.98L2 22l5.2-1.37c1.43.78 3.1 1.19 4.84 1.19h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04a9.9 9.9 0 0 0-7.05-2.91Zm0 18.1h-.01c-1.51 0-2.99-.4-4.28-1.17l-.31-.18-3.09.81.83-3.01-.2-.31a8.26 8.26 0 0 1-1.27-4.39c0-4.57 3.72-8.29 8.3-8.29 2.21 0 4.29.86 5.85 2.43a8.24 8.24 0 0 1 2.43 5.86c0 4.57-3.72 8.29-8.29 8.29Zm4.55-6.21c-.25-.12-1.48-.73-1.71-.81-.23-.08-.4-.12-.57.12-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.12-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.38.11-.5.11-.11.25-.3.37-.45.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.57-1.37-.78-1.88-.21-.49-.42-.42-.57-.43h-.49c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.53.59.19 1.13.16 1.55.1.47-.07 1.48-.61 1.69-1.2.21-.59.15-1.1.15-1.2-.06-.1-.23-.16-.48-.28Z"/></svg>احجز تقييمك عبر واتساب</button>
-    <button class="contact-action contact-action--phone" type="button" data-contact-action="phone" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72l.45 3.12a2 2 0 0 1-.57 1.73L7.7 8.83a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 1.73-.57l3.12.45A2 2 0 0 1 22 16.92Z"/></svg>اتصل بالعيادة</button>
+    <button class="contact-action contact-action--whatsapp" type="button" data-contact-action="whatsapp" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg class="whatsapp-brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2.01c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.47 1.34 4.98L2 22l5.2-1.37c1.43.78 3.1 1.19 4.84 1.19h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04a9.9 9.9 0 0 0-7.05-2.91Zm0 18.1h-.01c-1.51 0-2.99-.4-4.28-1.17l-.31-.18-3.09.81.83-3.01-.2-.31a8.26 8.26 0 0 1-1.27-4.39c0-4.57 3.72-8.29 8.3-8.29 2.21 0 4.29.86 5.85 2.43a8.24 8.24 0 0 1 2.43 5.86c0 4.57-3.72 8.29-8.29 8.29Zm4.55-6.21c-.25-.12-1.48-.73-1.71-.81-.23-.08-.4-.12-.57.12-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.12-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.38.11-.5.11-.11.25-.3.37-.45.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.57-1.37-.78-1.88-.21-.49-.42-.42-.57-.43h-.49c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.53.59.19 1.13.16 1.55.1.47-.07 1.48-.61 1.69-1.2.21-.59.15-1.1.15-1.2-.06-.1-.23-.16-.48-.28Z"/></svg>تواصل عبر واتساب</button>
+    <button class="contact-action contact-action--phone" type="button" data-contact-action="phone" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72l.45 3.12a2 2 0 0 1-.57 1.73L7.7 8.83a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 1.73-.57l3.12.45A2 2 0 0 1 22 16.92Z"/></svg>اتصل بنا</button>
     <a class="contact-action contact-guide-link" href="#faq">استعرض الأسئلة الشائعة</a>
     <a class="contact-action contact-guide-link" href="#journey">راجع خطوات التقييم</a>
-    <p class="contact-privacy-note">هذه نسخة عرض تجريبية غير مرتبطة بعيادة أو قنوات حجز فعلية؛ لن يُرسل طلب ولن يُنشأ موعد قبل ربط أرقام المنشأة الرسمية.</p>
+    <p class="contact-privacy-note">هذه نسخة عرض غير مرتبطة بعيادة أو قنوات تواصل فعلية؛ الأزرار تعرض توضيحًا تجريبيًا فقط ولا ترسل طلبًا أو تنشئ موعدًا.</p>
    </div>
   </div></div>
  </section>
@@ -2004,7 +2008,7 @@ body,button,input,select,textarea{font-family:var(--body)}
   </nav>
    <section class="footer-notes" aria-labelledby="footer-notes-title">
     <h2 class="footer-heading" id="footer-notes-title">معلومات مهمة</h2>
-    <p>رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو، ولا يمثّل عيادة قائمة أو جهة تقدّم خدمات طبية أو حجوزات فعلية. آراء المرضى المعروضة نصوص تمثيلية لأغراض التصميم وليست شهادات حقيقية من عملاء. صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء. والمحتوى للتثقيف العام ولا يغني عن تقييم طبيب الأسنان.</p>
+    <p>رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو، ولا يمثّل عيادة قائمة أو جهة تقدّم خدمات طبية أو حجوزات فعلية. قسم آراء المرضى مخصّص لإضافة تجارب حقيقية بعد التحقق من مصدرها والحصول على موافقة أصحابها؛ ولا تُعرض هنا شهادات أو تقييمات فعلية. صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء. والمحتوى للتثقيف العام ولا يغني عن تقييم طبيب الأسنان.</p>
    </section>
   </div>
   <div class="footer-bottom">
@@ -2601,39 +2605,85 @@ body,button,input,select,textarea{font-family:var(--body)}
 })();
 
 
-// Smart floating WhatsApp control: show only while the Hero WhatsApp CTA is outside the viewport.
+// Context-aware floating WhatsApp control: it appears after the Hero CTA leaves the viewport,
+ // but immediately hides whenever its fixed position would cover visible reading text or controls.
 (function(){
- const heroWhatsapp=document.querySelector('.hero-actions .primary-cta');
+ const heroWhatsapp=document.querySelector(".hero-actions .primary-cta");
  const floatingWhatsapp=document.getElementById("whatsapp-float");
  if(!heroWhatsapp||!floatingWhatsapp)return;
- const setFloatingVisibility=visible=>{
-  floatingWhatsapp.classList.toggle("is-visible",visible);
-  floatingWhatsapp.setAttribute("aria-hidden",String(!visible));
-  floatingWhatsapp.tabIndex=visible?0:-1;
+
+ const contentSelector=[
+  "main h1","main h2","main h3","main h4","main p","main li","main dt","main dd",
+  "main summary","main a","main button","main input","main select","main textarea",
+  "main label","main [role='button']"
+ ].join(",");
+ const interactiveSelector="a,button,input,select,textarea,summary,[role='button']";
+ const overlaps=(a,b)=>a.width>0&&a.height>0&&b.width>0&&b.height>0&&
+  a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+
+ const hasContentCollision=()=>{
+  const buttonRect=floatingWhatsapp.getBoundingClientRect();
+  const candidates=document.querySelectorAll(contentSelector);
+  for(const element of candidates){
+   if(element===floatingWhatsapp||floatingWhatsapp.contains(element)||element.contains(floatingWhatsapp))continue;
+   const style=getComputedStyle(element);
+   if(style.display==="none"||style.visibility==="hidden")continue;
+   if(element.matches(interactiveSelector)){
+    if(overlaps(buttonRect,element.getBoundingClientRect()))return true;
+    continue;
+   }
+   const range=document.createRange();
+   range.selectNodeContents(element);
+   for(const textRect of range.getClientRects()){
+    if(overlaps(buttonRect,textRect))return true;
+   }
+  }
+  return false;
  };
- const isHeroWhatsappVisible=()=>{
+
+ const setFloatingVisibility=(visible,collision)=>{
+  const next=Boolean(visible);
+  const current=floatingWhatsapp.classList.contains("is-visible");
+  floatingWhatsapp.classList.toggle("is-visible",next);
+  floatingWhatsapp.classList.toggle("is-collision-hidden",!next&&Boolean(collision));
+  floatingWhatsapp.setAttribute("aria-hidden",String(!next));
+  floatingWhatsapp.tabIndex=next?0:-1;
+  floatingWhatsapp.disabled=!next;
+  if(!next&&document.activeElement===floatingWhatsapp)floatingWhatsapp.blur();
+  if(current!==next)floatingWhatsapp.dataset.visibility=next?"visible":"hidden";
+ };
+
+ let updateFrame=0;
+ const update=()=>{
+  updateFrame=0;
   const rect=heroWhatsapp.getBoundingClientRect();
-  return rect.bottom>0&&rect.top<window.innerHeight&&rect.right>0&&rect.left<window.innerWidth;
+  const heroCtaVisible=rect.bottom>0&&rect.top<window.innerHeight&&rect.right>0&&rect.left<window.innerWidth;
+  const collision=!heroCtaVisible&&hasContentCollision();
+  setFloatingVisibility(!heroCtaVisible&&!collision,collision);
  };
+ const scheduleUpdate=()=>{
+  if(updateFrame)return;
+  updateFrame=requestAnimationFrame(update);
+ };
+
+ let observer=null;
  if("IntersectionObserver" in window){
-  const observer=new IntersectionObserver(entries=>{
-   const entry=entries[0];
-   if(entry)setFloatingVisibility(!(entry.isIntersecting&&entry.intersectionRatio>0));
-  },{root:null,threshold:0});
+  observer=new IntersectionObserver(scheduleUpdate,{root:null,threshold:0});
   observer.observe(heroWhatsapp);
- }else{
-  let frame=0;
-  const update=()=>{
-   if(frame)return;
-   frame=requestAnimationFrame(()=>{
-    frame=0;
-    setFloatingVisibility(!isHeroWhatsappVisible());
-   });
-  };
-  window.addEventListener("scroll",update,{passive:true});
-  window.addEventListener("resize",update,{passive:true});
-  update();
  }
+ window.addEventListener("scroll",scheduleUpdate,{passive:true});
+ window.addEventListener("resize",scheduleUpdate,{passive:true});
+ window.addEventListener("orientationchange",scheduleUpdate,{passive:true});
+ if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",scheduleUpdate,{passive:true});
+  window.visualViewport.addEventListener("scroll",scheduleUpdate,{passive:true});
+ }
+ window.addEventListener("pagehide",()=>{
+  if(observer)observer.disconnect();
+  if(updateFrame)cancelAnimationFrame(updateFrame);
+  updateFrame=0;
+ },{once:true});
+ scheduleUpdate();
 })();
 
 
