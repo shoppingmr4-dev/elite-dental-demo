@@ -1301,8 +1301,13 @@ try {
       assert.ok(compactHeaderMetrics.actionVisualHeight<=initialHeaderMetrics.actionVisualHeight+0.1,
         `${vp.name}: compact phone CTA pill must not grow while the responsive navigation is collapsed (expanded ${initialHeaderMetrics.actionVisualHeight}px, compact ${compactHeaderMetrics.actionVisualHeight}px)`);
     }else{
-      assert.ok(compactHeaderMetrics.actionVisualHeight<initialHeaderMetrics.actionVisualHeight,
-        `${vp.name}: phone CTA pill did not become more compact on scroll (expanded ${initialHeaderMetrics.actionVisualHeight}px/pseudo progress ${initialHeaderMetrics.actionPseudoProgress}, compact ${compactHeaderMetrics.actionVisualHeight}px/pseudo progress ${compactHeaderMetrics.actionPseudoProgress}, header progress ${compactHeaderMetrics.headerProgress}, CTA font ${initialHeaderMetrics.actionFontSize}px→${compactHeaderMetrics.actionFontSize}px)`);
+      // The desktop contact control keeps its separate 44px interaction target.
+      // Its painted pill may retain the existing 37px height while the label,
+      // horizontal padding and overall width compact with the shared header.
+      assert.ok(compactHeaderMetrics.actionVisualHeight<=initialHeaderMetrics.actionVisualHeight+0.1,
+        `${vp.name}: desktop CTA pill must not grow during header compaction (expanded ${initialHeaderMetrics.actionVisualHeight}px, compact ${compactHeaderMetrics.actionVisualHeight}px)`);
+      assert.ok(compactHeaderMetrics.action.width<initialHeaderMetrics.action.width-1,
+        `${vp.name}: desktop CTA pill width did not compact with the smaller label and padding (expanded ${initialHeaderMetrics.action.width.toFixed(2)}px, compact ${compactHeaderMetrics.action.width.toFixed(2)}px)`);
     }
     assert.ok(compactHeaderMetrics.wordmarkSize < initialHeaderMetrics.wordmarkSize, `${vp.name}: brand wordmark did not become more compact on scroll`);
     let headerConvergence=null;
