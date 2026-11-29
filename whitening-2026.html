@@ -2327,12 +2327,22 @@ body,button,input,select,textarea{font-family:var(--body)}
   }
  });
 
- // Keep keyboard focus on the selected destination while the adaptive menu remains open.
- // The native same-page hash navigation is preserved; focus movement does not force extra scrolling.
+ // Keep focus on a selected destination after the browser completes native hash navigation.
+ // The pending href lets the hashchange handler restore focus without stealing it for other links.
+ let pendingMenuFocusHref=null;
  nav.addEventListener("click",event=>{
-  const link=event.target instanceof Element?event.target.closest("a"):null;
+  const target=event.target instanceof Element?event.target:event.target?.parentElement;
+  const link=target?.closest("a");
   if(!link||!nav.contains(link)||button.getAttribute("aria-expanded")!=="true")return;
+  pendingMenuFocusHref=link.getAttribute("href");
   link.focus({preventScroll:true});
+ });
+ window.addEventListener("hashchange",()=>{
+  const href=pendingMenuFocusHref;
+  if(!href)return;
+  pendingMenuFocusHref=null;
+  if(button.getAttribute("aria-expanded")!=="true"||window.location.hash!==href)return;
+  links().find(link=>link.getAttribute("href")===href)?.focus({preventScroll:true});
  });
 
  // Navigation links intentionally keep the panel open after same-page navigation.
