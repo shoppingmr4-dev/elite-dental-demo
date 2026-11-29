@@ -167,24 +167,46 @@ body.dialog-open{overflow:hidden}
 }
 .section{padding-block:clamp(60px,7vw,94px)}
 .contact-section{padding:0 0 56px;background:var(--paper)}
-.contact-band{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(24px,4vw,52px);padding:clamp(24px,4.2vw,42px);background:var(--ink);color:#FFFFFF;border-radius:8px 30px 8px 30px}
-.contact-eyebrow{display:inline-block;margin-bottom:11px;color:#A9DCD2;font-size:9px;font-weight:800;letter-spacing:.14em;direction:ltr}
-.contact-band h2{margin:0 0 9px;font-family:var(--display);font-size:clamp(20px,2.7vw,31px);line-height:1.5}
-.contact-band p{margin:0;color:rgba(255,255,255,.86);font-size:11px;line-height:1.9}
-.contact-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}
-.contact-action{min-width:0;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;border:1px solid transparent;border-radius:999px;font:700 14px var(--body);line-height:1.4;text-align:center;cursor:pointer;transition:transform .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
-.contact-action svg{width:19px;height:19px;flex:none}
+.contact-band{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:stretch;gap:clamp(22px,3.5vw,42px);padding:clamp(22px,3.8vw,40px);background:var(--ink);color:#FFFFFF;border-radius:8px 30px 8px 30px}
+.contact-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0}
+.contact-eyebrow{display:inline-block;margin-bottom:12px;color:#A9DCD2;font-size:10px;font-weight:800;letter-spacing:.08em}
+.contact-copy h2{margin:0 0 12px;font-family:var(--display);font-size:clamp(22px,2.8vw,32px);line-height:1.55}
+.contact-copy>p{margin:0;color:rgba(255,255,255,.86);font-size:13px;line-height:2}
+.contact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+.contact-action{min-width:0;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;border:1px solid transparent;border-radius:999px;font:700 13px var(--body);line-height:1.4;text-align:center;text-decoration:none;cursor:pointer;transition:transform .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.contact-action svg{width:18px;height:18px;flex:none}
 .contact-action--whatsapp{background:var(--blue);color:#FFFFFF;box-shadow:0 5px 15px rgba(24,122,128,.17)}
-.contact-action--phone{background:transparent;border-color:rgba(255,255,255,.42);color:#FFFFFF}
 .contact-action:hover{transform:translateY(-2px)}
 .contact-action--whatsapp:hover{background:var(--blue-deep);box-shadow:0 8px 20px rgba(0,0,0,.17)}
-.contact-action--phone:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.75)}
 .contact-action:active{transform:translateY(0)}
 .contact-action:focus-visible{outline:3px solid #A9DCD2;outline-offset:3px}
-.contact-guide-link{min-height:44px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.92);font-size:13px;text-decoration:none}
+.contact-guide-link{min-height:42px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.92);font-size:12px}
 .contact-guide-link:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.48)}
 .contact-guide-link:focus-visible{outline:3px solid #A9DCD2;outline-offset:3px}
-.contact-privacy-note{grid-column:1/-1;margin:2px 0 0;color:rgba(255,255,255,.78);font-size:11px;line-height:1.9}
+.contact-privacy-note{margin:14px 0 0;color:rgba(255,255,255,.72);font-size:11px;line-height:1.9}
+.appointment-card{min-width:0;padding:clamp(20px,3vw,30px);border:1px solid rgba(255,255,255,.78);border-radius:20px;background:#FFFFFF;color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.appointment-form-heading{margin-bottom:17px}
+.appointment-form-kicker{display:block;margin-bottom:6px;color:var(--blue-deep);font-size:11px;font-weight:800}
+.appointment-form-heading h3{margin:0 0 7px;font-family:var(--display);font-size:clamp(21px,2.3vw,27px);line-height:1.45}
+.appointment-form-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.85}
+.appointment-demo-note{margin:0 0 17px;padding:10px 12px;border:1px solid #DCE9E4;border-radius:11px;background:#F2F8F5;color:#36564D;font-size:11px;line-height:1.8}
+.appointment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.appointment-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.appointment-field--wide{grid-column:1/-1}
+.appointment-field label{color:var(--ink);font-size:12px;font-weight:800}
+.appointment-field input,.appointment-field select{width:100%;min-width:0;min-height:48px;padding:0 13px;border:1px solid #D7E1E5;border-radius:10px;background:#FFFFFF;color:var(--ink);font:500 13px var(--body);line-height:1.5}
+.appointment-field input::placeholder{color:#839197;opacity:1}
+.appointment-field input:focus-visible,.appointment-field select:focus-visible{outline:3px solid rgba(24,122,128,.24);border-color:var(--blue);outline-offset:1px}
+.appointment-field input:invalid:not(:placeholder-shown){border-color:#B85D4A}
+.appointment-field select{cursor:pointer}
+.appointment-submit{width:100%;min-height:50px;margin-top:15px;border:0;border-radius:999px;background:var(--blue);color:#FFFFFF;font:800 14px var(--body);cursor:pointer;transition:background-color .2s ease,transform .2s ease}
+.appointment-submit:hover{background:var(--blue-deep);transform:translateY(-1px)}
+.appointment-submit:focus-visible{outline:3px solid var(--blue-deep);outline-offset:3px}
+.appointment-form-note{margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.8}
+.appointment-status{margin:12px 0 0;padding:11px 13px;border-radius:10px;background:#EAF3F8;color:#174B52;font-size:12px;line-height:1.8}
+.appointment-status[hidden]{display:none}
+@media(max-width:920px){.contact-band{grid-template-columns:1fr;gap:22px}.contact-copy{align-items:stretch}.appointment-card{width:100%}}
+@media(max-width:520px){.contact-band{padding:18px;border-radius:18px}.appointment-fields{grid-template-columns:1fr}.appointment-field--wide{grid-column:auto}.contact-actions{display:grid;grid-template-columns:1fr}.contact-action{width:100%}}
 
 /* Content sections: informative, clinically cautious, and visually consistent. */
 .content-section{padding-block:clamp(56px,6.5vw,88px)}
@@ -1577,7 +1599,7 @@ body,button,input,select,textarea{font-family:var(--body)}
    <a class="nav-secondary" href="#visit">الموقع وطرق الوصول</a>
    <a href="#faq">الأسئلة الشائعة</a>
   </nav>
-  <button class="header-action phone-cta" type="button" data-contact-action="phone" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72l.45 3.12a2 2 0 0 1-.57 1.73L7.7 8.83a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 1.73-.57l3.12.45A2 2 0 0 1 22 16.92Z"/></svg>اتصل بنا</button>
+  <a class="header-action phone-cta" href="#consultation">اطلب موعدًا</a>
   <button class="menu-toggle" id="menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="main-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  </div>
 </header>
@@ -1604,7 +1626,7 @@ body,button,input,select,textarea{font-family:var(--body)}
      <p class="hero-lead">تعرّف إلى خيارات تبييض الأسنان، وما إذا كان الإجراء مناسبًا لحالة أسنانك. يبدأ القرار بتقييم صحة الأسنان واللثة وشرح النتائج المتوقعة والتكلفة والمخاطر قبل الموافقة على الخطة.</p>
      <div class="hero-actions">
       <button class="primary-cta whatsapp-cta" type="button" data-contact-action="whatsapp" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg class="whatsapp-brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2.01c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.47 1.34 4.98L2 22l5.2-1.37c1.43.78 3.1 1.19 4.84 1.19h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04a9.9 9.9 0 0 0-7.05-2.91Zm0 18.1h-.01c-1.51 0-2.99-.4-4.28-1.17l-.31-.18-3.09.81.83-3.01-.2-.31a8.26 8.26 0 0 1-1.27-4.39c0-4.57 3.72-8.29 8.3-8.29 2.21 0 4.29.86 5.85 2.43a8.24 8.24 0 0 1 2.43 5.86c0 4.57-3.72 8.29-8.29 8.29Zm4.55-6.21c-.25-.12-1.48-.73-1.71-.81-.23-.08-.4-.12-.57.12-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.12-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.38.11-.5.11-.11.25-.3.37-.45.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.57-1.37-.78-1.88-.21-.49-.42-.42-.57-.43h-.49c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.53.59.19 1.13.16 1.55.1.47-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.16-.48-.28Z"/></svg>تواصل عبر واتساب</button>
-       <button class="text-link consultation-cta phone-cta" type="button" data-contact-action="phone" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog">اتصل بنا <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72l.45 3.12a2 2 0 0 1-.57 1.73L7.7 8.83a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 1.73-.57l3.12.45A2 2 0 0 1 22 16.92Z"/></svg></button>
+       <a class="text-link consultation-cta" href="#consultation">اطلب استشارة <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
      </div>
     </div>
     <figure class="hero-visual">
@@ -1900,11 +1922,65 @@ body,button,input,select,textarea{font-family:var(--body)}
  </div>
 </section>
 
+ <section class="contact-section" id="consultation" aria-labelledby="consultation-title">
+  <div class="wrap">
+   <div class="contact-band">
+    <div class="contact-copy">
+     <span class="contact-eyebrow section-marker section-marker--dark" role="group" aria-label="القسم التاسع: طلب الموعد">
+      <span class="section-marker-number" aria-hidden="true">09</span>
+      <span class="section-marker-divider" aria-hidden="true"></span>
+      <span class="section-marker-label">طلب الموعد</span>
+     </span>
+     <h2 id="consultation-title">اطلب موعدًا لتقييم تبييض الأسنان</h2>
+     <p>شاركنا الخدمة التي ترغب في الاستفسار عنها وبيانات التواصل الأساسية. بعد تخصيص الصفحة للعيادة، يمكن لفريق الاستقبال مراجعة الطلب والتواصل معك لمناقشة الخطوة التالية. إرسال الطلب لا يعني تأكيد الموعد.</p>
+     <div class="contact-actions" aria-label="طرق المتابعة والمعلومات">
+      <button class="contact-action contact-action--whatsapp" type="button" data-contact-action="whatsapp" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg class="whatsapp-brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2.01c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.47 1.34 4.98L2 22l5.2-1.37c1.43.78 3.1 1.19 4.84 1.19h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04a9.9 9.9 0 0 0-7.05-2.91Zm0 18.1h-.01c-1.51 0-2.99-.4-4.28-1.17l-.31-.18-3.09.81.83-3.01-.2-.31a8.26 8.26 0 0 1-1.27-4.39c0-4.57 3.72-8.29 8.3-8.29 2.21 0 4.29.86 5.85 2.43a8.24 8.24 0 0 1 2.43 5.86c0 4.57-3.72 8.29-8.29 8.29Zm4.55-6.21c-.25-.12-1.48-.73-1.71-.81-.23-.08-.4-.12-.57.12-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.12-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.38.11-.5.11-.11.25-.3.37-.45.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.57-1.37-.78-1.88-.21-.49-.42-.42-.57-.43h-.49c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.53.59.19 1.13.16 1.55.1.47-.07 1.48-.61 1.69-1.2.21-.59.15-1.1.15-1.2-.06-.1-.23-.16-.48-.28Z"/></svg>تواصل عبر واتساب</button>
+      <a class="contact-action contact-guide-link" href="#faq">استعرض الأسئلة الشائعة</a>
+      <a class="contact-action contact-guide-link" href="#journey">راجع خطوات التقييم</a>
+     </div>
+     <p class="contact-privacy-note">لا تشارك معلومات طبية أو تفاصيل حساسة عبر هذه المعاينة. استخدم قنوات العيادة الرسمية بعد اعتمادها وربطها.</p>
+    </div>
+    <div class="appointment-card">
+     <div class="appointment-form-heading">
+      <span class="appointment-form-kicker">خطوة أولى واضحة</span>
+      <h3 id="appointment-form-title">طلب موعد</h3>
+      <p>أدخل بيانات التواصل الأساسية وحدد الخدمة التي ترغب في الاستفسار عنها.</p>
+     </div>
+     <p class="appointment-demo-note" id="appointment-demo-note">ملاحظة المعاينة: لا تدخل بيانات شخصية حقيقية؛ لا تُرسل المدخلات ولا تُحفظ في هذا العرض.</p>
+     <form id="appointment-request-form" aria-labelledby="appointment-form-title" aria-describedby="appointment-demo-note" autocomplete="off">
+      <div class="appointment-fields">
+       <div class="appointment-field">
+        <label for="appointment-name">الاسم</label>
+        <input id="appointment-name" name="name" type="text" placeholder="اكتب اسمًا تجريبيًا" minlength="2" maxlength="80" required>
+       </div>
+       <div class="appointment-field">
+        <label for="appointment-phone">رقم الجوال</label>
+        <input id="appointment-phone" name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" pattern="[0-9+() -]{8,18}" maxlength="18" required>
+       </div>
+       <div class="appointment-field appointment-field--wide">
+        <label for="appointment-service">الخدمة المطلوبة</label>
+        <select id="appointment-service" name="service" required>
+         <option value="" selected disabled>اختر الخدمة</option>
+         <option value="whitening">تبييض الأسنان</option>
+         <option value="consultation">فحص واستشارة</option>
+         <option value="other">خدمة أخرى</option>
+        </select>
+       </div>
+      </div>
+      <button class="appointment-submit" type="submit">إرسال طلب الموعد</button>
+      <p class="appointment-status" id="appointment-form-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+     </form>
+     <p class="appointment-form-note">عند تخصيص الصفحة، يجب ربط النموذج بوجهة استقبال آمنة وإضافة إشعار خصوصية مناسب. إرسال الطلب لا يؤكد توفر موعد.</p>
+    </div>
+   </div>
+  </div>
+ </section>
+
  <section class="content-section faq-section" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
    <div class="section-head">
-    <span class="eyebrow section-marker section-marker--canvas" role="group" aria-label="القسم التاسع: الأسئلة الشائعة">
-     <span class="section-marker-number" aria-hidden="true">09</span>
+    <span class="eyebrow section-marker section-marker--canvas" role="group" aria-label="القسم العاشر: الأسئلة الشائعة">
+     <span class="section-marker-number" aria-hidden="true">10</span>
      <span class="section-marker-divider" aria-hidden="true"></span>
      <span class="section-marker-label">الأسئلة الشائعة</span>
     </span>
@@ -1945,26 +2021,7 @@ body,button,input,select,textarea{font-family:var(--body)}
   </div>
  </section>
 
- <section class="contact-section" id="consultation" aria-labelledby="consultation-title">
-  <div class="wrap"><div class="contact-band">
-   <div class="contact-copy">
-    <span class="contact-eyebrow section-marker section-marker--dark" role="group" aria-label="القسم العاشر: طلب التقييم">
-     <span class="section-marker-number" aria-hidden="true">10</span>
-     <span class="section-marker-divider" aria-hidden="true"></span>
-     <span class="section-marker-label">طلب التقييم</span>
-    </span>
-    <h2 id="consultation-title">ابدأ بتقييم صحة أسنانك قبل اختيار التبييض</h2>
-    <p>اسأل عن مدى ملاءمة التبييض لحالتك، والخيارات المتاحة، والنتائج الواقعية، والمخاطر والتكلفة الإجمالية قبل الموافقة على أي إجراء.</p>
-   </div>
-   <div class="contact-actions" aria-label="خيارات طلب التقييم والتواصل">
-    <button class="contact-action contact-action--whatsapp" type="button" data-contact-action="whatsapp" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg class="whatsapp-brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2.01c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.47 1.34 4.98L2 22l5.2-1.37c1.43.78 3.1 1.19 4.84 1.19h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04a9.9 9.9 0 0 0-7.05-2.91Zm0 18.1h-.01c-1.51 0-2.99-.4-4.28-1.17l-.31-.18-3.09.81.83-3.01-.2-.31a8.26 8.26 0 0 1-1.27-4.39c0-4.57 3.72-8.29 8.3-8.29 2.21 0 4.29.86 5.85 2.43a8.24 8.24 0 0 1 2.43 5.86c0 4.57-3.72 8.29-8.29 8.29Zm4.55-6.21c-.25-.12-1.48-.73-1.71-.81-.23-.08-.4-.12-.57.12-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.12-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.38.11-.5.11-.11.25-.3.37-.45.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.57-1.37-.78-1.88-.21-.49-.42-.42-.57-.43h-.49c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.53.59.19 1.13.16 1.55.1.47-.07 1.48-.61 1.69-1.2.21-.59.15-1.1.15-1.2-.06-.1-.23-.16-.48-.28Z"/></svg>تواصل عبر واتساب</button>
-    <button class="contact-action contact-action--phone" type="button" data-contact-action="phone" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72l.45 3.12a2 2 0 0 1-.57 1.73L7.7 8.83a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 1.73-.57l3.12.45A2 2 0 0 1 22 16.92Z"/></svg>اتصل بنا</button>
-    <a class="contact-action contact-guide-link" href="#faq">استعرض الأسئلة الشائعة</a>
-    <a class="contact-action contact-guide-link" href="#journey">راجع خطوات التقييم</a>
-    <p class="contact-privacy-note">هذه نسخة عرض غير مرتبطة بعيادة أو قنوات تواصل فعلية؛ الأزرار تعرض توضيحًا تجريبيًا فقط ولا ترسل طلبًا أو تنشئ موعدًا.</p>
-   </div>
-  </div></div>
- </section>
+ 
 </main>
 
  <button class="whatsapp-float" id="whatsapp-float" type="button" data-contact-action="whatsapp" aria-label="التواصل عبر واتساب" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog" aria-hidden="true" tabindex="-1"><svg class="whatsapp-brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2.01c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.47 1.34 4.98L2 22l5.2-1.37c1.43.78 3.1 1.19 4.84 1.19h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04a9.9 9.9 0 0 0-7.05-2.91Zm0 18.1h-.01c-1.51 0-2.99-.4-4.28-1.17l-.31-.18-3.09.81.83-3.01-.2-.31a8.26 8.26 0 0 1-1.27-4.39c0-4.57 3.72-8.29 8.3-8.29 2.21 0 4.29.86 5.85 2.43a8.24 8.24 0 0 1 2.43 5.86c0 4.57-3.72 8.29-8.29 8.29Zm4.55-6.21c-.25-.12-1.48-.73-1.71-.81-.23-.08-.4-.12-.57.12-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.12-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.38.11-.5.11-.11.25-.3.37-.45.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.57-1.37-.78-1.88-.21-.49-.42-.42-.57-.43h-.49c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.53.59.19 1.13.16 1.55.1.47-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.1-.23-.16-.48-.28Z"/></svg></button>
@@ -2689,6 +2746,20 @@ body,button,input,select,textarea{font-family:var(--body)}
  scheduleUpdate();
 })();
 
+
+
+(function(){
+ const form=document.getElementById("appointment-request-form");
+ const status=document.getElementById("appointment-form-status");
+ if(!form||!status)return;
+ form.addEventListener("submit",event=>{
+  event.preventDefault();
+  status.hidden=false;
+  status.textContent="تم اختبار النموذج بنجاح. لم يتم إرسال البيانات أو حفظها؛ يلزم ربطه بجهة استقبال آمنة عند تخصيص الصفحة لعيادة فعلية.";
+  form.reset();
+  status.focus();
+ });
+})();
 
 // Central contact configuration. Add verified international numbers (digits only) when approved.
 (function(){
