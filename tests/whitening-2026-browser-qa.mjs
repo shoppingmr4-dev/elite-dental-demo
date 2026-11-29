@@ -1644,10 +1644,12 @@ try {
           nav&&getComputedStyle(nav).visibility==="visible"&&!nav.inert;
       },null,{timeout:3000});
 
-      const firstLink=page.locator('#main-nav a[href="#options"]');
+      // Expanded desktop navigation intentionally displays only primary destinations;
+      // secondary links remain available in the open panel, not in the compact header row.
+      const firstLink=page.locator('#main-nav a[href="#journey"]');
       await firstLink.hover();
       await page.waitForFunction(()=>{
-        const link=document.querySelector('#main-nav a[href="#options"]');
+        const link=document.querySelector('#main-nav a[href="#journey"]');
         return link&&getComputedStyle(link).color==="rgb(24, 122, 128)";
       },null,{timeout:1200});
       const hoverColor=await firstLink.evaluate(link=>getComputedStyle(link).color);
@@ -1655,7 +1657,7 @@ try {
       await firstLink.focus();
       await page.keyboard.press("Tab");
       const focusState=await page.evaluate(()=>{
-        const link=document.querySelector('#main-nav a[href="#suitability"]'),style=getComputedStyle(link);
+        const link=document.querySelector('#main-nav a[href="#team"]'),style=getComputedStyle(link);
         return {active:document.activeElement===link,visible:link.matches(":focus-visible"),
           outlineStyle:style.outlineStyle,outlineWidth:style.outlineWidth,outlineColor:style.outlineColor};
       });
