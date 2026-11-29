@@ -1787,12 +1787,22 @@ try {
         await page.waitForFunction(()=>{
           const nav=document.querySelector("#main-nav");
           const button=document.querySelector("#menu-toggle");
+          return nav?.classList.contains("open")&&nav.dataset.ruwaMenuState==="open"&&
+            nav.dataset.ruwaMenuAnimating==="false"&&nav.inert===false&&
+            button?.getAttribute("aria-expanded")==="true";
+        },null,{timeout:6000});
+        // Opening the menu may move focus; reassert the intended compact scroll
+        // position only after its animation is complete, then verify the dropdown.
+        await page.evaluate(()=>window.scrollTo({top:240,behavior:"instant"}));
+        await page.waitForFunction(()=>{
+          const nav=document.querySelector("#main-nav");
+          const button=document.querySelector("#menu-toggle");
           return window.scrollY>=220&&
             document.querySelector(".site-header")?.classList.contains("is-compact")&&
             nav?.classList.contains("open")&&nav.dataset.ruwaMenuState==="open"&&
             nav.dataset.ruwaMenuAnimating==="false"&&nav.inert===false&&
             button?.getAttribute("aria-expanded")==="true";
-        },null,{timeout:6000});
+        },null,{timeout:3000});
         const targetLink=page.locator(`#main-nav a[href="${target.href}"]`);
         await targetLink.click();
         await page.waitForFunction(({href,id})=>{
