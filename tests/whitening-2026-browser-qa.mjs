@@ -1787,6 +1787,21 @@ try {
             button?.getAttribute("aria-expanded")==="true";
         },null,{timeout:6000});
         const targetLink=page.locator(`#main-nav a[href="${target.href}"]`);
+        if(vp.width===1024&&target.href==="#faq"){
+          const diagnostic=await page.evaluate(()=>{
+            const nav=document.querySelector("#main-nav");
+            const link=nav?.querySelector('a[href="#faq"]');
+            const action=document.querySelector(".header-action");
+            const button=document.querySelector("#menu-toggle");
+            const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+            const l=rect(link),a=rect(action),n=rect(nav),b=rect(button);
+            const x=l.left+l.width/2,y=l.top+l.height/2,hit=document.elementFromPoint(x,y);
+            const style=e=>e?{tag:e.tagName,id:e.id,className:String(e.className),zIndex:getComputedStyle(e).zIndex,position:getComputedStyle(e).position,pointerEvents:getComputedStyle(e).pointerEvents,transform:getComputedStyle(e).transform}:null;
+            return {scrollY:scrollY,menuState:nav?.dataset.ruwaMenuState,menuAnimating:nav?.dataset.ruwaMenuAnimating,navRect:n,faqRect:l,actionRect:a,toggleRect:b,navCss:{top:getComputedStyle(nav).top,left:getComputedStyle(nav).left,width:getComputedStyle(nav).width,maxHeight:getComputedStyle(nav).maxHeight,overflowY:getComputedStyle(nav).overflowY,zIndex:getComputedStyle(nav).zIndex,visibility:getComputedStyle(nav).visibility,transform:getComputedStyle(nav).transform},hit:style(hit),hitAncestors:[hit,hit?.parentElement,hit?.parentElement?.parentElement].map(style),actionCss:style(action)};
+          });
+          console.log("[DEBUG laptop-1024 FAQ menu hit-test] "+JSON.stringify(diagnostic));
+          await page.screenshot({path:`${OUT}/debug-laptop-1024-faq-menu.png`,fullPage:false});
+        }
         await targetLink.click();
         await page.waitForFunction(({href,id})=>{
           const link=document.querySelector(`#main-nav a[href="${href}"]`);
