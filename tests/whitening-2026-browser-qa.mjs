@@ -1173,7 +1173,7 @@ try {
         break;
       }
     }
-    assert.notEqual(safeFloatingScrollY,null," ${vp.name}: floating WhatsApp control must become visible at a safe position after the Hero CTA leaves the viewport.");
+    assert.notEqual(safeFloatingScrollY,null,`${vp.name}: floating WhatsApp control must become visible at a safe position after the Hero CTA leaves the viewport.`);
     await page.evaluate(y=>window.scrollTo({top:y,behavior:"instant"}),safeFloatingScrollY);
     await page.waitForTimeout(280);
     const floatingVisibleMetrics=await floatingWhatsAppControl.evaluate(el=>{
