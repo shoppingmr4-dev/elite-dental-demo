@@ -47,7 +47,8 @@ async function measureHeader(page) {
     const menu=rect(menuElement);
     const menuStyle=getComputedStyle(menuElement);
     const menuVisible=menuStyle.display!=="none" && menuStyle.visibility!=="hidden" && menu.width>0 && menu.height>0;
-    const actionIcon=rect(document.querySelector(".header-action svg"));
+    const actionIconElement=document.querySelector(".header-action svg");
+    const actionIcon=actionIconElement?rect(actionIconElement):null;
     const actionFontSize=Number.parseFloat(getComputedStyle(document.querySelector(".header-action")).fontSize);
     const headerProgress=Number.parseFloat(getComputedStyle(header).getPropertyValue("--header-progress"));
     const linkRects=[...document.querySelectorAll("#main-nav a")].filter(link=>getComputedStyle(link).display!=="none").map(rect).sort((a,b)=>a.left-b.left);
@@ -190,25 +191,19 @@ try {
          headerActionPaddingInlineStart:getComputedStyle(document.querySelector(".header-action")).paddingInlineStart,
         headerActionText:document.querySelector(".header-action")?.innerText?.trim() || "",
         headerActionAlignment:(()=>{
-          const button=document.querySelector(".header-action");
-          const icon=button?.querySelector("svg");
-          const labelNode=[...(button?.childNodes||[])].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
-          if(!button||!icon||!labelNode)return null;
+          const link=document.querySelector(".header-action");
+          const labelNode=[...(link?.childNodes||[])].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
+          if(!link||!labelNode)return null;
           const range=document.createRange();
           range.selectNodeContents(labelNode);
           const labelRect=range.getBoundingClientRect();
-          const iconRect=icon.getBoundingClientRect();
-          const buttonRect=button.getBoundingClientRect();
-          const style=getComputedStyle(button);
-          const iconStyle=getComputedStyle(icon);
-          const groupLeft=Math.min(labelRect.left,iconRect.left);
-          const groupRight=Math.max(labelRect.right,iconRect.right);
+          const linkRect=link.getBoundingClientRect();
+          const style=getComputedStyle(link);
           return {
             display:style.display,alignItems:style.alignItems,justifyContent:style.justifyContent,
-            lineHeight:style.lineHeight,fontSize:style.fontSize,buttonHeight:buttonRect.height,
-            iconDisplay:iconStyle.display,iconFlexShrink:iconStyle.flexShrink,
-            centerDeltaY:Math.abs((iconRect.top+iconRect.height/2)-(labelRect.top+labelRect.height/2)),
-            centerDeltaX:Math.abs((groupLeft+groupRight)/2-(buttonRect.left+buttonRect.width/2))
+            lineHeight:style.lineHeight,fontSize:style.fontSize,buttonHeight:linkRect.height,
+            centerDeltaY:Math.abs((labelRect.top+labelRect.height/2)-(linkRect.top+linkRect.height/2)),
+            centerDeltaX:Math.abs((labelRect.left+labelRect.right)/2-(linkRect.left+linkRect.width/2))
           };
         })(),
         headerActionHref:document.querySelector(".header-action")?.getAttribute("href") || "",
@@ -872,25 +867,23 @@ try {
     assert.ok(Number.parseFloat(state.headerPanelRadius) >= 18, `${vp.name}: floating header needs rounded outer corners`);
     assert.equal(state.headerPanelTopInset, 0, `${vp.name}: header should start in its full-size state`);
     assert.equal(state.headerCompactInitially, false, `${vp.name}: header must not start in the compact state`);
-    assert.equal(state.headerActionText, "اتصل بنا", `${vp.name}: header call CTA copy is incorrect`);
-     assert.ok(state.headerActionAlignment, `${vp.name}: header options CTA alignment metrics are unavailable`);
-     assert.ok(["flex","inline-flex"].includes(state.headerActionAlignment.display), `${vp.name}: header options CTA must use a flex formatting context (grid/flex items may compute inline-flex to flex)`);
-     assert.equal(state.headerActionAlignment.alignItems, "center", `${vp.name}: header options CTA contents must be vertically centered`);
-     assert.equal(state.headerActionAlignment.justifyContent, "center", `${vp.name}: header options CTA content group must be horizontally centered`);
-     assert.equal(state.headerActionAlignment.lineHeight, `${Number.parseFloat(state.headerActionAlignment.fontSize)}px`, `${vp.name}: header options CTA label line-height must stay compact and centered`);
-     assert.equal(state.headerActionAlignment.buttonHeight, 44, `${vp.name}: header options CTA hit-area height must remain unchanged`);
-     assert.equal(state.headerActionAlignment.iconDisplay, "block", `${vp.name}: header CTA SVG must not use inline baseline alignment`);
-     assert.equal(state.headerActionAlignment.iconFlexShrink, "0", `${vp.name}: header CTA icon must retain its fixed box`);
-     assert.ok(state.headerActionAlignment.centerDeltaY<=1.5, `${vp.name}: header icon and Arabic label do not share a vertical centerline: ${JSON.stringify(state.headerActionAlignment)}`);
-     assert.ok(state.headerActionAlignment.centerDeltaX<=1.5, `${vp.name}: header icon and label are not centered together inside the link: ${JSON.stringify(state.headerActionAlignment)}`);
+    assert.equal(state.headerActionText, "اطلب موعدًا", vp.name + ": header appointment CTA copy is incorrect");
+     assert.ok(state.headerActionAlignment, vp.name + ": header appointment CTA alignment metrics are unavailable");
+     assert.ok(["flex","inline-flex"].includes(state.headerActionAlignment.display), vp.name + ": header appointment CTA must use a flex formatting context");
+     assert.equal(state.headerActionAlignment.alignItems, "center", vp.name + ": header appointment CTA text must be vertically centered");
+     assert.equal(state.headerActionAlignment.justifyContent, "center", vp.name + ": header appointment CTA text must be horizontally centered");
+     assert.equal(state.headerActionAlignment.buttonHeight, 44, vp.name + ": header appointment CTA hit-area height must remain 44px");
+     assert.ok(state.headerActionAlignment.centerDeltaY<=1.5, vp.name + ": header appointment text is not vertically centered: " + JSON.stringify(state.headerActionAlignment));
+     assert.ok(state.headerActionAlignment.centerDeltaX<=1.5, vp.name + ": header appointment text is not horizontally centered: " + JSON.stringify(state.headerActionAlignment));
      const expectedHeaderPadding=vp.width<=390?10:vp.width<=720?13:vp.width<=920?16:19;
      assert.equal(Number.parseFloat(state.headerActionPaddingInlineStart),expectedHeaderPadding,
-       `${vp.name}: header options CTA horizontal padding should be slightly roomier without changing its height`);
-    assert.equal(state.headerActionHref, "", `${vp.name}: header call button must not contain a fabricated phone destination`);
-    assert.equal(state.headerActionTag, "BUTTON", `${vp.name}: header CTA must be restored as a button`);
-    assert.equal(state.headerActionChannel, "phone", `${vp.name}: header call button must use the phone demo-dialog action`);
-    assert.ok(state.headerActionHasPhoneIcon && !state.headerActionWhatsAppIcon, `${vp.name}: header CTA must show the phone icon, not WhatsApp branding`);
-    assert.equal(state.contactTriggerCount, 6, `${vp.name}: Hero, header, final-section and floating contact controls must all use the shared dialog`);
+       vp.name + ": header appointment CTA horizontal padding should remain balanced");
+    assert.equal(state.headerActionHref, "#consultation", vp.name + ": header appointment CTA must lead to the form");
+    assert.equal(state.headerActionTag, "A", vp.name + ": header CTA must be a semantic anchor");
+    assert.equal(state.headerActionChannel, "", vp.name + ": header appointment CTA must not masquerade as a live contact channel");
+    assert.equal(state.headerActionHasPhoneIcon, false, vp.name + ": appointment CTA must not show an unavailable phone icon");
+    assert.equal(state.headerActionWhatsAppIcon, false, vp.name + ": appointment CTA must not show WhatsApp branding");
+    assert.equal(state.contactTriggerCount, 3, vp.name + ": only three unavailable WhatsApp demo controls should use the shared dialog");
     assert.equal(state.heroDemoDisclosurePresent, false, `${vp.name}: the separate demo sentence under the Hero buttons must be absent`);
     assert.equal(state.floatingWhatsAppPresent, true, `${vp.name}: smart floating WhatsApp button is missing`);
      assert.ok(state.floatingWhatsAppMetrics, `${vp.name}: floating WhatsApp measurements are unavailable`);
@@ -1299,7 +1292,7 @@ try {
     assert.ok(compactHeaderMetrics.brandMarkImage.width<initialHeaderMetrics.brandMarkImage.width, `${vp.name}: RUWA logo artwork did not shrink proportionally`);
     assert.ok(compactHeaderMetrics.arabicBrandSize<initialHeaderMetrics.arabicBrandSize, `${vp.name}: Arabic clinic name did not become more compact`);
     assert.ok(compactHeaderMetrics.actionFontSize<initialHeaderMetrics.actionFontSize, `${vp.name}: WhatsApp CTA wording did not become more compact`);
-    assert.equal(compactHeaderMetrics.actionIcon.width,initialHeaderMetrics.actionIcon.width, `${vp.name}: approved phone icon size must remain stable during header compaction`);
+    assert.equal(compactHeaderMetrics.actionIcon, null, vp.name + ": appointment CTA must not retain an unavailable phone icon");
     assert.equal(compactHeaderMetrics.layoutHeight, initialHeaderMetrics.layoutHeight, `${vp.name}: compacting the header must not shift page layout`);
     assert.equal(compactHeaderMetrics.innerHeight, initialHeaderMetrics.innerHeight, `${vp.name}: header's reserved inner height must remain stable`);
     assert.ok(compactHeaderMetrics.panelTop > initialHeaderMetrics.panelTop, `${vp.name}: floating shell did not visually shrink on scroll`);
