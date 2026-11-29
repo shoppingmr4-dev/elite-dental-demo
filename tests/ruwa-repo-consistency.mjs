@@ -61,7 +61,6 @@ assert.ok(!visitSection.includes("<iframe") && !visitSection.includes("دبوس�
 
 const faqSection = html.slice(faqPosition, html.indexOf("</section>", faqPosition) + 10);
 assert.ok(faqSection.includes('<h2 id="faq-title">أسئلة شائعة عن تبييض الأسنان</h2>'), "FAQ section headline is missing");
-const consultationPosition = html.indexOf('id="consultation"');
 const consultationSection = html.slice(consultationPosition, html.indexOf("</section>", consultationPosition) + 10);
 assert.ok(consultationSection.includes('<h2 id="consultation-title">اطلب موعدًا لتقييم تبييض الأسنان</h2>'), "Appointment request section headline is missing");
 const journeyStart = html.indexOf('id="journey"');
@@ -236,10 +235,15 @@ assert.match(html, /id=["']contact-unavailable-dialog["']/);
 assert.match(html, /const WHATSAPP_NUMBER = "";/);
 assert.match(html, /const PHONE_NUMBER = "";/);
 assert.equal((html.match(/<form\b/gi) || []).length, 1, "The portfolio preview must contain exactly one clearly disclosed appointment-request demo form");
-const appointmentFormMarkup = html.match(/<form\b[^>]*id="appointment-request-form"[^>]*>[\\s\\S]*?<\\/form>/i)?.[0] || "";
+const appointmentFormStart = html.indexOf('<form id="appointment-request-form"');
+const appointmentFormEnd = html.indexOf("</form>", appointmentFormStart);
+const appointmentFormMarkup = appointmentFormStart >= 0 && appointmentFormEnd > appointmentFormStart
+  ? html.slice(appointmentFormStart, appointmentFormEnd + "</form>".length)
+  : "";
+const appointmentFormTag = appointmentFormStart >= 0 ? html.slice(appointmentFormStart, html.indexOf(">", appointmentFormStart) + 1) : "";
 assert.ok(appointmentFormMarkup.includes('id="appointment-name"') && appointmentFormMarkup.includes('id="appointment-phone"') && appointmentFormMarkup.includes('id="appointment-service"'), "Appointment form must request only name, mobile number, and service");
-assert.ok(appointmentFormMarkup.includes('type="submit"') && html.includes("لا تدخل بيانات شخصية حقيقية") && html.includes("لا يتم إرسال البيانات أو حفظها"), "Demo form must disclose its non-transmitting behavior");
-assert.doesNotMatch(appointmentFormMarkup.match(/<form\\b[^>]*>/i)?.[0] || "", /\\baction=/i, "Demo form must not claim a live collection endpoint");
+assert.ok(appointmentFormMarkup.includes('type="submit"') && html.includes("لا تدخل بيانات شخصية حقيقية") && html.includes("لم يتم إرسال البيانات أو حفظها"), "Demo form must disclose its non-transmitting behavior");
+assert.doesNotMatch(appointmentFormTag, /\baction=/i, "Demo form must not claim a live collection endpoint");
 const anchorHrefs = [...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
 assert.equal(
   anchorHrefs.some(href => /^(?:tel:|https:\/\/wa\.me\/)/i.test(href)),
