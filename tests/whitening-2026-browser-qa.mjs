@@ -1689,9 +1689,15 @@ try {
         };
         requestAnimationFrame(check);
       }));
-      await page.waitForFunction(()=>document.querySelector('#main-nav a[href="#causes"]')?.getAttribute("aria-current")==="location",null,{timeout:1500});
-      await page.locator("#menu-toggle").click();
-      await page.waitForFunction(()=>document.querySelector("#main-nav")?.classList.contains("open"),null,{timeout:2000});
+      await page.waitForFunction(()=>{
+        const nav=document.querySelector("#main-nav");
+        const button=document.querySelector("#menu-toggle");
+        return nav?.querySelector('a[href="#causes"]')?.getAttribute("aria-current")==="location"&&
+          nav.classList.contains("open")&&nav.inert===false&&
+          button?.getAttribute("aria-expanded")==="true";
+      },null,{timeout:2000});
+      // Selecting a native section link deliberately keeps the adaptive panel open.
+      // Assert that state rather than clicking the toggle a second time (which closes it).
       const activeLink=page.locator('#main-nav a[href="#causes"]');
       await page.mouse.move(0,0);
       await page.waitForFunction(()=>{
