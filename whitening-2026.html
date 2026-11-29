@@ -2681,8 +2681,24 @@ body,button,input,select,textarea{font-family:var(--body)}
  const overlaps=(a,b)=>a.width>0&&a.height>0&&b.width>0&&b.height>0&&
   a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
 
- const hasContentCollision=()=>{
-  const buttonRect=floatingWhatsapp.getBoundingClientRect();
+ const getVisibleButtonRect=()=>{
+  const wasVisible=floatingWhatsapp.classList.contains("is-visible");
+  const wasCollisionHidden=floatingWhatsapp.classList.contains("is-collision-hidden");
+  const previousTransition=floatingWhatsapp.style.transition;
+  // Measure the button in its fully visible state, not its smaller hidden transform.
+  // Disable transitions only during this synchronous measurement to avoid a
+  // one-frame collision miss when the control first becomes eligible to appear.
+  floatingWhatsapp.style.transition="none";
+  floatingWhatsapp.classList.add("is-visible");
+  floatingWhatsapp.classList.remove("is-collision-hidden");
+  const rect=floatingWhatsapp.getBoundingClientRect();
+  floatingWhatsapp.classList.toggle("is-visible",wasVisible);
+  floatingWhatsapp.classList.toggle("is-collision-hidden",wasCollisionHidden);
+  floatingWhatsapp.style.transition=previousTransition;
+  return rect;
+ };
+
+ const hasContentCollision=(buttonRect)=>{
   const candidates=document.querySelectorAll(contentSelector);
   for(const element of candidates){
    if(element===floatingWhatsapp||floatingWhatsapp.contains(element)||element.contains(floatingWhatsapp))continue;
@@ -2718,8 +2734,13 @@ body,button,input,select,textarea{font-family:var(--body)}
   updateFrame=0;
   const rect=heroWhatsapp.getBoundingClientRect();
   const heroCtaVisible=rect.bottom>0&&rect.top<window.innerHeight&&rect.right>0&&rect.left<window.innerWidth;
-  const collision=!heroCtaVisible&&hasContentCollision();
-  setFloatingVisibility(!heroCtaVisible&&!collision,collision);
+  if(heroCtaVisible){
+   setFloatingVisibility(false,false);
+   return;
+  }
+  // Always test the final visible-size geometry before exposing the fixed control.
+  const collision=hasContentCollision(getVisibleButtonRect());
+  setFloatingVisibility(!collision,collision);
  };
  const scheduleUpdate=()=>{
   if(updateFrame)return;
