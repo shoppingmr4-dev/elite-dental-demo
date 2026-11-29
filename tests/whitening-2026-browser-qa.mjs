@@ -1771,15 +1771,21 @@ try {
         await page.mouse.move(0,0);
         await page.evaluate(()=>window.scrollTo(0,240));
         await page.waitForFunction(()=>document.querySelector(".site-header")?.classList.contains("is-compact"),null,{timeout:3000});
-        const menuAlreadyOpen=await page.locator("#main-nav").evaluate(nav=>nav.classList.contains("open")&&!nav.inert);
-        if(!menuAlreadyOpen){
-          await page.locator("#menu-toggle").click();
-          await page.waitForFunction(()=>{
-            const nav=document.querySelector("#main-nav");
-            const button=document.querySelector("#menu-toggle");
-            return nav?.classList.contains("open")&&nav.inert===false&&button?.getAttribute("aria-expanded")==="true";
-          },null,{timeout:2000});
+        let menuState=await page.locator("#main-nav").evaluate(nav=>nav.dataset.ruwaMenuState||"closed");
+        if(menuState==="closing"){
+          await page.waitForFunction(()=>document.querySelector("#main-nav")?.dataset.ruwaMenuState==="closed",null,{timeout:3000});
+          menuState="closed";
         }
+        if(menuState==="closed"){
+          await page.locator("#menu-toggle").click();
+        }
+        await page.waitForFunction(()=>{
+          const nav=document.querySelector("#main-nav");
+          const button=document.querySelector("#menu-toggle");
+          return nav?.classList.contains("open")&&nav.dataset.ruwaMenuState==="open"&&
+            nav.dataset.ruwaMenuAnimating==="false"&&nav.inert===false&&
+            button?.getAttribute("aria-expanded")==="true";
+        },null,{timeout:6000});
         const targetLink=page.locator(`#main-nav a[href="${target.href}"]`);
         await targetLink.click();
         await page.waitForFunction(({href,id})=>{
@@ -1794,7 +1800,8 @@ try {
         await page.waitForFunction(()=>{
           const nav=document.querySelector("#main-nav");
           const button=document.querySelector("#menu-toggle");
-          return nav?.classList.contains("open")&&nav.inert===false&&
+          return nav?.classList.contains("open")&&nav.dataset.ruwaMenuState==="open"&&
+            nav.dataset.ruwaMenuAnimating==="false"&&nav.inert===false&&
             button?.getAttribute("aria-expanded")==="true";
         },null,{timeout:2000});
         await page.mouse.move(0,0);
