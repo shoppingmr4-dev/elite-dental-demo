@@ -1633,6 +1633,17 @@ try {
       assert.equal(state.toggleDisplay, "none", `${vp.name}: mobile menu button should be hidden`);
       assert.ok(state.heroCopyLayoutValid, `${vp.name}: Hero copy must remain aligned to the intended right-hand content column`);
 
+      // The earlier mobile-to-desktop resize check intentionally leaves the document
+      // at its native fragment destination. Return to the top before testing the
+      // desktop navigation hover state; the adaptive header hides links while scrolled.
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.waitForFunction(()=>{
+        const header=document.querySelector(".site-header");
+        const nav=document.querySelector("#main-nav");
+        return header&&!header.classList.contains("is-compact")&&
+          nav&&getComputedStyle(nav).visibility==="visible"&&!nav.inert;
+      },null,{timeout:3000});
+
       const firstLink=page.locator('#main-nav a[href="#options"]');
       await firstLink.hover();
       await page.waitForFunction(()=>{
