@@ -1771,8 +1771,15 @@ try {
         await page.mouse.move(0,0);
         await page.evaluate(()=>window.scrollTo(0,240));
         await page.waitForFunction(()=>document.querySelector(".site-header")?.classList.contains("is-compact"),null,{timeout:3000});
-        await page.locator("#menu-toggle").click();
-        await page.waitForFunction(()=>document.querySelector("#main-nav")?.classList.contains("open"),null,{timeout:2000});
+        const menuAlreadyOpen=await page.locator("#main-nav").evaluate(nav=>nav.classList.contains("open")&&!nav.inert);
+        if(!menuAlreadyOpen){
+          await page.locator("#menu-toggle").click();
+          await page.waitForFunction(()=>{
+            const nav=document.querySelector("#main-nav");
+            const button=document.querySelector("#menu-toggle");
+            return nav?.classList.contains("open")&&nav.inert===false&&button?.getAttribute("aria-expanded")==="true";
+          },null,{timeout:2000});
+        }
         const targetLink=page.locator(`#main-nav a[href="${target.href}"]`);
         await targetLink.click();
         await page.waitForFunction(({href,id})=>{
@@ -1782,12 +1789,17 @@ try {
           return link?.getAttribute("aria-current")==="location"&&
             section?.getBoundingClientRect().top<=readingLine+1;
         },target,{timeout:6000});
+        // Native section navigation intentionally preserves the open panel.
+        // Verify that invariant here; toggling again would close the panel.
+        await page.waitForFunction(()=>{
+          const nav=document.querySelector("#main-nav");
+          const button=document.querySelector("#menu-toggle");
+          return nav?.classList.contains("open")&&nav.inert===false&&
+            button?.getAttribute("aria-expanded")==="true";
+        },null,{timeout:2000});
         await page.mouse.move(0,0);
         // The current-section underline animates for 220ms. Wait for the real
         // browser transition to finish before measuring its final 100% scale.
-        await page.locator("#menu-toggle").click();
-        await page.waitForFunction(()=>document.querySelector("#main-nav")?.classList.contains("open"),null,{timeout:2000});
-        await page.mouse.move(0,0);
         await page.waitForFunction(href=>{
           const link=document.querySelector(`#main-nav a[href="${href}"]`);
           if(!link||link.getAttribute("aria-current")!=="location")return false;
