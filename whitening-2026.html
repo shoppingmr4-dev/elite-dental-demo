@@ -1623,11 +1623,7 @@ body,button,input,select,textarea{font-family:var(--body)}
  #suitability .suitability-more-checks[open]>summary::after{content:"−"}
  #options .option-details-disclosure:not([open])>.option-detail-list--mobile{display:none}
  #options .option-details-disclosure[open]>.option-detail-list--mobile{display:grid;margin-top:7px}
- #suitability .decision-checklist-grid--desktop{display:none}
- #suitability .decision-checklist-grid--mobile{display:grid;grid-template-columns:1fr}
- #suitability .suitability-more-checks{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
- #suitability .suitability-more-checks:not([open])>.decision-checklist-grid--extras{display:none}
- #suitability .suitability-more-checks[open]>.decision-checklist-grid--extras{display:grid;grid-template-columns:1fr;margin-top:8px;border-top:0}
+ #suitability .decision-checklist-grid--desktop{display:grid;grid-template-columns:1fr}
  #suitability .decision-check-item{padding:10px 0}
  .expect-copy-desktop{display:none}
  .expect-copy-mobile{display:inline}
@@ -1914,20 +1910,13 @@ body,button,input,select,textarea{font-family:var(--body)}
     </div>
     <aside class="check-list decision-checklist" aria-labelledby="decision-checklist-title">
      <h3 class="decision-checklist-title" id="decision-checklist-title">ما الذي ينبغي تقييمه قبل التبييض؟</h3>
-     <ul class="decision-checklist-grid decision-checklist-grid--desktop">
-      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>سبب تغيّر اللون</h3><p>افهم ما إذا كان التغيّر سطحيًا أو مرتبطًا بلون السن الداخلي.</p></div></li>
-      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>صحة الأسنان واللثة</h3><p>ناقش أي تسوّس أو التهاب أو مشكلة قد تحتاج إلى علاج أولًا.</p></div></li>
-      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>الحساسية أو الألم</h3><p>اذكر للطبيب أي حساسية أو ألم أو مشكلة قائمة في الأسنان.</p></div></li>
-      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>الحشوات والترميمات</h3><p>أخبره بوجود حشوات أو تيجان أو قشور قبل اختيار الطريقة.</p></div></li>
-      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>النتائج المتوقعة وحدودها</h3><p>ناقش ما يمكن للتبييض تغييره وحدوده في حالتك.</p></div></li>
-      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>التكلفة والخطة</h3><p>تأكد من إجمالي التكلفة وما يشمله العرض وأي رسوم أخرى.</p></div></li>
-      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>العناية والمتابعة</h3><p>اسأل عن التعليمات وما ينبغي فعله عند ظهور أعراض.</p></div></li>
-     </ul><ul class="decision-checklist-grid decision-checklist-grid--mobile" aria-label="أهم نقاط التقييم"><li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>سبب تغيّر اللون</h3><p>افهم ما إذا كان التغيّر سطحيًا أو مرتبطًا بلون السن الداخلي.</p></div></li>
-<li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>صحة الأسنان واللثة</h3><p>ناقش أي تسوّس أو التهاب أو مشكلة قد تحتاج إلى علاج أولًا.</p></div></li>
-<li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>الحساسية أو الألم</h3><p>اذكر للطبيب أي حساسية أو ألم أو مشكلة قائمة في الأسنان.</p></div></li>
-<li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>الحشوات والترميمات</h3><p>أخبره بوجود حشوات أو تيجان أو قشور قبل اختيار الطريقة.</p></div></li></ul><details class="suitability-more-checks"><summary>اعرض 3 نقاط إضافية قبل اتخاذ القرار</summary><ul class="decision-checklist-grid decision-checklist-grid--extras" aria-label="نقاط إضافية للمناقشة"><li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>النتائج المتوقعة وحدودها</h3><p>ناقش ما يمكن للتبييض تغييره وحدوده في حالتك.</p></div></li>
-<li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>التكلفة والخطة</h3><p>تأكد من إجمالي التكلفة وما يشمله العرض وأي رسوم أخرى.</p></div></li>
-<li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>العناية والمتابعة</h3><p>اسأل عن التعليمات وما ينبغي فعله عند ظهور أعراض.</p></div></li></ul></details>
+     <ul class="decision-checklist-grid decision-checklist-grid--desktop" aria-label="نقاط أساسية قبل اتخاذ قرار التبييض">
+      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>صحة الأسنان واللثة</h3><p>ناقش التسوّس أو التهاب اللثة وأي مشكلة تحتاج إلى تقييم قبل التبييض.</p></div></li>
+      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>الألم أو الحساسية</h3><p>أخبر الطبيب عن الألم أو الحساسية الحالية وأي أعراض تلاحظها.</p></div></li>
+      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>الحشوات والترميمات</h3><p>اذكر الحشوات والتيجان والقشور؛ فقد يختلف لونها عن الأسنان الطبيعية بعد التبييض.</p></div></li>
+      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>النتيجة والآثار المحتملة</h3><p>ناقش النتيجة الواقعية المتوقعة، والحدود، واحتمال الحساسية أو تهيّج اللثة.</p></div></li>
+      <li class="check-item decision-check-item"><span class="check-mark" aria-hidden="true">✓</span><div><h3>الخطة والتكلفة والعناية</h3><p>تأكد مما تتضمنه الخطة وتكلفتها، واسأل عن تعليمات العناية ومتى تطلب المشورة.</p></div></li>
+     </ul>
     </aside>
    </div>
    <div class="expect-section expectations-panel" role="group" aria-labelledby="expectations-title">
