@@ -60,9 +60,9 @@ assert.ok(!visitSection.includes("<iframe") && !visitSection.includes("دبوس�
 
 
 const faqSection = html.slice(faqPosition, html.indexOf("</section>", faqPosition) + 10);
-assert.ok(faqSection.includes('<h2 id="faq-title">أسئلة شائعة عن تبييض الأسنان</h2>'), "FAQ section headline is missing");
+assert.ok(faqSection.includes('<h2 id="faq-title">إجابات تهمّك قبل تبييض الأسنان</h2>'), "FAQ section headline is missing");
 const consultationSection = html.slice(consultationPosition, html.indexOf("</section>", consultationPosition) + 10);
-assert.ok(consultationSection.includes('<h2 id="consultation-title">اطلب موعدًا لتقييم تبييض الأسنان</h2>'), "Appointment request section headline is missing");
+assert.ok(consultationSection.includes('<h2 id="consultation-title">ابدأ بتقييم تبييض أسنانك</h2>'), "Appointment request section headline is missing");
 const journeyStart = html.indexOf('id="journey"');
 const optionsStart = html.indexOf('id="options"');
 const suitabilityStart = html.indexOf('id="suitability"');
