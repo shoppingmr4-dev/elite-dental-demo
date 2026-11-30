@@ -867,7 +867,7 @@ try {
     assert.ok(Number.parseFloat(state.headerPanelRadius) >= 18, `${vp.name}: floating header needs rounded outer corners`);
     assert.equal(state.headerPanelTopInset, 0, `${vp.name}: header should start in its full-size state`);
     assert.equal(state.headerCompactInitially, false, `${vp.name}: header must not start in the compact state`);
-    assert.equal(state.headerActionText, "اطلب موعدًا", vp.name + ": header appointment CTA copy is incorrect");
+    assert.equal(state.headerActionText, "اتصل بنا", vp.name + ": header phone CTA copy is incorrect");
      assert.ok(state.headerActionAlignment, vp.name + ": header appointment CTA alignment metrics are unavailable");
      assert.ok(["flex","inline-flex"].includes(state.headerActionAlignment.display), vp.name + ": header appointment CTA must use a flex formatting context");
      assert.equal(state.headerActionAlignment.alignItems, "center", vp.name + ": header appointment CTA text must be vertically centered");
