@@ -150,8 +150,7 @@ const footerNotesStart = html.indexOf('<section class="footer-notes"');
 const footerNotesEnd = html.indexOf("</section>", footerNotesStart) + 10;
 const footerNotes = html.slice(footerNotesStart, footerNotesEnd);
 assert.ok(footerNotes.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء"), "The team-image disclosure must appear in the footer notes");
-assert.ok(footerNotes.includes("قسم آراء المرضى مخصّص لإضافة تجارب حقيقية بعد التحقق من مصدرها والحصول على موافقة أصحابها") && footerNotes.includes("لا تُعرض هنا شهادات أو تقييمات فعلية"), "Footer must accurately describe the verified-review placeholders without calling them fabricated testimonials");
-assert.doesNotMatch(footerNotes, /آراء المرضى المعروضة نصوص تمثيلية/, "Footer must not describe empty verified-review slots as representative testimonials");
+assert.ok(footerNotes.includes("النصوص الظاهرة في قسم آراء المرضى أمثلة تحريرية متخيّلة لأغراض عرض التصميم") && footerNotes.includes("لا تمثّل تجارب أو شهادات حقيقية") && footerNotes.includes("بعد التحقق من مصدرها والحصول على موافقة أصحابها"), "Footer must disclose that the displayed review samples are fictional and that real reviews require verification and permission");
 
 
 const reviewsStart = html.indexOf('id="reviews"');
@@ -160,12 +159,12 @@ assert.ok(reviewsStart > html.indexOf('id="team"') && reviewsStart < visitPositi
 const reviewsSection = html.slice(reviewsStart, html.indexOf("</section>", reviewsStart) + 10);
 assert.ok(reviewsSection.includes("القسم السابع: آراء المرضى"), "Patient review section marker must be number 07");
 assert.ok(reviewsSection.includes("آراء المرضى وتجاربهم"), "Patient review headline is missing");
-assert.ok(reviewsSection.includes("تُعرض هنا تجارب المرضى بعد التحقق من مصدرها والحصول على موافقتهم"), "Review authenticity and permission requirements must be disclosed");
+assert.ok(reviewsSection.includes("تجارب توضيحية مكتوبة بأسلوب قريب من حديث المراجعين") && reviewsSection.includes("آراء حقيقية"), "Illustrative review samples must be introduced transparently");
 assert.equal([...reviewsSection.matchAll(/<article class="review-card">/g)].length, 3, "Exactly three review placeholder cards must be present");
-assert.equal([...reviewsSection.matchAll(/class="review-card-label">تجربة موثّقة/g)].length, 3, "Each review slot must be clearly labelled for verified patient feedback");
-assert.equal([...reviewsSection.matchAll(/class="review-card-copy">(?:تُدرج هنا تجربة مريض حقيقية|تُضاف هنا تجربة فعلية|يُدرج هنا رأي مريض موثّق)/g)].length, 3, "Review slots must remain placeholders for genuine patient statements");
+assert.equal([...reviewsSection.matchAll(/class="review-card-label">نموذج تجريبي/g)].length, 3, "Each illustrative review sample must be clearly labelled");
+assert.equal([...reviewsSection.matchAll(/class="review-card-copy">«[^»]+»/g)].length, 3, "Exactly three complete illustrative review quotations must be present");
 assert.equal([...reviewsSection.matchAll(/reviews-stars|★|★★★★★/g)].length, 0, "Do not display unverified star ratings");
-assert.ok(reviewsSection.includes("بعد موافقة المريض") && reviewsSection.includes("تجربة بموافقة صاحبها"), "Review cards must reiterate patient permission before publication");
+assert.equal([...reviewsSection.matchAll(/review-card-footer-note">مثال توضيحي/g)].length, 3, "Each sample card must carry an illustrative-example note");
 assert.doesNotMatch(html, /AggregateRating|reviewCount|ratingValue|itemprop=["']review/i, "No review or rating structured data may be added");
 assert.match(html, /القسم التاسع: الأسئلة الشائعة/);
 assert.match(html, /القسم العاشر: طلب الموعد/);
