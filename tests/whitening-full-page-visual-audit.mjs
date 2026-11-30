@@ -215,7 +215,7 @@ try {
     const problems=[];
     if(vp.width<=600){
       const optionDetails=page.locator("#options .option-details-disclosure");
-      if(await optionDetails.count()!==3)problems.push("mobile must show three progressive option comparisons");
+      if(await optionDetails.count()!==2)problems.push("mobile must show two progressive whitening-method comparisons");
       if(await page.locator("#options .option-detail-list--desktop").first().isVisible())problems.push("full desktop comparison must be hidden on phones");
       if(await optionDetails.first().locator(".option-detail-list--mobile").isVisible())problems.push("mobile comparison details must start collapsed");
       if(!(await page.locator("#suitability .decision-checklist-grid--mobile").isVisible()))problems.push("key suitability checklist must be visible on phones");
