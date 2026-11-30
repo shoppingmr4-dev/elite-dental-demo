@@ -242,7 +242,7 @@ try {
     const journeyDetails=metrics.journeyDetails;
     if(!journeyDetails||journeyDetails.steps.length!==4)problems.push("Merged journey section must contain exactly four ordered steps");
     if(journeyDetails){
-      const expectedTitles=["تقييم صحة الأسنان واللثة","شرح الخيارات ومناقشتها","الاتفاق على خطة العلاج","تعليمات العناية والمتابعة"];
+      const expectedTitles=["افهم سبب تغيّر اللون","قارن الخيارات بوضوح","اتخذ قرارك بعد فهم الخطة","اعرف إرشادات العناية اللاحقة"];
       if(JSON.stringify(journeyDetails.steps.map(step=>step.title.text))!==JSON.stringify(expectedTitles))
         problems.push("Merged journey step titles differ from the approved patient journey");
       if(journeyDetails.steps.map(step=>step.number.text).join("|")!=="01|02|03|04")
@@ -253,7 +253,7 @@ try {
         problems.push("Visible journey numbers must be hidden from assistive technology to avoid duplicate announcements");
       if(journeyDetails.listTag!=="OL"||journeyDetails.accessibleLabel!=="الخطوات الأربع لتقييم خيارات تبييض الأسنان")
         problems.push("Merged journey must expose its steps as a labelled ordered list");
-      if(journeyDetails.heading?.text!=="مراحل التبييض: من التقييم إلى المتابعة")
+      if(journeyDetails.heading?.text!=="كيف تسير خطوات التبييض؟")
         problems.push("Merged journey heading differs from the approved patient-centered copy");
       if(journeyDetails.markerLabel!=="خطوات التقييم"||
         journeyDetails.markerAriaLabel!=="القسم الرابع: خطوات التقييم")
