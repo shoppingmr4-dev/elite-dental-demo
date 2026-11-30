@@ -97,7 +97,11 @@ assert.ok(expectationsSection.includes("حافظ على تنظيف الأسنا�
 assert.ok(expectationsSection.includes("قد يتغير اللون مع الوقت"), "Changing whitening results must be disclosed");
 assert.ok(expectationsSection.includes("استشره قبل تكرار التبييض أو استخدام منتج إضافي"), "Professional advice before repeating whitening is missing");
 assert.ok(expectationsSection.includes("ما الذي ينبغي تقييمه قبل التبييض؟"), "Pre-decision checklist title missing");
-assert.equal([...expectationsSection.matchAll(/class="check-item decision-check-item"/g)].length, 7, "Pre-decision list must contain seven items");
+assert.equal([...expectationsSection.matchAll(/<li class="check-item decision-check-item">/g)].length, 14, "Desktop and mobile checklists must preserve the seven criteria without omissions");
+assert.equal([...expectationsSection.matchAll(/<ul class="decision-checklist-grid decision-checklist-grid--desktop">/g)].length, 1, "The full desktop checklist must remain available");
+assert.equal([...expectationsSection.matchAll(/<ul class="decision-checklist-grid decision-checklist-grid--mobile">/g)].length, 1, "The focused mobile checklist must remain available");
+assert.ok(expectationsSection.includes("اعرض 3 نقاط إضافية قبل اتخاذ القرار"), "The three additional mobile checklist points must remain accessible");
+assert.equal([...expectationsSection.matchAll(/class="responsive-copy-mobile expect-copy-mobile"/g)].length, 4, "All four expectations must have concise mobile copy");
 assert.ok(expectationsSection.includes("الحمل أو الرضاعة") && expectationsSection.includes("لا توصي هيئة الخدمات الصحية البريطانية (NHS) بتبييض الأسنان خلال الحمل أو الرضاعة"), "Pregnancy and breastfeeding precautions must remain present");
 assert.doesNotMatch(expectationsSection, /\b\d+\s*(?:دقائق?|ساعات?|أيام?|أسابيع?|أشهر?|سنوات?)\b/, "Do not invent numerical aftercare waiting periods or result longevity");
 assert.match(html, /\.expect-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:14px\}/, "Expectations grid must use two columns on desktop/tablet");
@@ -188,8 +192,11 @@ assert.ok(faqAuditMarkup.includes("الإفراط في المنتجات") && faq
 assert.ok(html.slice(optionsStart, html.indexOf("</section>", optionsStart)).includes("التصبغات السطحية"), "Whitening options must distinguish surface stains from tooth colour");
 const optionsSection = html.slice(optionsStart, html.indexOf("</section>", optionsStart));
 assert.equal([...optionsSection.matchAll(/<article class="option-card">/g)].length, 3, "Three whitening choices must remain");
-assert.equal([...optionsSection.matchAll(/<dl class="option-detail-list">/g)].length, 3, "Each choice must share the comparison structure");
-assert.equal([...optionsSection.matchAll(/<div class="option-detail">/g)].length, 15, "Five facts per choice must be provided");
+const desktopOptionLists = [...optionsSection.matchAll(/<dl class="option-detail-list option-detail-list--desktop">[\\s\\S]*?<\\/dl>/g)].map(match => match[0]);
+assert.equal(desktopOptionLists.length, 3, "Each choice must retain its full desktop comparison");
+assert.equal(desktopOptionLists.join("").match(/class="option-detail"/g)?.length || 0, 15, "Five facts per desktop choice must be provided");
+assert.equal([...optionsSection.matchAll(/<details class="option-details-disclosure">/g)].length, 3, "Each mobile option must expose its comparison progressively");
+assert.equal([...optionsSection.matchAll(/<dl class="option-detail-list option-detail-list--mobile">/g)].length, 3, "Mobile comparison details must remain available inside each disclosure");
 assert.ok(["مكان الإجراء","الإشراف المهني","الهدف الأساسي","ما الذي يمكن أن يعالجه؟","اعتبارات مهمة"].every(label=>optionsSection.includes(label)), "Comparison criteria are incomplete");
 assert.ok(optionsSection.includes("قد يكفي للتغيّر السطحي") && optionsSection.includes("لا يغيّر اللون الداخلي للسن"), "Cleaning and whitening must remain distinct");
 assert.ok(optionsSection.includes("ماذا ينبغي أن يشمل عرض السعر؟"), "Cost guide heading is missing");
