@@ -1083,14 +1083,14 @@ try {
     assert.equal(audit.journey.stepRowPadding,"19px 16px", vp.name + ": journey step card rhythm changed");
     assert.equal(audit.causes.cardIndexToTitle,"16px", vp.name + ": cause card index/title spacing changed");
     assert.equal(audit.options.numberToTitle,"20px", vp.name + ": option label/title spacing changed");
-    assert.equal(audit.suitability.checkItemPadding,"13px 0px", vp.name + ": suitability checklist rhythm changed");
+    assert.equal(audit.suitability.checkItemPadding,vp.width<=720 ? "10px 0px" : "13px 0px", vp.name + ": suitability checklist rhythm changed");
     assert.equal(audit.expectations.cardPadding,vp.width<=600 ? "21px" : "21px 20px", vp.name + ": expectations card padding changed");
     assert.equal(audit.faq.summaryPadding,"18px 3px", vp.name + ": FAQ row spacing changed");
     assert.equal(audit.faq.referenceMargin,"24px", vp.name + ": reference note spacing changed");
     assert.ok(Number.parseFloat(audit.contactFooter.contactToFooter)>=52, vp.name + ": contact-to-footer separation is too tight");
     assert.equal(state.liveContactChannelPresent, false, `${vp.name}: demo must not contain a live WhatsApp or phone destination`);
-    assert.ok(state.finalWhatsAppButton && !state.finalPhoneButton, `${vp.name}: the final section must offer WhatsApp plus the appointment form, not an unavailable phone action`);
-     assert.deepEqual(state.contactChannelCounts,{whatsapp:3,phone:0},`${vp.name}: only the three disclosed WhatsApp demo controls should use contact actions`);
+    assert.ok(state.finalWhatsAppButton && state.finalPhoneButton, `${vp.name}: the final section must show WhatsApp and phone actions`);
+     assert.deepEqual(state.contactChannelCounts,{whatsapp:3,phone:1},`${vp.name}: three WhatsApp controls and one phone control must use the shared disclosure`);
     const dialog=page.locator("#contact-unavailable-dialog");
     const heroTrigger=page.locator(".primary-cta");
     const headerTrigger=page.locator(".header-action");
