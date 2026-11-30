@@ -1386,26 +1386,26 @@ body,button,input,select,textarea{font-family:var(--body)}
  opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
  transition:opacity .22s ease,transform .22s ease,visibility 0s;
 }
-/* A single expanding outline draws attention without illuminating the button itself. */
-.whatsapp-float{isolation:isolate}
+/* Premium floating control: restrained depth and one brief arrival highlight. */
+.whatsapp-float{isolation:isolate;box-shadow:0 10px 26px rgba(7,58,38,.24),0 3px 8px rgba(7,25,31,.13)}
 .whatsapp-float::before{
- content:"";position:absolute;z-index:-1;inset:-4px;
- border:2px solid rgba(37,211,102,.62);border-radius:inherit;
- opacity:0;pointer-events:none;transform:scale(.94);
+ content:"";position:absolute;z-index:-1;inset:-3px;
+ border:1.5px solid rgba(37,211,102,.48);border-radius:inherit;
+ opacity:0;pointer-events:none;transform:scale(.98);
 }
-@keyframes whatsapp-ring-expand{
- 0%{opacity:.72;transform:scale(.96)}
- 72%{opacity:.16}
- 100%{opacity:0;transform:scale(1.48)}
+@keyframes whatsapp-ring-once{
+ 0%{opacity:0;transform:scale(.98)}
+ 18%{opacity:.62}
+ 100%{opacity:0;transform:scale(1.16)}
 }
-.whatsapp-float.is-visible::before{animation:whatsapp-ring-expand 3.2s cubic-bezier(.18,.62,.35,1) infinite}
+.whatsapp-float.is-visible::before{animation:whatsapp-ring-once 1.15s cubic-bezier(.2,.7,.25,1) 1 both}
 /* A collision must hide immediately rather than fading over text or controls. */
 .whatsapp-float.is-collision-hidden{
  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.92);transition:none;
 }
 .whatsapp-float.is-visible:hover{
  transform:translateY(-2px) scale(1.035);
- box-shadow:0 12px 28px rgba(7,58,38,.26),0 3px 8px rgba(7,25,31,.14);
+ box-shadow:0 13px 30px rgba(7,58,38,.29),0 4px 10px rgba(7,25,31,.16);
 }
 .whatsapp-float:active{transform:scale(.96)}
 .whatsapp-float:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
