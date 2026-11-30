@@ -192,7 +192,7 @@ try {
         headerActionText:document.querySelector(".header-action")?.innerText?.trim() || "",
         headerActionAlignment:(()=>{
           const link=document.querySelector(".header-action");
-          const labelNode=[...(link?.childNodes||[])].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
+          const labelNode=link?.querySelector("span")||[...(link?.childNodes||[])].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
           if(!link||!labelNode)return null;
           const range=document.createRange();
           range.selectNodeContents(labelNode);
@@ -208,7 +208,7 @@ try {
         })(),
         headerActionHref:document.querySelector(".header-action")?.getAttribute("href") || "",
         headerActionTag:document.querySelector(".header-action")?.tagName || "",
-        headerActionHasPhoneIcon:Boolean(document.querySelector('.header-action svg path[d^="M22 16.92"]')),
+        headerActionHasPhoneIcon:Boolean(document.querySelector(".header-action .phone-brand-icon")),
         headerActionWhatsAppIcon:Boolean(document.querySelector(".header-action .whatsapp-brand-icon")),
         headerActionChannel:document.querySelector(".header-action")?.dataset.contactAction || "",
         contactTriggerCount:document.querySelectorAll("[data-contact-action]").length,
@@ -569,9 +569,9 @@ try {
         teamProfile:(()=>{const section=document.getElementById("team"),wrap=section?.querySelector(".team-wrap"),heading=section?.querySelector("h2"),cards=[...(section?.querySelectorAll(".team-card")||[])],images=[...(section?.querySelectorAll(".team-card img")||[])],rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,centerX:r.left+r.width/2};},hr=heading?rect(heading):null,wr=wrap?rect(wrap):null;return {heading:heading?.innerText.trim()||"",imageSources:images.map(image=>image.getAttribute("src")||""),imageAlts:images.map(image=>image.getAttribute("alt")||""),photoLabels:[...(section?.querySelectorAll(".team-photo-note")||[])].map(node=>node.innerText.trim()),cardHeadings:cards.map(card=>card.querySelector("h3")?.innerText.trim()||""),imagesLoaded:images.length===3&&images.every(image=>image.complete&&image.naturalWidth>0),sectionText:section?.innerText.trim()||"",footerDisclosure:document.querySelector(".footer-notes p")?.innerText.trim()||"",cardCount:cards.length,cardWidths:cards.map(card=>rect(card).width),gridColumns:section?.querySelector(".team-cards")?getComputedStyle(section.querySelector(".team-cards")).gridTemplateColumns.trim().split(/\s+/).length:0,headingCenterDelta:hr&&wr?Math.abs(hr.centerX-(wr.left+wr.right)/2):999,thirdCardCenterDelta:cards.length===3&&wr?Math.abs(rect(cards[2]).centerX-(wr.left+wr.right)/2):999};})(),
         optionCards:document.querySelectorAll(".option-card").length,
         patientDecisionContent:{
-          comparisonDetails:[...document.querySelectorAll("#options .option-card")].map(card=>card.querySelectorAll(".option-detail").length),
+          comparisonDetails:[...document.querySelectorAll("#options .option-card")].map(card=>card.querySelectorAll(".option-detail-list--desktop .option-detail").length),
           feeQuestions:document.querySelectorAll("#options .fee-checklist li").length,
-          decisionItems:document.querySelectorAll("#suitability .decision-check-item").length,
+          decisionItems:document.querySelectorAll("#suitability .decision-checklist-grid--desktop .decision-check-item").length,
           visitLocationDetails:document.querySelectorAll("#visit .visit-location-details li").length,
           optionsOverflow:(()=>{const el=document.querySelector("#options");return Boolean(el&&el.scrollWidth>el.clientWidth)})(),
           feeOverflow:(()=>{const el=document.querySelector("#options .fee-panel");return Boolean(el&&el.scrollWidth>el.clientWidth)})(),
@@ -828,7 +828,7 @@ try {
             "#reviews .reviews-head h2","#reviews .reviews-head p","#reviews .review-card-label","#causes .info-card h3","#reviews .review-card-copy","#reviews .review-card-footer > span:first-child","#reviews .review-card-footer-note",
             "#faq .faq-item summary","#faq .faq-answer",
             "#faq .reference-note","#consultation .contact-action--whatsapp",
-             "#consultation .appointment-field label","#consultation .appointment-demo-note",".footer"
+             "#consultation .appointment-field label","#consultation .appointment-form-heading p",".footer"
           ];
           return selectors.map(selector=>{
             const el=document.querySelector(selector);
@@ -881,9 +881,9 @@ try {
     assert.equal(state.headerActionHref, "#consultation", vp.name + ": header appointment CTA must lead to the form");
     assert.equal(state.headerActionTag, "A", vp.name + ": header CTA must be a semantic anchor");
     assert.equal(state.headerActionChannel, "", vp.name + ": header appointment CTA must not masquerade as a live contact channel");
-    assert.equal(state.headerActionHasPhoneIcon, false, vp.name + ": appointment CTA must not show an unavailable phone icon");
+    assert.equal(state.headerActionHasPhoneIcon, true, vp.name + ": header Contact button must include the requested phone icon");
     assert.equal(state.headerActionWhatsAppIcon, false, vp.name + ": appointment CTA must not show WhatsApp branding");
-    assert.equal(state.contactTriggerCount, 3, vp.name + ": only three unavailable WhatsApp demo controls should use the shared dialog");
+    assert.equal(state.contactTriggerCount, 4, vp.name + ": three WhatsApp controls and the final phone control should use the shared dialog");
     assert.equal(state.heroDemoDisclosurePresent, false, `${vp.name}: the separate demo sentence under the Hero buttons must be absent`);
     assert.equal(state.floatingWhatsAppPresent, true, `${vp.name}: smart floating WhatsApp button is missing`);
      assert.ok(state.floatingWhatsAppMetrics, `${vp.name}: floating WhatsApp measurements are unavailable`);
@@ -1101,9 +1101,11 @@ try {
     assert.equal(await heroTrigger.getAttribute("data-contact-action"), "whatsapp", vp.name + ": Hero primary CTA must open the WhatsApp demo dialog");
     assert.equal(await headerTrigger.evaluate(element=>element.tagName), "A", vp.name + ": header appointment CTA must be a link");
     assert.equal(await headerTrigger.getAttribute("href"), "#consultation", vp.name + ": header appointment CTA must lead to the form");
-    assert.equal(await headerTrigger.innerText(), "اطلب موعدًا", vp.name + ": header appointment CTA label is incorrect");
-    assert.equal(await page.locator('#consultation a[href="#faq"]').count(), 1, vp.name + ": final FAQ link is missing");
-    assert.equal(await page.locator('#consultation a[href="#journey"]').count(), 1, vp.name + ": final assessment link is missing");
+    assert.equal(await headerTrigger.innerText(), "اتصل بنا", vp.name + ": header phone CTA label is incorrect");
+    assert.equal(await page.locator('#consultation a[href="#faq"]').count(), 0, vp.name + ": removed FAQ shortcut must stay absent");
+    assert.equal(await page.locator('#consultation a[href="#journey"]').count(), 0, vp.name + ": removed assessment shortcut must stay absent");
+    const finalContactOrder=await page.locator("#consultation .contact-actions [data-contact-action]").evaluateAll(controls=>controls.map(control=>control.dataset.contactAction));
+    assert.deepEqual(finalContactOrder,["whatsapp","phone"],vp.name+": final section must put WhatsApp before phone");
     await heroTrigger.focus();
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.querySelector("#contact-unavailable-dialog")?.open === true, null, { timeout: 3000 });
@@ -1124,7 +1126,9 @@ try {
     assert.equal(await appointmentForm.locator("#appointment-name").getAttribute("required"),"",`${vp.name}: name must be required`);
     assert.equal(await appointmentForm.locator("#appointment-phone").getAttribute("required"),"",`${vp.name}: mobile number must be required`);
     assert.equal(await appointmentForm.locator("#appointment-service").getAttribute("required"),"",`${vp.name}: requested service must be required`);
-    assert.ok(await page.locator("#appointment-demo-note").innerText().then(text=>text.includes("لا تدخل بيانات شخصية حقيقية")&&text.includes("لا تُرسل المدخلات")),`${vp.name}: appointment demo privacy notice is missing`);
+    const demoDisclosure=await appointmentForm.getAttribute("aria-description");
+    assert.ok(demoDisclosure?.includes("لا تدخل بيانات شخصية حقيقية")&&demoDisclosure.includes("لا يتم إرسال البيانات أو حفظها"),`${vp.name}: accessible demo-form disclosure is missing`);
+    assert.equal(await page.locator("#appointment-demo-note").count(),0,`${vp.name}: removed visible preview note must stay absent`);
     let formPostRequests=0;
     const trackFormPost=request=>{if(request.method()==="POST")formPostRequests+=1;};
     page.on("request",trackFormPost);
@@ -1292,7 +1296,7 @@ try {
     assert.ok(compactHeaderMetrics.brandMarkImage.width<initialHeaderMetrics.brandMarkImage.width, `${vp.name}: RUWA logo artwork did not shrink proportionally`);
     assert.ok(compactHeaderMetrics.arabicBrandSize<initialHeaderMetrics.arabicBrandSize, `${vp.name}: Arabic clinic name did not become more compact`);
     assert.ok(compactHeaderMetrics.actionFontSize<initialHeaderMetrics.actionFontSize, `${vp.name}: WhatsApp CTA wording did not become more compact`);
-    assert.equal(compactHeaderMetrics.actionIcon, null, vp.name + ": appointment CTA must not retain an unavailable phone icon");
+    assert.ok(compactHeaderMetrics.actionIcon&&compactHeaderMetrics.actionIcon.width>0&&compactHeaderMetrics.actionIcon.height>0, vp.name + ": phone icon must remain visible in the compact header");
     assert.equal(compactHeaderMetrics.layoutHeight, initialHeaderMetrics.layoutHeight, `${vp.name}: compacting the header must not shift page layout`);
     assert.equal(compactHeaderMetrics.innerHeight, initialHeaderMetrics.innerHeight, `${vp.name}: header's reserved inner height must remain stable`);
     assert.ok(compactHeaderMetrics.panelTop > initialHeaderMetrics.panelTop, `${vp.name}: floating shell did not visually shrink on scroll`);
@@ -1922,12 +1926,18 @@ try {
     await faqQuestion.click();
     assert.equal(await faqQuestion.locator("xpath=..").getAttribute("open"), null, `${vp.name}: pointer activation did not close the first FAQ item`);
 
-    const finalFaqLink=page.locator('#consultation a[href="#faq"]');
-    const finalJourneyLink=page.locator('#consultation a[href="#journey"]');
-    assert.equal(await finalFaqLink.innerText(),"استعرض الأسئلة الشائعة",`${vp.name}: final FAQ CTA text is incorrect`);
-    assert.equal(await finalJourneyLink.innerText(),"راجع خطوات التقييم",`${vp.name}: final assessment CTA text is incorrect`);
-    assert.equal(await finalFaqLink.getAttribute("href"),"#faq",`${vp.name}: final FAQ CTA destination is incorrect`);
-    assert.equal(await finalJourneyLink.getAttribute("href"),"#journey",`${vp.name}: final assessment CTA destination is incorrect`);
+    const finalWhatsApp=page.locator('#consultation [data-contact-action="whatsapp"]');
+    const finalPhone=page.locator('#consultation [data-contact-action="phone"]');
+    assert.equal(await finalWhatsApp.innerText(),"تواصل عبر واتساب",`${vp.name}: final WhatsApp CTA text is incorrect`);
+    assert.equal(await finalPhone.innerText(),"اتصل بنا",`${vp.name}: final phone CTA text is incorrect`);
+    await finalWhatsApp.click();
+    await page.waitForFunction(()=>document.querySelector("#contact-unavailable-dialog")?.open===true,null,{timeout:3000});
+    assert.equal(await page.locator("#contact-dialog-title").innerText(),"التواصل عبر واتساب غير متاح حاليًا",`${vp.name}: final WhatsApp CTA must open the WhatsApp disclosure`);
+    await page.locator("#contact-dialog-close").click();
+    await finalPhone.click();
+    await page.waitForFunction(()=>document.querySelector("#contact-unavailable-dialog")?.open===true,null,{timeout:3000});
+    assert.equal(await page.locator("#contact-dialog-title").innerText(),"الاتصال الهاتفي غير متاح حاليًا",`${vp.name}: final phone CTA must open the phone disclosure`);
+    await page.locator("#contact-dialog-close").click();
 
     await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.evaluate(async () => {
