@@ -1649,6 +1649,12 @@ body,button,input,select,textarea{font-family:var(--body)}
  .expect-copy-mobile{display:inline}
  #options,#journey,#suitability{padding-block:44px}
 }
+
+/* RUWA mobile Hero portrait: slightly smaller and visually centered inside its existing frame. */
+@media(max-width:600px){
+ .hero-visual{justify-content:center}
+ .hero-portrait{max-width:min(100%,330px);max-height:490px}
+}
 </style>
 
 <!-- Pinned GSAP runtime: deferred so it never blocks the initial Hero render. -->
