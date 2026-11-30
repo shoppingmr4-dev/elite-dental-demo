@@ -14,13 +14,13 @@ This repository now contains one active website project: the **RUWA** Arabic den
 
 There is only one maintained RUWA page implementation. The root entry point and preview aliases do not contain duplicate website markup.
 
-**Editorial update:** The page-wide medical-copy, clinical-accuracy, and conversion-language review was implemented on 27 November 2026. The current messaging aligns around patient-specific suitability; the FAQ now addresses seven distinct decision questions, including what to tell the dentist before whitening. RUWA remains a fictional portfolio demonstration, not an operating clinic.
+**Editorial update:** The page-wide medical-copy, clinical-accuracy, and conversion-language review was implemented on 27 November 2026. The current messaging aligns around patient-specific suitability; the FAQ now addresses nine distinct decision questions, including what to tell the dentist before whitening. RUWA remains a fictional portfolio demonstration, not an operating clinic.
 
 ## Project facts and transparency
 
 RUWA is a fictional portfolio concept created by Apex Studio. It is not a commissioned or operating clinic and must not be presented as a real commercial clinic or client project.
 
-The page contains **10 content sections** and **7 FAQ entries**. Assessment is now integrated into the four-step treatment journey, while suitability, safety, and realistic expectations are presented together in one section.
+The page contains **10 content sections** and **9 FAQ entries**. Assessment is now integrated into the four-step treatment journey, while suitability, safety, and realistic expectations are presented together in one section.
 
 The separate demo sentence beneath the Hero contact buttons has been removed as requested. The footer is the single visible location that identifies RUWA as an Apex Studio portfolio project rather than an operating clinic. Page metadata describes the whitening information without presenting a local medical service claim; the Hero portrait caption uses patient-facing copy while the footer carries the AI-image disclosure.
 
@@ -41,7 +41,7 @@ The Hero secondary action and header action lead directly to the appointment-req
 7. Patient reviews — three clearly labelled slots reserved for genuine, verified, permissioned patient feedback. No fabricated quotations, testimonials, star ratings, or review scores are displayed.
 8. Location-section preview — a local abstract Riyadh SVG with an explicit notice that it is not a real map or clinic location; the city-wide Google Maps search is not a clinic pin.
 9. Appointment request — a concise three-field demo form (name, mobile, service) with client-side validation, an explicit no-data-transmission notice, and a WhatsApp alternative.
-10. FAQ — seven focused native HTML details/summary entries covering session count, result longevity, stain types, DIY-whitening cautions, sensitivity, restoration limits, and information to share with the dentist before whitening.
+10. FAQ — nine focused native HTML details/summary entries covering session count, expected result variation, result longevity, sensitivity, restoration limits, enamel safety, stain types, unsafe DIY-whitening mixtures, and information to share with the dentist before whitening.
 
 The shared header, navigation, announcement strip, and footer support these sections; they are not additional numbered content sections.
 
@@ -68,7 +68,7 @@ npm run test:ruwa:consistency
 npx playwright install chromium
 ```
 
-The consistency gate verifies the ten-section order and numbering, the combined safety/expectations area, three AI-illustrative team portraits with professional-information placeholders, three patient-review slots without fabricated patient statements or decorative ratings, the appointment form fields and no-transmission behavior, seven focused FAQ entries, three WhatsApp controls, the responsive menu, ARIA targets, footer and metadata disclosures, root redirect, and both preview redirects.
+The consistency gate verifies the ten-section order and numbering, the combined safety/expectations area, three AI-illustrative team portraits with professional-information placeholders, three patient-review slots without fabricated patient statements or decorative ratings, the appointment form fields and no-transmission behavior, nine focused FAQ entries, three WhatsApp controls, the responsive menu, ARIA targets, footer and metadata disclosures, root redirect, and both preview redirects.
 
 The **RUWA Browser QA** GitHub Actions workflow runs the consistency gate, Playwright Chromium checks, full-page responsive captures, Hero fold checks, approved-Hero SHA validation, and immutable public-preview verification.
 
