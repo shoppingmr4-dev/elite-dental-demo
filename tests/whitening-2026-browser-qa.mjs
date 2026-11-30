@@ -190,10 +190,18 @@ try {
           const headerBox=document.querySelector(".site-header").getBoundingClientRect();
           const menuBox=document.querySelector("#menu-toggle").getBoundingClientRect();
           const actionBox=document.querySelector(".header-action").getBoundingClientRect();
+          const brandBox=document.querySelector(".brand").getBoundingClientRect();
+          const inside=(box)=>box.left>=headerBox.left+3&&box.right<=headerBox.right-3;
           return {
             menuCenterDelta:Math.abs((menuBox.left+menuBox.width/2)-(headerBox.left+headerBox.width/2)),
             actionLeftInset:actionBox.left-headerBox.left,
-            actionIsAtMenuSide:actionBox.right<menuBox.left
+            actionRightInset:headerBox.right-actionBox.right,
+            actionIsAtMenuSide:actionBox.right<menuBox.left,
+            menuInsideHeader:inside(menuBox),
+            actionInsideHeader:inside(actionBox),
+            brandInsideHeader:inside(brandBox),
+            actionMenuGap:menuBox.left-actionBox.right,
+            brandMenuGap:brandBox.left-menuBox.right
           };
         })(),
         buttonPressFeedbackRulePresent:[...document.querySelectorAll("style")].some(style=>style.textContent.includes("filter:brightness(.94) saturate(1.06)")),
@@ -891,9 +899,13 @@ try {
     assert.equal(state.headerCompactInitially, false, `${vp.name}: header must not start in the compact state`);
     assert.equal(state.headerActionText, "اتصل بنا", vp.name + ": header phone CTA copy is incorrect");
     if(vp.width<=920){
-      assert.ok(state.headerControlLayout.menuCenterDelta<=1.5, `${vp.name}: round menu button must sit on the exact horizontal center of the header; got ${state.headerControlLayout.menuCenterDelta.toFixed(2)}px`);
-      assert.ok(state.headerControlLayout.actionIsAtMenuSide, `${vp.name}: Contact button must occupy the former outer menu-button side`);
-      assert.ok(state.headerControlLayout.actionLeftInset>=0&&state.headerControlLayout.actionLeftInset<=20, `${vp.name}: Contact button escaped the header's left inner edge`);
+      assert.ok(state.headerControlLayout.menuCenterDelta<=1, `${vp.name}: round menu button must sit on the exact horizontal center of the header; got ${state.headerControlLayout.menuCenterDelta.toFixed(2)}px`);
+      assert.equal(state.headerControlLayout.menuInsideHeader,true, `${vp.name}: centered menu button must remain fully inside the header`);
+      assert.equal(state.headerControlLayout.actionInsideHeader,true, `${vp.name}: Contact button must remain fully inside the header shell`);
+      assert.equal(state.headerControlLayout.brandInsideHeader,true, `${vp.name}: brand must remain fully inside the header shell`);
+      assert.ok(state.headerControlLayout.actionIsAtMenuSide, `${vp.name}: Contact button must occupy the opposite outer side from the brand`);
+      assert.ok(state.headerControlLayout.actionLeftInset>=3&&state.headerControlLayout.actionRightInset>=3, `${vp.name}: Contact button escaped the header's inner edges`);
+      assert.ok(state.headerControlLayout.actionMenuGap>=6&&state.headerControlLayout.brandMenuGap>=6, `${vp.name}: centered menu button overlaps a neighboring header group`);
     }
     assert.equal(state.buttonPressFeedbackRulePresent,true, `${vp.name}: subtle pressed-color feedback is missing from page controls`);
      assert.ok(state.headerActionAlignment, vp.name + ": header appointment CTA alignment metrics are unavailable");
