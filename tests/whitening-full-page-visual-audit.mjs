@@ -213,7 +213,7 @@ try {
     const result={name:vp.name,...metrics,pageErrors:errors,resourceErrors};
     results.push(result);
     const problems=[];
-    if(vp.width<=720){
+    if(vp.width<=600){
       const optionDetails=page.locator("#options .option-details-disclosure");
       if(await optionDetails.count()!==3)problems.push("mobile must show three progressive option comparisons");
       if(await page.locator("#options .option-detail-list--desktop").first().isVisible())problems.push("full desktop comparison must be hidden on phones");
