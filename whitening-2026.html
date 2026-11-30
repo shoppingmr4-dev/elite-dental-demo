@@ -182,12 +182,12 @@ body.dialog-open{overflow:hidden}
 .contact-action--whatsapp:hover{background:var(--blue-deep);box-shadow:0 8px 20px rgba(0,0,0,.17)}
 .contact-action:active{transform:translateY(0)}
 .contact-action:focus-visible{outline:3px solid #A9DCD2;outline-offset:3px}
-remove obsolete guide styles.contact-privacy-note{margin:14px 0 0;color:rgba(255,255,255,.72);font-size:11px;line-height:1.9}
-.appointment-card{min-width:0;padding:clamp(20px,3vw,30px);border:1px solid rgba(255,255,255,.78);border-radius:20px;background:#FFFFFF;color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+remove obsolete guide styles.appointment-card{min-width:0;padding:clamp(20px,3vw,30px);border:1px solid rgba(255,255,255,.78);border-radius:20px;background:#FFFFFF;color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.12)}
 .appointment-form-heading{margin-bottom:17px}
 .appointment-form-kicker{display:block;margin-bottom:6px;color:var(--blue-deep);font-size:11px;font-weight:800}
 .appointment-form-heading h3{margin:0 0 7px;font-family:var(--display);font-size:clamp(21px,2.3vw,27px);line-height:1.45}
 .appointment-form-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.85}
+.appointment-form-note{margin:10px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#F5F8F9;color:var(--muted);font-size:11px;line-height:1.8}
 remove obsolete demo note style.appointment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .appointment-field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .appointment-field--wide{grid-column:1/-1}
@@ -550,7 +550,7 @@ body,button,input,select,textarea{font-family:var(--body)}
 .info-card p,.option-card p,.faq-answer,.expect-card p{font-size:14.5px;line-height:2}
 .option-card .option-note{font-size:13px}.contact-band p{font-size:14px;line-height:1.95}
 .contact-action{font-size:14px}
-.contact-privacy-note,.reference-note{font-size:13px}.nav a{font-size:14px}
+.appointment-form-note,.reference-note{font-size:13px}.nav a{font-size:14px}
 .header-action,.primary-cta{font-size:14px;font-weight:700}.text-link{font-size:14px;font-weight:700}
 .eyebrow{font-size:11px;letter-spacing:0}
 .hero-bottom-item span{font-size:12px}.footer-inner{font-size:11px}
@@ -2140,21 +2140,21 @@ body,button,input,select,textarea{font-family:var(--body)}
       <span class="section-marker-divider" aria-hidden="true"></span>
       <span class="section-marker-label">طلب الموعد</span>
      </span>
-     <h2 id="consultation-title">اطلب موعدًا لتقييم تبييض الأسنان</h2>
-     <p>شاركنا الخدمة التي ترغب في الاستفسار عنها وبيانات التواصل الأساسية. بعد تخصيص الصفحة للعيادة، يمكن لفريق الاستقبال مراجعة الطلب والتواصل معك لمناقشة الخطوة التالية. إرسال الطلب لا يعني تأكيد الموعد.</p>
+     <h2 id="consultation-title">ابدأ بتقييم تبييض أسنانك</h2>
+     <p>تعرّف على الخيارات التي قد تناسب حالتك، وابدأ بخطوة واضحة نحو قرار مدروس. يسبق اختيار طريقة التبييض تقييم الأسنان واللثة ومناقشة التوقعات مع الطبيب.</p>
      <div class="contact-actions" aria-label="طرق التواصل">
       <button class="contact-action contact-action--whatsapp" type="button" data-contact-action="whatsapp" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg class="whatsapp-brand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2.01c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.47 1.34 4.98L2 22l5.2-1.37c1.43.78 3.1 1.19 4.84 1.19h.01c5.5 0 9.96-4.46 9.96-9.96 0-2.66-1.04-5.16-2.92-7.04a9.9 9.9 0 0 0-7.05-2.91Zm0 18.1h-.01c-1.51 0-2.99-.4-4.28-1.17l-.31-.18-3.09.81.83-3.01-.2-.31a8.26 8.26 0 0 1-1.27-4.39c0-4.57 3.72-8.29 8.3-8.29 2.21 0 4.29.86 5.85 2.43a8.24 8.24 0 0 1 2.43 5.86c0 4.57-3.72 8.29-8.29 8.29Zm4.55-6.21c-.25-.12-1.48-.73-1.71-.81-.23-.08-.4-.12-.57.12-.17.25-.65.81-.8.98-.15.17-.3.19-.55.06-.25-.12-1.06-.39-2.02-1.24-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.38.11-.5.11-.11.25-.3.37-.45.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.57-1.37-.78-1.88-.21-.49-.42-.42-.57-.43h-.49c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.53.59.19 1.13.16 1.55.1.47-.07 1.48-.61 1.69-1.2.21-.59.15-1.1.15-1.2-.06-.1-.23-.16-.48-.28Z"/></svg>تواصل عبر واتساب</button>
       <button class="contact-action contact-action--phone" type="button" data-contact-action="phone" aria-haspopup="dialog" aria-controls="contact-unavailable-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.2 3.8h3.1l1.5 4.1-2 1.7a15.5 15.5 0 0 0 6.6 6.6l1.7-2 4.1 1.5v3.1a1.5 1.5 0 0 1-1.6 1.5A16.8 16.8 0 0 1 3.7 5.4 1.5 1.5 0 0 1 5.2 3.8Z"/></svg>اتصل بنا</button>
      </div>
-     <p class="contact-privacy-note">لا تشارك معلومات طبية أو تفاصيل حساسة عبر هذه المعاينة. استخدم قنوات العيادة الرسمية بعد اعتمادها وربطها.</p>
     </div>
     <div class="appointment-card">
      <div class="appointment-form-heading">
-      <span class="appointment-form-kicker">خطوة أولى واضحة</span>
-      <h3 id="appointment-form-title">طلب موعد</h3>
-      <p>أدخل بيانات التواصل الأساسية وحدد الخدمة التي ترغب في الاستفسار عنها.</p>
+      <span class="appointment-form-kicker">خطوتك الأولى</span>
+      <h3 id="appointment-form-title">اطلب تقييمًا مبدئيًا</h3>
+      <p>اختر الخدمة التي ترغب في الاستفسار عنها وأكمل بيانات التواصل.</p>
+      <p class="appointment-form-note">هذه معاينة تفاعلية فقط؛ لا تُرسل البيانات ولا تُحفظ.</p>
      </div>
-     <form id="appointment-request-form" aria-labelledby="appointment-form-title" aria-description="معاينة تجريبية فقط. لا تدخل بيانات شخصية حقيقية؛ لا يتم إرسال البيانات أو حفظها." autocomplete="off">
+     <form id="appointment-request-form" aria-labelledby="appointment-form-title" aria-description="معاينة تفاعلية فقط؛ لا تُرسل البيانات أو تُحفظ." autocomplete="off">
       <div class="appointment-fields">
        <div class="appointment-field">
         <label for="appointment-name">الاسم</label>
@@ -2990,7 +2990,7 @@ body,button,input,select,textarea{font-family:var(--body)}
  form.addEventListener("submit",event=>{
   event.preventDefault();
   status.hidden=false;
-  status.textContent="تم اختبار النموذج بنجاح. لم يتم إرسال البيانات أو حفظها؛ يلزم ربطه بجهة استقبال آمنة عند تخصيص الصفحة لعيادة فعلية.";
+  status.textContent="هذه معاينة تفاعلية فقط؛ لم يُرسل طلبك ولم تُحفظ أي بيانات. عند تخصيص الصفحة لعيادة فعلية، يلزم ربط النموذج بنظام استقبال آمن.";
   form.reset();
   status.focus();
  });
