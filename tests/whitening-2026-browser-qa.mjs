@@ -193,17 +193,23 @@ try {
         headerActionAlignment:(()=>{
           const link=document.querySelector(".header-action");
           const labelNode=link?.querySelector("span")||[...(link?.childNodes||[])].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
-          if(!link||!labelNode)return null;
+          const phoneIcon=link?.querySelector(".phone-brand-icon");
+          if(!link||!labelNode||!phoneIcon)return null;
           const range=document.createRange();
           range.selectNodeContents(labelNode);
           const labelRect=range.getBoundingClientRect();
+          const iconRect=phoneIcon.getBoundingClientRect();
           const linkRect=link.getBoundingClientRect();
           const style=getComputedStyle(link);
+          const groupLeft=Math.min(labelRect.left,iconRect.left);
+          const groupRight=Math.max(labelRect.right,iconRect.right);
+          const groupTop=Math.min(labelRect.top,iconRect.top);
+          const groupBottom=Math.max(labelRect.bottom,iconRect.bottom);
           return {
             display:style.display,alignItems:style.alignItems,justifyContent:style.justifyContent,
             lineHeight:style.lineHeight,fontSize:style.fontSize,buttonHeight:linkRect.height,
-            centerDeltaY:Math.abs((labelRect.top+labelRect.height/2)-(linkRect.top+linkRect.height/2)),
-            centerDeltaX:Math.abs((labelRect.left+labelRect.right)/2-(linkRect.left+linkRect.width/2))
+            centerDeltaY:Math.abs((groupTop+groupBottom)/2-(linkRect.top+linkRect.height/2)),
+            centerDeltaX:Math.abs((groupLeft+groupRight)/2-(linkRect.left+linkRect.width/2))
           };
         })(),
         headerActionHref:document.querySelector(".header-action")?.getAttribute("href") || "",
