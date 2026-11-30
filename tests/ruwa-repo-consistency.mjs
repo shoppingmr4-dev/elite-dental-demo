@@ -70,13 +70,13 @@ assert.ok(optionsStart < journeyStart && journeyStart < suitabilityStart, "Treat
 const optionsHeadlineMarkup = html.slice(optionsStart, journeyStart);
 assert.ok(optionsHeadlineMarkup.includes('<h2 id="options-title">ما خيارات تبييض الأسنان؟</h2>'), "Whitening options section headline is missing");
 const journeySection = html.slice(journeyStart, html.indexOf("</section>", journeyStart) + 10);
-assert.ok(journeySection.includes('<h2 id="journey-title">مراحل التبييض: من التقييم إلى المتابعة</h2>'), "Treatment journey headline is missing");
-assert.ok(journeySection.includes("الاتفاق على خطة العلاج"), "Agreed treatment-plan step is missing");
-assert.ok(journeySection.includes("العناية والمتابعة"), "Aftercare and follow-up step is missing");
+assert.ok(journeySection.includes('<h2 id="journey-title">كيف تسير خطوات التبييض؟</h2>'), "Treatment journey headline is missing");
+assert.ok(journeySection.includes("اتخذ قرارك بعد فهم الخطة"), "Agreed treatment-plan step is missing");
+assert.ok(journeySection.includes("إرشادات العناية اللاحقة"), "Aftercare and follow-up step is missing");
 assert.match(journeySection, /<ol class="journey-grid" aria-label="الخطوات الأربع لتقييم خيارات تبييض الأسنان">/);
 assert.equal([...journeySection.matchAll(/<li class="journey-step">/g)].length, 4, "Treatment journey must contain exactly four ordered steps");
-assert.ok(journeySection.includes("تبدأ الرحلة بفحص الأسنان واللثة وفهم سبب تغيّر اللون"), "Merged journey must begin with patient assessment");
-assert.deepEqual([...journeySection.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ["تقييم صحة الأسنان واللثة", "شرح الخيارات ومناقشتها", "الاتفاق على خطة العلاج", "تعليمات العناية والمتابعة"], "Merged journey steps must follow the patient journey");
+assert.ok(journeySection.includes("قبل اختيار طريقة التبييض، من المهم فهم سبب تغيّر اللون"), "Merged journey must begin with patient assessment");
+assert.deepEqual([...journeySection.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ["افهم سبب تغيّر اللون", "قارن الخيارات بوضوح", "اتخذ قرارك بعد فهم الخطة", "اعرف إرشادات العناية اللاحقة"], "Merged journey steps must follow the patient journey");
 
 const expectationsSection = html.slice(suitabilityStart, html.indexOf('id="team"', suitabilityStart));
 assert.ok(suitabilityStart > journeyStart, "Merged safety and expectations must follow the treatment journey");
