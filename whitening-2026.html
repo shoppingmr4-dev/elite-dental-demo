@@ -1650,10 +1650,10 @@ body,button,input,select,textarea{font-family:var(--body)}
  #options,#journey,#suitability{padding-block:44px}
 }
 
-/* RUWA mobile Hero portrait: slightly smaller and visually centered inside its existing frame. */
+/* RUWA mobile Hero portrait: one more subtle size reduction, kept centered in the existing frame. */
 @media(max-width:600px){
  .hero-visual{justify-content:center}
- .hero-portrait{max-width:min(100%,330px);max-height:490px}
+ .hero-portrait{width:min(calc(100% - 10px),315px);max-width:100%;max-height:470px}
 }
 </style>
 
