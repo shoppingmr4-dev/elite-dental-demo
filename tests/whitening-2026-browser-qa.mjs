@@ -607,10 +607,12 @@ try {
         journeyListTag:document.querySelector("#journey .journey-grid")?.tagName||"",
         journeyListLabel:document.querySelector("#journey .journey-grid")?.getAttribute("aria-label")||"",
         teamProfile:(()=>{const section=document.getElementById("team"),wrap=section?.querySelector(".team-wrap"),heading=section?.querySelector("h2"),cards=[...(section?.querySelectorAll(".team-card")||[])],images=[...(section?.querySelectorAll(".team-card img")||[])],rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,centerX:r.left+r.width/2};},hr=heading?rect(heading):null,wr=wrap?rect(wrap):null;return {heading:heading?.innerText.trim()||"",imageSources:images.map(image=>image.getAttribute("src")||""),imageAlts:images.map(image=>image.getAttribute("alt")||""),photoLabels:[...(section?.querySelectorAll(".team-photo-note")||[])].map(node=>node.innerText.trim()),cardHeadings:cards.map(card=>card.querySelector("h3")?.innerText.trim()||""),imagesLoaded:images.length===3&&images.every(image=>image.complete&&image.naturalWidth>0),sectionText:section?.innerText.trim()||"",footerDisclosure:document.querySelector(".footer-notes p")?.innerText.trim()||"",cardCount:cards.length,cardWidths:cards.map(card=>rect(card).width),gridColumns:section?.querySelector(".team-cards")?getComputedStyle(section.querySelector(".team-cards")).gridTemplateColumns.trim().split(/\s+/).length:0,headingCenterDelta:hr&&wr?Math.abs(hr.centerX-(wr.left+wr.right)/2):999,thirdCardCenterDelta:cards.length===3&&wr?Math.abs(rect(cards[2]).centerX-(wr.left+wr.right)/2):999};})(),
-        optionCards:document.querySelectorAll(".option-card").length,
+        optionCards:document.querySelectorAll("#options .option-card").length,
         patientDecisionContent:{
           comparisonDetails:[...document.querySelectorAll("#options .option-card")].map(card=>card.querySelectorAll(".option-detail-list--desktop .option-detail").length),
           feeQuestions:document.querySelectorAll("#options .fee-checklist li").length,
+          cleaningGuidanceCount:document.querySelectorAll("#options .options-note-card--cleaning").length,
+          restorationsGuidanceCount:document.querySelectorAll("#options .options-note-card--restorations").length,
           decisionItems:document.querySelectorAll("#suitability .decision-checklist-grid--desktop .decision-check-item").length,
           visitLocationDetails:document.querySelectorAll("#visit .visit-location-details li").length,
           optionsOverflow:(()=>{const el=document.querySelector("#options");return Boolean(el&&el.scrollWidth>el.clientWidth)})(),
@@ -1567,9 +1569,11 @@ try {
         await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:"instant"}));
       }
     assert.deepEqual(state.duplicateIds, [], `${vp.name}: duplicate HTML IDs detected`);
-    assert.equal(state.optionCards, 3, `${vp.name}: whitening options cards are incomplete`);
-     assert.deepEqual(state.patientDecisionContent.comparisonDetails,[5,5,5],`${vp.name}: each option must show five comparable facts`);
-     assert.equal(state.patientDecisionContent.feeQuestions,6,`${vp.name}: cost guide must contain six questions`);
+    assert.equal(state.optionCards, 2, `${vp.name}: only the two whitening methods should be compared as whitening choices`);
+     assert.deepEqual(state.patientDecisionContent.comparisonDetails,[5,5],`${vp.name}: each whitening method must show five comparable facts`);
+     assert.equal(state.patientDecisionContent.feeQuestions,4,`${vp.name}: concise cost guide must contain four questions`);
+     assert.equal(state.patientDecisionContent.cleaningGuidanceCount,1,`${vp.name}: professional cleaning must be explained separately from whitening`);
+     assert.equal(state.patientDecisionContent.restorationsGuidanceCount,1,`${vp.name}: tooth-coloured restorations must have a clear whitening disclosure`);
      assert.equal(state.patientDecisionContent.decisionItems,7,`${vp.name}: pre-decision guide must contain seven considerations`);
      assert.equal(state.patientDecisionContent.visitLocationDetails,3,`${vp.name}: central location must show street, district and city details`);
      assert.ok(!state.patientDecisionContent.optionsOverflow&&!state.patientDecisionContent.feeOverflow&&!state.patientDecisionContent.decisionOverflow&&!state.patientDecisionContent.visitOverflow,`${vp.name}: patient decision components overflow their containers`);
