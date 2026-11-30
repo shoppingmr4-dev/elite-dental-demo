@@ -846,6 +846,13 @@ body,button,input,select,textarea{font-family:var(--body)}
  }
  .site-header .brand,
  .site-header .header-action { translate: 0 0; }
+ /* Move the outer brand and menu control inward with the frame on compact tablet/mobile headers. */
+ .site-header .brand {
+  translate:calc(-1 * var(--brand-converge-x,0px) * var(--header-progress)) 0;
+ }
+ .site-header .menu-toggle {
+  translate:calc(var(--frame-left-travel,0px) * var(--header-progress)) 0;
+ }
  .site-header .header-action {
   min-height: calc(42px - 4px * var(--header-progress));
   padding-inline: calc(16px - 2px * var(--header-progress));
@@ -2728,7 +2735,7 @@ body,button,input,select,textarea{font-family:var(--body)}
     actionTravel=frameTravel-(compactActionLeft-expandedActionLeft);
    }
 
-   header.style.setProperty("--brand-converge-x","0px");
+   header.style.setProperty("--brand-converge-x",frameTravel.toFixed(3)+"px");
    header.style.setProperty("--action-converge-x",actionTravel.toFixed(3)+"px");
    header.style.setProperty("--frame-left-travel",frameTravel.toFixed(3)+"px");
    header.style.setProperty("--frame-right-travel",frameTravel.toFixed(3)+"px");
