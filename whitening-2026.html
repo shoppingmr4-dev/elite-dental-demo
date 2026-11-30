@@ -1337,6 +1337,10 @@ body,button,input,select,textarea{font-family:var(--body)}
 .team-card{display:block;width:100%;min-width:0;margin:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:0 12px 32px rgba(20,45,56,.055)}
 .team-card-media{position:relative;overflow:hidden;aspect-ratio:4/5;background:#eef2f3}
 .team-card-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.team-card-body{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:146px;padding:18px 19px 20px;text-align:right}
+.team-card-kicker{display:inline-flex;align-items:center;color:var(--teal);font-size:11px;font-weight:800;line-height:1.6;letter-spacing:.01em}
+.team-card h3{margin:0;color:var(--ink);font-size:18px;font-weight:800;line-height:1.55}
+.team-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.9}
 @media(max-width:900px){
  .team-section{padding-block:58px}
  .team-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:760px}
@@ -1957,17 +1961,32 @@ body,button,input,select,textarea{font-family:var(--body)}
      <span class="section-marker-label">الفريق الطبي</span>
     </span>
     <h2 id="team-title">أطباؤنا</h2>
-    <p class="team-lead">لكل ابتسامة احتياجاتها؛ ويبدأ اختيار الإجراء المناسب بتقييم صحة الأسنان واللثة.</p>
+    <p class="team-lead">يبدأ اختيار طريقة التبييض بفهم سبب تغيّر اللون، وفحص صحة الأسنان واللثة، ثم مناقشة الخيارات المناسبة لكل حالة.</p>
    </header>
    <ul class="team-cards" aria-label="أطباؤنا">
     <li class="team-card-item"><article class="team-card">
      <div class="team-card-media"><img src="assets/ruwa-team-doctor-01.webp" width="545" height="681" alt="طبيب أسنان" loading="lazy" decoding="async"></div>
+     <div class="team-card-body">
+      <span class="team-card-kicker">التقييم الأولي</span>
+      <h3>فهم حالة الأسنان</h3>
+      <p>تقييم صحة الأسنان واللثة وفهم أسباب تغيّر اللون قبل اختيار الإجراء.</p>
+     </div>
     </article></li>
     <li class="team-card-item"><article class="team-card">
      <div class="team-card-media"><img src="assets/ruwa-team-doctor-02.webp" width="560" height="700" alt="طبيب أسنان" loading="lazy" decoding="async"></div>
+     <div class="team-card-body">
+      <span class="team-card-kicker">مناقشة الخيارات</span>
+      <h3>خطة تناسب الحالة</h3>
+      <p>شرح الخيارات المتاحة والنتائج المتوقعة والآثار المحتملة بوضوح.</p>
+     </div>
     </article></li>
     <li class="team-card-item"><article class="team-card">
      <div class="team-card-media"><img src="assets/ruwa-team-doctor-03.webp" width="560" height="700" alt="طبيب أسنان" loading="lazy" decoding="async"></div>
+     <div class="team-card-body">
+      <span class="team-card-kicker">العناية اللاحقة</span>
+      <h3>إرشادات ومتابعة</h3>
+      <p>توضيح إرشادات العناية المناسبة ومتى ينبغي طلب التقييم المهني.</p>
+     </div>
     </article></li>
    </ul>
   </div>
