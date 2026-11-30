@@ -99,7 +99,7 @@ assert.ok(expectationsSection.includes("استشره قبل تكرار التب�
 assert.ok(expectationsSection.includes("ما الذي ينبغي تقييمه قبل التبييض؟"), "Pre-decision checklist title missing");
 assert.equal([...expectationsSection.matchAll(/<li class="check-item decision-check-item">/g)].length, 14, "Desktop and mobile checklists must preserve the seven criteria without omissions");
 assert.equal([...expectationsSection.matchAll(/<ul class="decision-checklist-grid decision-checklist-grid--desktop">/g)].length, 1, "The full desktop checklist must remain available");
-assert.equal([...expectationsSection.matchAll(/<ul class="decision-checklist-grid decision-checklist-grid--mobile">/g)].length, 1, "The focused mobile checklist must remain available");
+assert.equal([...expectationsSection.matchAll(/<ul class="decision-checklist-grid decision-checklist-grid--mobile" aria-label="أهم نقاط التقييم">/g)].length, 1, "The focused mobile checklist must remain available");
 assert.ok(expectationsSection.includes("اعرض 3 نقاط إضافية قبل اتخاذ القرار"), "The three additional mobile checklist points must remain accessible");
 assert.equal([...expectationsSection.matchAll(/class="responsive-copy-mobile expect-copy-mobile"/g)].length, 4, "All four expectations must have concise mobile copy");
 assert.ok(expectationsSection.includes("الحمل أو الرضاعة") && expectationsSection.includes("لا توصي هيئة الخدمات الصحية البريطانية (NHS) بتبييض الأسنان خلال الحمل أو الرضاعة"), "Pregnancy and breastfeeding precautions must remain present");
