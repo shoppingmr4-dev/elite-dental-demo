@@ -262,8 +262,8 @@ try {
     if(metrics.counts.expectationsCards!==4)problems.push("The combined suitability and expectations section must contain exactly four expectations cards");
     if(metrics.counts.expectationsCardColumns!==(vp.width<=600?1:2))problems.push("Section 07 must use two grid columns on desktop/tablet and one on mobile");
     if(metrics.counts.teamCards!==3||metrics.counts.teamPortraits!==3)problems.push("team section must render exactly three portrait cards");
-    if(metrics.counts.reviewCriteria!==3||metrics.counts.reviewCards!==3||metrics.counts.reviewStars!==0||!metrics.counts.reviewDisclosure.includes("بعد التحقق من مصدرها")||!metrics.counts.reviewStatus.includes("بعد موافقة المريض"))problems.push("patient-review slots, permission disclosure, or non-fabricated presentation are incomplete");
-    if(metrics.counts.faqItems!==7)problems.push("FAQ section must contain seven focused native disclosure entries");
+    if(metrics.counts.reviewCriteria!==3||metrics.counts.reviewCards!==3||metrics.counts.reviewStars!==0||!metrics.counts.reviewDisclosure.includes("بموافقة أصحابها")||!metrics.counts.reviewStatus.includes("مثال توضيحي"))problems.push("patient-review slots, permission disclosure, or non-fabricated presentation are incomplete");
+    if(metrics.counts.faqItems!==9)problems.push("FAQ section must contain nine focused native disclosure entries");
     if(metrics.duplicateIds.length)problems.push("duplicate HTML IDs");
     if(metrics.brokenAnchors.length)problems.push("broken in-page anchors");
     for(const image of metrics.images.filter(i=>!i.complete||i.naturalWidth===0))
