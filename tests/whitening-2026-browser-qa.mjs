@@ -1592,13 +1592,13 @@ try {
      assert.equal(state.expectationsSection.cardsWithinSection,true,"Expectations cards must remain within section bounds");
     assert.equal(state.reviewSection.present,true,`${vp.name}: patient reviews section is missing`);
     assert.equal(state.reviewSection.heading,"آراء المرضى وتجاربهم",`${vp.name}: patient reviews headline changed`);
-    assert.ok(state.reviewSection.intro.includes("بعد التحقق من مصدرها")&&state.reviewSection.intro.includes("الحصول على موافقتهم"),`${vp.name}: review authenticity and patient permission must be disclosed`);
+    assert.ok(state.reviewSection.intro.includes("تجارب توضيحية")&&state.reviewSection.intro.includes("آراء حقيقية"),`${vp.name}: illustrative review samples must be clearly introduced`);
     assert.ok(state.reviewSection.panelWithinViewport&&!state.reviewSection.horizontalOverflow,`${vp.name}: review grid overflows its section or viewport`);
     assert.equal(state.reviewSection.starCount,0,`${vp.name}: do not display unverified patient star ratings`);
     assert.equal(state.reviewSection.reviewCards,3,`${vp.name}: exactly three patient-review slots must be present`);
-    assert.deepEqual(state.reviewSection.cardLabels,["تجربة موثّقة","تجربة موثّقة","تجربة موثّقة"],`${vp.name}: each review slot must be clearly reserved for verified patient feedback`);
-    assert.equal(state.reviewSection.placeholders,3,`${vp.name}: all review cards must await genuine patient statements`);
-    assert.ok(state.reviewSection.cardCopy.every(copy=>/رأي مريض موثّق|تجربة مريض حقيقية|تجربة فعلية/.test(copy)),`${vp.name}: no invented patient quote may be shown as real`);
+    assert.deepEqual(state.reviewSection.cardLabels,["نموذج تجريبي","نموذج تجريبي","نموذج تجريبي"],`${vp.name}: each illustrative sample must be clearly labelled`);
+    assert.equal(state.reviewSection.placeholders,0,`${vp.name}: review cards must contain polished illustrative sample copy, not empty placeholders`);
+    assert.ok(state.reviewSection.cardCopy.every(copy=>copy.startsWith("«")&&copy.endsWith("»"))&&state.reviewSection.cardCopy.every(copy=>copy.length>100),`${vp.name}: all three illustrative reviews must read as complete, natural sample quotations`);
     assert.equal(state.faqItems, 7, `${vp.name}: the six focused FAQ entries are not present`);
     assert.equal(state.teamProfile.heading,"أطباؤنا",vp.name + ": doctors section heading changed");
     assert.deepEqual(state.teamProfile.cardHeadings,["فهم حالة الأسنان","خطة تناسب الحالة","إرشادات ومتابعة"],vp.name + ": team cards must present the three approved patient-care stages");
