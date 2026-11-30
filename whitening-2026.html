@@ -1659,7 +1659,7 @@ body,button,input,select,textarea{font-family:var(--body)}
   min-width:0;
   max-width:calc(50% - 30px);
   margin:0;
-  translate:0 0 !important;
+  translate:calc(var(--action-converge-x,0px) * var(--header-progress)) 0 !important;
  }
  .site-header .menu-toggle{
   position:absolute;
@@ -2619,7 +2619,52 @@ body,button,input,select,textarea{font-family:var(--body)}
  let measureFrame=null;
 
  const measureConvergence=()=>{
-  if(window.innerWidth<=920||!brand||!nav||!action||getComputedStyle(nav).display==="none"){
+  if(window.innerWidth<=920){
+   const headerRect=header.getBoundingClientRect();
+   const frameTravel=headerRect.width*(window.innerWidth<=720?0.015:0.02);
+   let actionTravel=frameTravel;
+
+   // Measure the CTA's natural left-edge movement as it changes size. Then
+   // add only the remaining translation needed to match the frame's inward
+   // movement exactly, including the compact padding and typography changes.
+   if(action){
+    const clone=header.cloneNode(true);
+    clone.classList.remove("is-compact");
+    clone.style.setProperty("position","fixed","important");
+    clone.style.setProperty("top","-1000px","important");
+    clone.style.setProperty("left","0","important");
+    clone.style.setProperty("width",headerRect.width+"px","important");
+    clone.style.setProperty("margin","0","important");
+    clone.style.setProperty("visibility","hidden","important");
+    clone.style.setProperty("pointer-events","none","important");
+    clone.style.setProperty("transition","none","important");
+    clone.style.setProperty("--brand-converge-x","0px");
+    clone.style.setProperty("--action-converge-x","0px");
+    clone.style.setProperty("--frame-left-travel","0px");
+    clone.style.setProperty("--frame-right-travel","0px");
+    clone.style.setProperty("--header-progress","0");
+    clone.querySelectorAll("*").forEach(element=>element.style.setProperty("transition","none","important"));
+    document.body.appendChild(clone);
+
+    const measureActionLeft=compactState=>{
+     clone.style.setProperty("--header-progress",compactState?"1":"0");
+     clone.classList.toggle("is-compact",compactState);
+     return clone.querySelector(".header-action").getBoundingClientRect().left;
+    };
+    const expandedActionLeft=measureActionLeft(false);
+    const compactActionLeft=measureActionLeft(true);
+    clone.remove();
+    actionTravel=frameTravel-(compactActionLeft-expandedActionLeft);
+   }
+
+   header.style.setProperty("--brand-converge-x","0px");
+   header.style.setProperty("--action-converge-x",actionTravel.toFixed(3)+"px");
+   header.style.setProperty("--frame-left-travel",frameTravel.toFixed(3)+"px");
+   header.style.setProperty("--frame-right-travel",frameTravel.toFixed(3)+"px");
+   return;
+  }
+
+  if(!brand||!nav||!action||getComputedStyle(nav).display==="none"){
    header.style.setProperty("--brand-converge-x","0px");
    header.style.setProperty("--action-converge-x","0px");
    header.style.setProperty("--frame-left-travel","0px");
