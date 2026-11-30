@@ -213,6 +213,30 @@ try {
     const result={name:vp.name,...metrics,pageErrors:errors,resourceErrors};
     results.push(result);
     const problems=[];
+    if(vp.width<=720){
+      const optionDetails=page.locator("#options .option-details-disclosure");
+      if(await optionDetails.count()!==3)problems.push("mobile must show three progressive option comparisons");
+      if(await page.locator("#options .option-detail-list--desktop").first().isVisible())problems.push("full desktop comparison must be hidden on phones");
+      if(await optionDetails.first().locator(".option-detail-list--mobile").isVisible())problems.push("mobile comparison details must start collapsed");
+      if(!(await page.locator("#suitability .decision-checklist-grid--mobile").isVisible()))problems.push("key suitability checklist must be visible on phones");
+      if(await page.locator("#suitability .decision-checklist-grid--desktop").isVisible())problems.push("full desktop checklist must be hidden on phones");
+      const firstOptionSummary=optionDetails.first().locator("summary");
+      await firstOptionSummary.click();
+      if(!(await optionDetails.first().locator(".option-detail-list--mobile").isVisible()))problems.push("mobile option comparison failed to expand");
+      await firstOptionSummary.click();
+      const extraChecks=page.locator("#suitability .suitability-more-checks");
+      if(!(await extraChecks.isVisible()))problems.push("extra suitability checklist disclosure must be visible");
+      if(await extraChecks.locator(".decision-checklist-grid--extras").isVisible())problems.push("extra suitability checks must start collapsed");
+      await extraChecks.locator("summary").click();
+      if(!(await extraChecks.locator(".decision-checklist-grid--extras").isVisible()))problems.push("extra suitability checklist failed to expand");
+      await extraChecks.locator("summary").click();
+      if(!(await page.locator("#options .responsive-copy-mobile").isVisible()))problems.push("concise mobile option copy must be visible");
+    }else{
+      if(!(await page.locator("#options .option-detail-list--desktop").first().isVisible()))problems.push("complete option comparisons must remain visible on tablet and desktop");
+      if(await page.locator("#options .option-details-disclosure").first().isVisible())problems.push("mobile-only option disclosures must not appear on tablet or desktop");
+      if(!(await page.locator("#suitability .decision-checklist-grid--desktop").isVisible()))problems.push("complete suitability checklist must remain visible on tablet and desktop");
+      if(await page.locator("#suitability .decision-checklist-grid--mobile").isVisible())problems.push("phone-only checklist must not appear on tablet or desktop");
+    }
     if(metrics.horizontalOverflow>1)problems.push("horizontal overflow "+metrics.horizontalOverflow+"px");
     if(metrics.sections.some(s=>s.missing))problems.push("missing section");
     const journeyDetails=metrics.journeyDetails;
