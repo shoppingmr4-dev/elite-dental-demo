@@ -1054,11 +1054,11 @@ try {
       vp.name + ": all nine section marker glass frames must share compact dimensions and translucency: " + JSON.stringify(state.sectionMarkerChips));
     const expectedMarkers=[
       {number:"01",label:"العناية بابتسامتك",context:"hero"},
-      {number:"02",label:"أسباب تغيّر لون الأسنان",context:"paper"},
-      {number:"03",label:"خيارات التبييض",context:"canvas"},
+      {number:"02",label:"افهم سبب تغيّر اللون أولًا",context:"paper"},
+      {number:"03",label:"طرق التبييض",context:"canvas"},
       {number:"04",label:"خطوات التقييم",context:"canvas"},
       {number:"05",label:"السلامة والملاءمة",context:"paper"},
-      {number:"06",label:"الفريق الطبي",context:"paper"},
+      {number:"06",label:"رعاية تبدأ بالفهم",context:"paper"},
       {number:"07",label:"آراء المرضى",context:"canvas"},
       {number:"08",label:"الموقع وطرق الوصول",context:"paper"},
       {number:"09",label:"الأسئلة الشائعة",context:"canvas"},
