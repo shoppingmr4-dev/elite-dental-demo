@@ -175,16 +175,18 @@ const faqAuditStart = html.indexOf('id="faq"');
 const faqAuditEnd = html.indexOf("</section>", faqAuditStart) + "</section>".length;
 const faqAuditMarkup = html.slice(faqAuditStart, faqAuditEnd);
 const faqCount = [...faqAuditMarkup.matchAll(/<details\b/gi)].length;
-assert.equal(faqCount, 7, "RUWA must contain seven focused native FAQ entries");
+assert.equal(faqCount, 9, "RUWA must contain nine focused native FAQ entries");
 assert.deepEqual(
   [...faqAuditMarkup.matchAll(/<summary>([^<]+)<\/summary>/g)].map(match => match[1]),
   [
-    "هل يؤثر تبييض الأسنان في مينا السن؟",
+    "كم جلسة أحتاج لتبييض الأسنان؟",
+    "هل تظهر النتيجة نفسها لدى الجميع؟",
     "كم تدوم نتيجة التبييض؟",
-    "ما الفرق بين التصبغات الخارجية والتصبغات الداخلية؟",
-    "هل الليمون والفحم وخلطات التبييض المنزلية آمنة؟",
     "هل يسبب تبييض الأسنان حساسية؟",
     "هل تتغيّر ألوان الحشوات والتيجان مع التبييض؟",
+    "هل يؤثر تبييض الأسنان في مينا السن؟",
+    "ما الفرق بين التصبغات الخارجية والداخلية؟",
+    "هل الليمون والفحم وخلطات التبييض المنزلية آمنة؟",
     "ما الذي أذكره لطبيب الأسنان قبل التبييض؟"
   ],
   "FAQ questions must address distinct visitor concerns in the approved order"
@@ -332,21 +334,21 @@ for (const [name, content] of [
 }
 
 assert.match(readme, /10 content sections/);
-assert.match(readme, /7 FAQ entries/);
+assert.match(readme, /9 FAQ entries/);
 assert.match(readme, /floating WhatsApp control/);
 assert.match(designSystem, /10 content sections/);
-assert.match(designSystem, /7 native HTML details\/summary FAQ entries/);
+assert.match(designSystem, /9 native HTML details\/summary FAQ entries/);
 assert.match(designSystem, /one circular WhatsApp preview/);
 assert.match(caseStudy, /10 أقسام رئيسية/);
-assert.match(caseStudy, /سبعة أسئلة/);
+assert.match(caseStudy, /تسعة أسئلة/);
 assert.match(caseStudy, /ثلاثة أزرار واتساب/);
 assert.match(caseStudy, /«اطلب استشارة»/);
 assert.match(caseStudy, /نموذج عرض مختصر.*الاسم.*رقم الجوال.*الخدمة/);
 assert.match(productionAudit, /10 main content sections/);
-assert.match(productionAudit, /7 native details entries/);
+assert.match(productionAudit, /9 native details entries/);
 assert.match(productionAudit, /one floating WhatsApp control/);
 
 console.log("RUWA repository consistency: PASS");
-console.log("Sections: 10 | Reviews: verified-review slots only | FAQ: 7 | Contact: three disclosed WhatsApp actions plus one non-transmitting appointment form");
+console.log("Sections: 10 | Reviews: verified-review slots only | FAQ: 9 | Contact: three disclosed WhatsApp actions plus one non-transmitting appointment form");
 console.log("ARIA controls: all targets exist | Hero AI illustration disclosure: present");
 console.log("Repository root and legacy preview paths: redirect to whitening-2026.html");
