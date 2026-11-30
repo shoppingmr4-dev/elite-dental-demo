@@ -1386,11 +1386,19 @@ body,button,input,select,textarea{font-family:var(--body)}
  opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
  transition:opacity .22s ease,transform .22s ease,visibility 0s;
 }
+/* A restrained ambient halo: visible enough to guide attention, never a flashing notification. */
+@keyframes whatsapp-halo-breathe{
+ 0%,100%{filter:drop-shadow(0 0 5px rgba(37,211,102,.30)) drop-shadow(0 0 11px rgba(37,211,102,.12))}
+ 50%{filter:drop-shadow(0 0 8px rgba(37,211,102,.48)) drop-shadow(0 0 17px rgba(37,211,102,.20))}
+}
+.whatsapp-float.is-visible{animation:whatsapp-halo-breathe 3.8s ease-in-out infinite}
 /* A collision must hide immediately rather than fading over text or controls. */
 .whatsapp-float.is-collision-hidden{
  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px) scale(.92);transition:none;
 }
 .whatsapp-float.is-visible:hover{
+ animation-play-state:paused;
+ filter:drop-shadow(0 0 9px rgba(37,211,102,.48)) drop-shadow(0 0 18px rgba(37,211,102,.20));
  transform:translateY(-2px) scale(1.035);
  box-shadow:0 12px 28px rgba(7,58,38,.26),0 3px 8px rgba(7,25,31,.14);
 }
@@ -1405,7 +1413,7 @@ body,button,input,select,textarea{font-family:var(--body)}
  .whatsapp-float .whatsapp-brand-icon{width:26px;height:26px;display:block;flex:none;margin:0;color:#FFFFFF}
 }
 @media(prefers-reduced-motion:reduce){
- .whatsapp-float,.whatsapp-float.is-visible{transition:none}
+ .whatsapp-float,.whatsapp-float.is-visible{transition:none;animation:none;filter:none}
 }
 
 
