@@ -1591,7 +1591,7 @@ try {
      assert.equal(state.expectationsSection.horizontalOverflow,false,"Expectations section must not overflow horizontally");
      assert.equal(state.expectationsSection.cardsWithinSection,true,"Expectations cards must remain within section bounds");
     assert.equal(state.reviewSection.present,true,`${vp.name}: patient reviews section is missing`);
-    assert.equal(state.reviewSection.heading,"آراء المرضى وتجاربهم",`${vp.name}: patient reviews headline changed`);
+    assert.equal(state.reviewSection.heading,"آراء مرضانا وتجاربهم",`${vp.name}: patient reviews headline changed`);
     assert.ok(state.reviewSection.intro.includes("تجارب توضيحية")&&state.reviewSection.intro.includes("آراء حقيقية"),`${vp.name}: illustrative review samples must be clearly introduced`);
     assert.ok(state.reviewSection.panelWithinViewport&&!state.reviewSection.horizontalOverflow,`${vp.name}: review grid overflows its section or viewport`);
     assert.equal(state.reviewSection.starCount,0,`${vp.name}: do not display unverified patient star ratings`);
