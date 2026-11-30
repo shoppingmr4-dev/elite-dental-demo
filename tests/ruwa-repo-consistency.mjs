@@ -207,7 +207,7 @@ assert.ok(optionsSection.includes("ما الذي ينبغي توضيحه قبل 
 assert.equal([...optionsSection.matchAll(/class="fee-check-number"/g)].length, 4, "Concise cost guide must contain four questions");
 assert.ok(optionsSection.includes("ليست عرض سعر") && optionsSection.includes("ما يشمله السعر") && optionsSection.includes("بشكل منفصل"), "Cost guide must explain included and separately charged items without inventing a price");
 assert.ok(faqAuditMarkup.includes("التبييض ليس دائمًا، ولا يمكن ضمان مدة واحدة للجميع"), "Result-longevity answer must avoid a universal promise");
-assert.ok(faqAuditMarkup.includes("التصبغات الخارجية تكون على سطح السن") && faqAuditMarkup.includes("التصبغات الداخلية"), "FAQ must explain surface versus intrinsic discoloration");
+assert.ok(faqAuditMarkup.includes("التصبغات الخارجية تكون على سطح السن") && faqAuditMarkup.includes("أما الداخلية فتقع ضمن بنية السن"), "FAQ must explain surface versus intrinsic discoloration");
 assert.ok(faqAuditMarkup.includes("قد تضر بالمينا") && faqAuditMarkup.includes("اسأل طبيب الأسنان"), "FAQ must caution against unverified home-whitening mixtures");
 assert.ok(faqAuditMarkup.includes("mouthhealthy.org/all-topics-a-z/teeth-whitening") && faqAuditMarkup.includes("oral-health-topics/whitening"), "FAQ must link to authoritative ADA guidance");
 assert.ok(faqAuditMarkup.includes("حساسية مؤقتة") && faqAuditMarkup.includes("الأعراض شديدة أو استمرت"), "Sensitivity FAQ must explain common temporary effects and when to seek advice");
