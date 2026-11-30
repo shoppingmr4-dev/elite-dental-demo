@@ -149,7 +149,7 @@ assert.equal([...teamSection.matchAll(/<img\b[^>]*alt="طبيب أسنان"/g)].
 const footerNotesStart = html.indexOf('<section class="footer-notes"');
 const footerNotesEnd = html.indexOf("</section>", footerNotesStart) + 10;
 const footerNotes = html.slice(footerNotesStart, footerNotesEnd);
-assert.ok(footerNotes.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء"), "The team-image disclosure must appear in the footer notes");
+assert.ok(footerNotes.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء"), "The team-image disclosure must appear in the footer notes");
 assert.ok(footerNotes.includes("النصوص الظاهرة في قسم آراء المرضى أمثلة تحريرية متخيّلة لأغراض عرض التصميم") && footerNotes.includes("لا تمثّل تجارب أو شهادات حقيقية") && footerNotes.includes("بعد التحقق من مصدرها والحصول على موافقة أصحابها"), "Footer must disclose that the displayed review samples are fictional and that real reviews require verification and permission");
 
 
@@ -304,7 +304,7 @@ assert.ok(footer.includes('<a href="#journey">خطوات التقييم</a>'), "
 assert.ok(footer.includes('<a href="#visit">الموقع وطرق الوصول</a>'), "Footer must link to the proposed-location section");
 assert.deepEqual(footerTargets.filter(target => !ids.has(target)), [], "Every RUWA footer navigation target must exist on the page");
 assert.match(footer, /رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو/);
-assert.match(footer, /صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء/);
+assert.match(footer, /صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء/);
 assert.match(footer, /المحتوى للتثقيف العام ولا يغني عن تقييم طبيب الأسنان/);
 
 
