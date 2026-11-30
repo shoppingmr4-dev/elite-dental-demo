@@ -53,7 +53,7 @@ The Hero, causes, treatment options, assessment journey, suitability, realistic 
 - The page has a document title, meta description, Open Graph title/description/image, and favicon. The metadata now emphasizes teeth-whitening options and suitability while retaining the fictional-demo disclosure.
 - The current Hero image is assets/ruwa-hero-90-768.webp.
 - The current Hero image alt text and visible caption explicitly identify it as AI-generated and not a real dentist.
-- FAQ count: **7 native details entries**.
+- FAQ count: **9 native details entries**.
 - Contact controls: **three WhatsApp demo buttons** across the Hero, final section, and floating control. The Hero secondary and header actions link to the appointment form; no unavailable phone CTA is presented.
 - WHATSAPP_NUMBER and PHONE_NUMBER remain intentionally empty.
 - The page includes one floating WhatsApp control that opens the local contact-unavailable dialog, which explicitly states that no real WhatsApp, phone, or booking channel is connected.
