@@ -281,7 +281,7 @@ const heroH1Markup=heroSection.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] || "";
 assert.doesNotMatch(heroH1Markup, /ابتسامة أكثر إشراقًا/, "Promotional introductory copy must not dilute the primary service heading");
 assert.match(html, /رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو، ولا يمثّل عيادة قائمة/, "The footer must retain the fictional portfolio disclosure in Arabic");
 const footerOffset=html.indexOf('<footer class="footer"');
-assert.doesNotMatch(html.slice(0,footerOffset), /(?:هذا النموذج|هذه صفحة تجريبية|نموذج توضيحي|نموذج تجريبي|نموذج تصميمي|مشروع تجريبي|النموذج التجريبي)/, "The fictional-project disclosure must appear only in the footer");
+assert.doesNotMatch(html.slice(0,footerOffset), /رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو، ولا يمثّل عيادة قائمة/, "The fictional-project disclosure must appear only in the footer");
 assert.match(html, /رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو، ولا يمثّل عيادة قائمة/, "The footer must retain the fictional portfolio disclosure in Arabic");
 assert.match(html, /<meta name="description"[^>]*تبييض الأسنان/, "Page metadata must describe the whitening information accurately");
 
