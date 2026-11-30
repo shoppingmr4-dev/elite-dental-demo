@@ -158,7 +158,7 @@ const faqStart = html.indexOf('id="faq"');
 assert.ok(reviewsStart > html.indexOf('id="team"') && reviewsStart < visitPosition && visitPosition < faqStart && faqStart < consultationPosition, "Reviews and location must precede FAQ, with appointment request last");
 const reviewsSection = html.slice(reviewsStart, html.indexOf("</section>", reviewsStart) + 10);
 assert.ok(reviewsSection.includes("القسم السابع: آراء المرضى"), "Patient review section marker must be number 07");
-assert.ok(reviewsSection.includes("آراء المرضى وتجاربهم"), "Patient review headline is missing");
+assert.ok(reviewsSection.includes("آراء مرضانا وتجاربهم"), "Patient review headline is missing");
 assert.ok(reviewsSection.includes("تجارب توضيحية مكتوبة بأسلوب قريب من حديث المراجعين") && reviewsSection.includes("آراء حقيقية"), "Illustrative review samples must be introduced transparently");
 assert.equal([...reviewsSection.matchAll(/<article class="review-card">/g)].length, 3, "Exactly three review placeholder cards must be present");
 assert.equal([...reviewsSection.matchAll(/class="review-card-label">نموذج تجريبي/g)].length, 3, "Each illustrative review sample must be clearly labelled");
