@@ -204,6 +204,16 @@ try {
             brandMenuGap:brandBox.left-menuBox.right
           };
         })(),
+        headerShrinkGeometry:(()=>{
+          const header=document.querySelector(".site-header");
+          const headerBox=header.getBoundingClientRect();
+          const actionBox=header.querySelector(".header-action").getBoundingClientRect();
+          const frame=getComputedStyle(header,"::before");
+          return {
+            actionLeft:actionBox.left,
+            frameLeft:headerBox.left+Number.parseFloat(frame.left)
+          };
+        })(),
         buttonPressFeedbackRulePresent:[...document.querySelectorAll("style")].some(style=>style.textContent.includes("filter:brightness(.94) saturate(1.06)")),
         headerCompactInitially:document.querySelector(".site-header")?.classList.contains("is-compact") || false,
         headerActionHeight:rect(document.querySelector(".header-action")).height,
@@ -918,6 +928,30 @@ try {
      const expectedHeaderPadding=vp.width<=390?10:vp.width<=720?13:vp.width<=920?16:19;
      assert.equal(Number.parseFloat(state.headerActionPaddingInlineStart),expectedHeaderPadding,
        vp.name + ": header appointment CTA horizontal padding should remain balanced");
+    // The Contact CTA's left edge must travel exactly as far inward as the
+    // floating frame's left edge when the shared header progress reaches 100%.
+    await page.evaluate(()=>window.scrollTo(0,600));
+    await page.waitForFunction(()=>{
+      const header=document.querySelector(".site-header");
+      return Math.abs(Number.parseFloat(getComputedStyle(header).getPropertyValue("--header-progress"))-1)<.001;
+    },null,{timeout:3000});
+    const compactHeaderGeometry=await page.evaluate(()=>{
+      const header=document.querySelector(".site-header");
+      const headerBox=header.getBoundingClientRect();
+      const actionBox=header.querySelector(".header-action").getBoundingClientRect();
+      const frame=getComputedStyle(header,"::before");
+      return {
+        actionLeft:actionBox.left,
+        frameLeft:headerBox.left+Number.parseFloat(frame.left)
+      };
+    });
+    const actionTravel=compactHeaderGeometry.actionLeft-state.headerShrinkGeometry.actionLeft;
+    const frameTravel=compactHeaderGeometry.frameLeft-state.headerShrinkGeometry.frameLeft;
+    assert.ok(Math.abs(actionTravel-frameTravel)<=1.25,
+      `${vp.name}: Contact CTA must move inward by exactly the same distance as the shrinking header frame; action=${actionTravel.toFixed(2)}px, frame=${frameTravel.toFixed(2)}px`);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.waitForFunction(()=>Number.parseFloat(getComputedStyle(document.querySelector(".site-header")).getPropertyValue("--header-progress"))<.001,null,{timeout:3000});
+
     assert.equal(state.headerActionHref, "#consultation", vp.name + ": header appointment CTA must lead to the form");
     assert.equal(state.headerActionTag, "A", vp.name + ": header CTA must be a semantic anchor");
     assert.equal(state.headerActionChannel, "", vp.name + ": header appointment CTA must not masquerade as a live contact channel");
