@@ -186,6 +186,17 @@ try {
         heroActionsRect:rect(document.querySelector(".hero-actions")),
         headerPanelRadius:getComputedStyle(document.querySelector(".site-header"),"::before").borderTopLeftRadius,
         headerPanelTopInset:Number.parseFloat(getComputedStyle(document.querySelector(".site-header"),"::before").top),
+        headerControlLayout:(()=>{
+          const headerBox=document.querySelector(".site-header").getBoundingClientRect();
+          const menuBox=document.querySelector("#menu-toggle").getBoundingClientRect();
+          const actionBox=document.querySelector(".header-action").getBoundingClientRect();
+          return {
+            menuCenterDelta:Math.abs((menuBox.left+menuBox.width/2)-(headerBox.left+headerBox.width/2)),
+            actionLeftInset:actionBox.left-headerBox.left,
+            actionIsAtMenuSide:actionBox.right<menuBox.left
+          };
+        })(),
+        buttonPressFeedbackRulePresent:[...document.querySelectorAll("style")].some(style=>style.textContent.includes("filter:brightness(.94) saturate(1.06)")),
         headerCompactInitially:document.querySelector(".site-header")?.classList.contains("is-compact") || false,
         headerActionHeight:rect(document.querySelector(".header-action")).height,
          headerActionPaddingInlineStart:getComputedStyle(document.querySelector(".header-action")).paddingInlineStart,
@@ -879,6 +890,12 @@ try {
     assert.equal(state.headerPanelTopInset, 0, `${vp.name}: header should start in its full-size state`);
     assert.equal(state.headerCompactInitially, false, `${vp.name}: header must not start in the compact state`);
     assert.equal(state.headerActionText, "اتصل بنا", vp.name + ": header phone CTA copy is incorrect");
+    if(vp.width<=920){
+      assert.ok(state.headerControlLayout.menuCenterDelta<=1.5, `${vp.name}: round menu button must sit on the exact horizontal center of the header; got ${state.headerControlLayout.menuCenterDelta.toFixed(2)}px`);
+      assert.ok(state.headerControlLayout.actionIsAtMenuSide, `${vp.name}: Contact button must occupy the former outer menu-button side`);
+      assert.ok(state.headerControlLayout.actionLeftInset>=0&&state.headerControlLayout.actionLeftInset<=20, `${vp.name}: Contact button escaped the header's left inner edge`);
+    }
+    assert.equal(state.buttonPressFeedbackRulePresent,true, `${vp.name}: subtle pressed-color feedback is missing from page controls`);
      assert.ok(state.headerActionAlignment, vp.name + ": header appointment CTA alignment metrics are unavailable");
      assert.ok(["flex","inline-flex"].includes(state.headerActionAlignment.display), vp.name + ": header appointment CTA must use a flex formatting context");
      assert.equal(state.headerActionAlignment.alignItems, "center", vp.name + ": header appointment CTA text must be vertically centered");
