@@ -139,7 +139,9 @@ assert.deepEqual(teamImageSources, [
   "assets/ruwa-team-doctor-02.webp",
   "assets/ruwa-team-doctor-03.webp"
 ], "RUWA must use three distinct existing dentist portraits");
-assert.ok(teamSection.includes('<h2 id="team-title">أطباؤنا</h2>') && teamSection.includes("لكل ابتسامة احتياجاتها") && teamSection.includes('aria-label="أطباؤنا"'), "Team section must use the approved clinic-style heading and patient-focused introduction");
+assert.ok(teamSection.includes('<h2 id="team-title">أطباؤنا</h2>') && teamSection.includes("يبدأ اختيار طريقة التبييض") && teamSection.includes('aria-label="أطباؤنا"'), "Team section must use the approved clinic-style heading and patient-focused introduction");
+assert.deepEqual([...teamSection.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]), ["فهم حالة الأسنان", "خطة تناسب الحالة", "إرشادات ومتابعة"], "Each team portrait must have a clear patient-care profile caption");
+assert.equal([...teamSection.matchAll(/<div class="team-card-body">/g)].length, 3, "Each team portrait must include a structured profile body");
 assert.ok(!/(تمثيلية|مولّدة بالذكاء الاصطناعي|نموذج تصميمي|لا تمثّل)/.test(teamSection), "Portfolio and illustrative-image disclosures must not appear inside the doctors section");
 assert.ok(!teamSection.includes("team-disclosure") && !teamSection.includes("team-photo-note"), "No disclosure banner or illustrative-image badge may appear in the doctors section");
 assert.equal([...teamSection.matchAll(/<article class="team-card"/g)].length, 3, "The medical team gallery must contain exactly three portrait cards");
