@@ -84,13 +84,13 @@ Content sections in actual DOM order:
 | 07 | reviews | Patient reviews | Three clearly labelled slots reserved for genuine, verified and permissioned patient feedback; no invented testimonials, quotations, star icons, or scores |
 | 08 | visit | Location and access | A Riyadh-themed local visual with a city-wide Google Maps search; no precise branch address is invented |
 | 09 | consultation | Appointment request | A concise name/mobile/service form with visible demo-only disclosure, local validation, no network submission, and a WhatsApp alternative |
-| 10 | faq | Frequently asked questions | Answer seven focused questions about session count, result longevity, surface versus intrinsic discoloration, unsafe DIY whitening trends, sensitivity, restorations, and what to discuss with a dentist |
+| 10 | faq | Frequently asked questions | Answer nine focused questions about session count, expected result variation, result longevity, sensitivity, restorations, enamel safety, surface versus intrinsic discoloration, unsafe DIY whitening trends, and what to discuss with a dentist |
 
 The assessment content now lives inside the first two steps of the four-step treatment journey. Suitability and safety remain together with a nested realistic-expectations panel, preserving its four patient-information cards. The patient-reviews section contains three clearly labelled spaces for genuine patient experiences covering plan clarity, patient comfort, and aftercare. No quote or rating is invented or represented as an actual patient review; each published review must be verified and approved by its author. The location section introduces Riyadh and provides a city-wide Google Maps search without inventing a branch address. The footer is the only visible location for the fictional-portfolio disclosure and the AI-image disclosure. The dentist-selection section contains three cards about professional licensing, whitening experience, and treatment-plan clarity. It does not assign invented names, identities, licences, or credentials to the illustrated people; the footer discloses that the imagery is AI-generated.
 
 ## 6. FAQ source of truth
 
-There are **7 native HTML details/summary FAQ entries** in the current page. They cover session count, result longevity, surface versus internal discoloration, cautions about DIY whitening mixtures, temporary sensitivity, restoration limits, and what health information to share with the dentist before whitening. The tests assert this exact count and the presence of authoritative clinical references.
+There are **9 native HTML details/summary FAQ entries** in the current page. They cover session count, result longevity, surface versus internal discoloration, cautions about DIY whitening mixtures, temporary sensitivity, restoration limits, and what health information to share with the dentist before whitening. The tests assert this exact count and the presence of authoritative clinical references.
 
 Do not add duplicate questions simply to increase page length. Keep FAQ answers concise, evidence-based, non-diagnostic, and clinically reviewed before any real-clinic launch.
 
