@@ -1708,27 +1708,6 @@ body,button,input,select,textarea{font-family:var(--body)}
  }
 }
 
-/* RUWA mobile Hero: keep the two primary actions stacked and RTL-aligned, never squeezed side-by-side. */
-@media(max-width:720px){
- .hero-actions{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:flex-start;
-  width:100%;
-  margin:22px 0 0;
-  gap:8px;
- }
- .hero-actions .primary-cta,
- .hero-actions .consultation-cta{
-  width:auto;
-  max-width:100%;
-  min-width:0;
-  align-self:flex-start;
- }
- .hero-visual{min-height:0}
-}
-
 /* Subtle tactile color feedback for every real button and button-like CTA. */
 :is(
  button:not(:disabled),
