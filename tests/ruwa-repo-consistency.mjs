@@ -192,7 +192,7 @@ assert.ok(faqAuditMarkup.includes("الإفراط في المنتجات") && faq
 assert.ok(html.slice(optionsStart, html.indexOf("</section>", optionsStart)).includes("التصبغات السطحية"), "Whitening options must distinguish surface stains from tooth colour");
 const optionsSection = html.slice(optionsStart, html.indexOf("</section>", optionsStart));
 assert.equal([...optionsSection.matchAll(/<article class="option-card">/g)].length, 3, "Three whitening choices must remain");
-const desktopOptionLists = [...optionsSection.matchAll(/<dl class="option-detail-list option-detail-list--desktop">[\\s\\S]*?<\\/dl>/g)].map(match => match[0]);
+const desktopOptionLists = [...optionsSection.matchAll(/<dl class="option-detail-list option-detail-list--desktop">[\s\S]*?<\/dl>/g)].map(match => match[0]);
 assert.equal(desktopOptionLists.length, 3, "Each choice must retain its full desktop comparison");
 assert.equal(desktopOptionLists.join("").match(/class="option-detail"/g)?.length || 0, 15, "Five facts per desktop choice must be provided");
 assert.equal([...optionsSection.matchAll(/<details class="option-details-disclosure">/g)].length, 3, "Each mobile option must expose its comparison progressively");
