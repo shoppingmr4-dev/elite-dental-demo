@@ -192,6 +192,9 @@ remove obsolete demo note style.appointment-fields{display:grid;grid-template-co
 .appointment-field--wide{grid-column:1/-1}
 .appointment-field label{color:var(--ink);font-size:12px;font-weight:800}
 .appointment-field input,.appointment-field select{width:100%;min-width:0;min-height:48px;padding:0 13px;border:1px solid #D7E1E5;border-radius:10px;background:#FFFFFF;color:var(--ink);font:500 13px var(--body);line-height:1.5}
+.appointment-phone-input-wrap{position:relative;min-width:0}
+.appointment-phone-input-wrap input{padding-right:104px!important;padding-left:13px!important;text-align:left}
+.appointment-phone-inline-label{position:absolute;top:50%;right:13px;transform:translateY(-50%);color:var(--muted);font:700 12px var(--body);white-space:nowrap;pointer-events:none}
 .appointment-field input::placeholder{color:#839197;opacity:1}
 .appointment-field input:focus-visible,.appointment-field select:focus-visible{outline:3px solid rgba(24,122,128,.24);border-color:var(--blue);outline-offset:1px}
 .appointment-field input:invalid:not(:placeholder-shown){border-color:#B85D4A}
@@ -2161,7 +2164,10 @@ body,button,input,select,textarea{font-family:var(--body)}
        </div>
        <div class="appointment-field">
         <label for="appointment-phone">رقم الهاتف</label>
-        <input id="appointment-phone" name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" pattern="[0-9+() -]{8,18}" maxlength="18" required>
+        <div class="appointment-phone-input-wrap">
+         <input id="appointment-phone" name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" pattern="[0-9+() -]{8,18}" maxlength="18" required>
+         <span class="appointment-phone-inline-label" dir="rtl">رقم الجوال</span>
+        </div>
        </div>
        <div class="appointment-field appointment-field--wide">
         <label for="appointment-service">الخدمة المطلوبة</label>
