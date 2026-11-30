@@ -43,19 +43,19 @@ const consultationPosition = html.indexOf('id="consultation"');
 assert.ok(reviewsPosition < visitPosition && visitPosition < faqPosition && faqPosition < consultationPosition, "FAQ must follow reviews/location and precede the final appointment request");
 const visitSection = html.slice(visitPosition, html.indexOf("</section>", visitPosition) + 10);
 assert.ok(visitSection.includes("الرياض") && visitSection.includes("المملكة العربية السعودية"), "Riyadh city and country must be visible");
-assert.ok(visitSection.includes('<h2 id="visit-title">في قلب الرياض: حيّ العليا</h2>') && visitSection.includes("حيّ العليا") && visitSection.includes("شارع العليا"), "Location section must present Al Olaya as the proposed central Riyadh area");
-assert.ok(visitSection.includes("طريق الملك فهد") && visitSection.includes("القلب التجاري للرياض") && visitSection.includes("الخط الأزرق لمترو الرياض"), "The central-area and metro details must be described accurately");
-assert.ok(visitSection.includes("حيّ العليا · شارع العليا") && visitSection.includes("تصوير توضيحي للمنطقة، وليس خريطة لموقع العيادة"), "Map caption must identify the illustration without implying a clinic pin");
+assert.ok(visitSection.includes('<h2 id="visit-title">زورونا في حيّ العليا بالرياض</h2>') && visitSection.includes("حيّ العليا") && visitSection.includes("شارع العليا"), "Location section must retain the currently approved Al Olaya heading, district, and street");
+assert.ok(visitSection.includes("في موقع حيوي يسهل الوصول إليه") && visitSection.includes("الطرق الرئيسية وخيارات النقل العام"), "Location copy must use the approved general accessibility description without inventing precise landmarks");
+assert.ok(visitSection.includes("حيّ العليا · الرياض") && visitSection.includes("منطقة حيوية بالقرب من المحاور الرئيسية"), "Map caption must match the approved illustrative district caption");
 assert.ok(visitSection.includes("الشارع") && visitSection.includes("شارع العليا") && visitSection.includes("العليا"), "Location details must show the selected street and district");
 const mapImage = visitSection.match(/<img\b[^>]*data-visit-map-image[^>]*>/)?.[0] || "";
 assert.ok(mapImage.includes('src="assets/riyadh-schematic-map.svg"'), "Use the committed local schematic SVG illustration");
 assert.ok(mapImage.includes('loading="lazy"') && mapImage.includes('width="1200"') && mapImage.includes('height="720"'), "Local illustration must lazy-load and reserve its intrinsic dimensions");
-assert.ok(mapImage.includes("تصوير تجريدي مستوحى من حي العليا") && mapImage.includes("لا يمثّل خريطة جغرافية"), "Illustration alt text must disclose its schematic, non-geographic nature");
-assert.ok(visitSection.includes("اختيار تصوّري لأغراض العرض فقط") && visitSection.includes("ليس موقعًا معتمدًا لفرع رُواء") && visitSection.includes("لا يمثّل خريطة جغرافية أو يحدّد مبنى أو مدخلًا") && visitSection.includes("بعد اعتماد الموقع الفعلي"), "The proposed area and abstract artwork must not be represented as a verified clinic address or map");
+assert.ok(mapImage.includes('alt="مخطط بصري لمنطقة حي العليا في الرياض"'), "Illustration alt text must retain the approved concise description");
+assert.ok(html.includes("حيّ العليا وبيانات المنطقة الظاهرة في قسم الموقع عناصر تصوّرية، وليست عنوانًا فعليًا أو موقعًا معتمدًا لعيادة"), "Footer must clearly disclose that the displayed district is conceptual and not a verified clinic address");
 const cityMapLink = visitSection.match(/<a class="visit-map-action"[^>]*href="([^"]+)"/)?.[1] || "";
 assert.ok(cityMapLink.startsWith("https://www.google.com/maps/search/?api=1&amp;query=Olaya+Street%2C+Al+Olaya"), "Open a Google Maps search for Olaya Street in Al Olaya, not an exact clinic pin");
 assert.match(visitSection, /target="_blank" rel="noopener noreferrer"/, "Google Maps must open safely in a new tab");
-assert.ok(visitSection.includes("الاتجاهات إلى شارع العليا"), "Map CTA must accurately identify the destination street");
+assert.ok(visitSection.includes("استكشف المنطقة على الخريطة"), "Map CTA must accurately describe the general map search action");
 assert.ok(!visitSection.includes("<iframe") && !visitSection.includes("دبوساً لعنوان غير مؤكد"), "Do not imply an interactive or verified clinic pin");
 
 
