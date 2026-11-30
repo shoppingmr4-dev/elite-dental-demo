@@ -1577,7 +1577,7 @@ try {
      assert.equal(state.patientDecisionContent.decisionItems,7,`${vp.name}: pre-decision guide must contain seven considerations`);
      assert.equal(state.patientDecisionContent.visitLocationDetails,3,`${vp.name}: central location must show street, district and city details`);
      assert.ok(!state.patientDecisionContent.optionsOverflow&&!state.patientDecisionContent.feeOverflow&&!state.patientDecisionContent.decisionOverflow&&!state.patientDecisionContent.visitOverflow,`${vp.name}: patient decision components overflow their containers`);
-    assert.equal(state.journeyHeading,"مراحل التبييض: من التقييم إلى المتابعة",`${vp.name}: treatment journey heading is incorrect`);
+    assert.equal(state.journeyHeading,"كيف تسير خطوات التبييض؟",`${vp.name}: treatment journey heading is incorrect`);
     assert.equal(state.consultationHeading,"اطلب موعدًا لتقييم تبييض الأسنان",`${vp.name}: appointment request headline is incorrect`);
     assert.equal(state.decisionChecklistHeading,"ما الذي ينبغي تقييمه قبل التبييض؟",`${vp.name}: pre-decision checklist heading is incorrect`);
     assert.equal(state.decisionOutcomeHeading,"النتائج المتوقعة وحدودها",`${vp.name}: outcome consideration heading is incorrect`);
