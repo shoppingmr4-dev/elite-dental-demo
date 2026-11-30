@@ -603,8 +603,7 @@ try {
         journeyHeading:document.querySelector("#journey-title")?.innerText.trim()||"",
         consultationHeading:document.querySelector("#consultation-title")?.innerText.trim()||"",
         decisionChecklistHeading:document.querySelector("#decision-checklist-title")?.innerText.trim()||"",
-        decisionOutcomeHeading:[...document.querySelectorAll("#suitability .decision-check-item h3")].find(node=>node.innerText.trim()==="النتائج المتوقعة وحدودها")?.innerText.trim()||"",
-        journeyListTag:document.querySelector("#journey .journey-grid")?.tagName||"",
+                journeyListTag:document.querySelector("#journey .journey-grid")?.tagName||"",
         journeyListLabel:document.querySelector("#journey .journey-grid")?.getAttribute("aria-label")||"",
         teamProfile:(()=>{const section=document.getElementById("team"),wrap=section?.querySelector(".team-wrap"),heading=section?.querySelector("h2"),cards=[...(section?.querySelectorAll(".team-card")||[])],images=[...(section?.querySelectorAll(".team-card img")||[])],rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,centerX:r.left+r.width/2};},hr=heading?rect(heading):null,wr=wrap?rect(wrap):null;return {heading:heading?.innerText.trim()||"",imageSources:images.map(image=>image.getAttribute("src")||""),imageAlts:images.map(image=>image.getAttribute("alt")||""),photoLabels:[...(section?.querySelectorAll(".team-photo-note")||[])].map(node=>node.innerText.trim()),cardHeadings:cards.map(card=>card.querySelector("h3")?.innerText.trim()||""),imagesLoaded:images.length===3&&images.every(image=>image.complete&&image.naturalWidth>0),sectionText:section?.innerText.trim()||"",footerDisclosure:document.querySelector(".footer-notes p")?.innerText.trim()||"",cardCount:cards.length,cardWidths:cards.map(card=>rect(card).width),gridColumns:section?.querySelector(".team-cards")?getComputedStyle(section.querySelector(".team-cards")).gridTemplateColumns.trim().split(/\s+/).length:0,headingCenterDelta:hr&&wr?Math.abs(hr.centerX-(wr.left+wr.right)/2):999,thirdCardCenterDelta:cards.length===3&&wr?Math.abs(rect(cards[2]).centerX-(wr.left+wr.right)/2):999};})(),
         optionCards:document.querySelectorAll("#options .option-card").length,
@@ -1574,7 +1573,7 @@ try {
      assert.equal(state.patientDecisionContent.feeQuestions,4,`${vp.name}: concise cost guide must contain four questions`);
      assert.equal(state.patientDecisionContent.cleaningGuidanceCount,1,`${vp.name}: professional cleaning must be explained separately from whitening`);
      assert.equal(state.patientDecisionContent.restorationsGuidanceCount,1,`${vp.name}: tooth-coloured restorations must have a clear whitening disclosure`);
-     assert.equal(state.patientDecisionContent.decisionItems,7,`${vp.name}: pre-decision guide must contain seven considerations`);
+     assert.equal(state.patientDecisionContent.decisionItems,5,`${vp.name}: focused pre-decision guide must contain five essential considerations`);
      assert.equal(state.patientDecisionContent.visitLocationDetails,3,`${vp.name}: central location must show street, district and city details`);
      assert.ok(!state.patientDecisionContent.optionsOverflow&&!state.patientDecisionContent.feeOverflow&&!state.patientDecisionContent.decisionOverflow&&!state.patientDecisionContent.visitOverflow,`${vp.name}: patient decision components overflow their containers`);
     assert.equal(state.journeyHeading,"كيف تسير خطوات التبييض؟",`${vp.name}: treatment journey heading is incorrect`);
