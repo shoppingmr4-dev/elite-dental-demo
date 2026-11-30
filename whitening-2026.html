@@ -419,6 +419,16 @@ remove obsolete form note style.appointment-status{margin:12px 0 0;padding:11px 
  margin:20px 0 0;padding:10px 13px;border-right:2px solid #A9DCD2;
  color:#C6E7DF;font-size:12px;font-weight:700;line-height:1.9
 }
+.footer-social-block{margin-top:23px}
+.footer-social-title{margin:0 0 11px;color:rgba(255,255,255,.78);font-size:11px;font-weight:700;line-height:1.7}
+.footer-socials{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:0;padding:0;list-style:none}
+.footer-social-icon{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(210,235,230,.22);border-radius:12px;background:rgba(255,255,255,.055);color:#D8EEE8;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.footer-social-icon svg{display:block;width:19px;height:19px}
+@media(hover:hover) and (pointer:fine){
+ .footer-social-icon:hover{background:rgba(169,220,210,.14);border-color:rgba(169,220,210,.48);transform:translateY(-2px)}
+}
+.footer-credit{direction:ltr;unicode-bidi:isolate;text-align:left;letter-spacing:.01em}
+.footer-credit strong{color:#fff;font-weight:800}
 .footer-heading{
  display:flex;align-items:center;gap:10px;margin:5px 0 18px;
  color:#fff;font-family:var(--display);font-size:15px;font-weight:800;line-height:1.7
@@ -2208,6 +2218,17 @@ body,button,input,select,textarea{font-family:var(--body)}
     </a>
     <h2 class="footer-brand-title" id="footer-brand-title">افهم الخيارات قبل اتخاذ قرار التبييض.</h2>
     <p class="footer-brand-copy">دليل توعوي يشرح أسباب تغيّر لون الأسنان، وطرق التبييض، وما ينبغي مناقشته مع طبيب الأسنان لتحديد مدى ملاءمة الإجراء.</p>
+    <div class="footer-social-block" aria-label="منصات التواصل الشائعة في السعودية">
+     <h3 class="footer-social-title">منصات التواصل الشائعة</h3>
+     <ul class="footer-socials" aria-label="أيقونات منصات التواصل">
+      <li><span class="footer-social-icon" role="img" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.8a8.2 8.2 0 0 1-12.1 7.1L3 20l1.2-4.9a8.2 8.2 0 1 1 16-3.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.7 8.1c.2-.5.4-.5.7-.5h.5c.2 0 .3.1.4.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.4-1.1.6-1.8.5-1-.1-2.3-.7-3.7-1.9-1.1-1-1.9-2.2-2.2-3.1-.3-.9-.1-1.8.4-2.4Z" fill="currentColor"/></svg></span></li>
+      <li><span class="footer-social-icon" role="img" aria-label="Snapchat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.1c-2.5 0-4.1 1.9-4.1 4.7 0 .8.1 1.5.1 2.1-.5.4-1.1.6-1.8.7-.5.1-.8.3-.8.7 0 .5.8.8 1.5 1 .4.1.6.3.5.7-.2.9-1.1 1.8-2.2 2.3-.5.2-.7.5-.5.9.2.3.8.5 1.4.6.6.1 1 .3 1.2.8.2.4.5.6 1 .5.7-.1 1.4-.2 2.2.2.6.3 1 .8 1.5.8s.9-.5 1.5-.8c.8-.4 1.5-.3 2.2-.2.5.1.8-.1 1-.5.2-.5.6-.7 1.2-.8.6-.1 1.2-.3 1.4-.6.2-.4 0-.7-.5-.9-1.1-.5-2-1.4-2.2-2.3-.1-.4.1-.6.5-.7.7-.2 1.5-.5 1.5-1 0-.4-.3-.6-.8-.7-.7-.1-1.3-.3-1.8-.7 0-.6.1-1.3.1-2.1 0-2.8-1.6-4.7-4.1-4.7Z" fill="currentColor"/></svg></span></li>
+      <li><span class="footer-social-icon" role="img" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.2a3.2 3.2 0 1 1-2.7-3.2V8.2a6.2 6.2 0 1 0 5.8 6.2V9.1c1.1.8 2.4 1.2 3.8 1.2V7.2c-2.2 0-4-1.8-4-4.2H14Z" fill="currentColor"/></svg></span></li>
+      <li><span class="footer-social-icon" role="img" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7.2a2.5 2.5 0 0 0-1.8-1.8C17.6 5 12 5 12 5s-5.6 0-7.2.4A2.5 2.5 0 0 0 3 7.2 26 26 0 0 0 2.6 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C6.4 19 12 19 12 19s5.6 0 7.2-.4a2.5 2.5 0 0 0 1.8-1.8 26 26 0 0 0 .4-4.8 26 26 0 0 0-.4-4.8Z" fill="currentColor"/><path d="m10 15.5 5-3.5-5-3.5v7Z" fill="#193D48"/></svg></span></li>
+      <li><span class="footer-social-icon" role="img" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.7" cy="6.6" r="1.1" fill="currentColor"/></svg></span></li>
+      <li><span class="footer-social-icon" role="img" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.8l10.2 16h-3.8L5 4Zm0 16 6.2-7.1M12.8 11.1 19 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+     </ul>
+    </div>
     <p class="footer-brand-principle">العناية تبدأ بالمعلومة الصحيحة والقرار الواعي.</p>
    </section>
    <nav class="footer-nav" aria-label="روابط داخل الصفحة">
@@ -2229,13 +2250,14 @@ body,button,input,select,textarea{font-family:var(--body)}
     <p>رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو، ولا يمثّل عيادة قائمة أو جهة تقدّم خدمات طبية أو حجوزات فعلية.</p>
     <p>النصوص الظاهرة في قسم آراء المرضى أمثلة تحريرية متخيّلة، ولا تمثّل تجارب أو شهادات حقيقية. تُضاف آراء فعلية فقط بعد التحقق من مصدرها والحصول على موافقة أصحابها.</p>
     <p>صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء.</p>
+    <p>أيقونات منصات التواصل المعروضة عناصر توضيحية للتصميم فقط، ولا تشير إلى حسابات رسمية أو قنوات تواصل مفعّلة لرُواء.</p>
     <p>المحتوى للتثقيف العام ولا يغني عن تقييم طبيب الأسنان. كما أن حيّ العليا وبيانات المنطقة الظاهرة في قسم الموقع عناصر تصوّرية، وليست عنوانًا فعليًا أو موقعًا معتمدًا لعيادة.</p>
    </section>
   </div>
   <div class="footer-bottom">
    <div class="footer-bottom-inner">
     <span>© 2026 رُواء</span>
-    <span class="footer-credit">التصميم والتنفيذ: أبيكس ستوديو</span>
+    <span class="footer-credit" dir="ltr">Design &amp; Development by <strong>Apex Studio</strong></span>
     <a class="footer-top-link" href="#top">العودة إلى أعلى الصفحة <span aria-hidden="true">↑</span></a>
    </div>
   </div>
