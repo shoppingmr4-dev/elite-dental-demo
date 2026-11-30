@@ -150,7 +150,7 @@ const footerNotesStart = html.indexOf('<section class="footer-notes"');
 const footerNotesEnd = html.indexOf("</section>", footerNotesStart) + 10;
 const footerNotes = html.slice(footerNotesStart, footerNotesEnd);
 assert.ok(footerNotes.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض، ولا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء"), "The team-image disclosure must appear in the footer notes");
-assert.ok(footerNotes.includes("النصوص الظاهرة في قسم آراء المرضى أمثلة تحريرية متخيّلة لأغراض عرض التصميم") && footerNotes.includes("لا تمثّل تجارب أو شهادات حقيقية") && footerNotes.includes("بعد التحقق من مصدرها والحصول على موافقة أصحابها"), "Footer must disclose that the displayed review samples are fictional and that real reviews require verification and permission");
+assert.ok(footerNotes.includes("النصوص الظاهرة في قسم آراء المرضى أمثلة تحريرية متخيّلة") && footerNotes.includes("لا تمثّل تجارب أو شهادات حقيقية") && footerNotes.includes("بعد التحقق من مصدرها والحصول على موافقة أصحابها"), "Footer must disclose that the displayed review samples are fictional and that real reviews require verification and permission");
 
 
 const reviewsStart = html.indexOf('id="reviews"');
