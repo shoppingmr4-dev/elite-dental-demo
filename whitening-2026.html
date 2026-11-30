@@ -219,12 +219,19 @@ remove obsolete form note style.appointment-status{margin:12px 0 0;padding:11px 
 .info-card h3{margin:0 0 10px;font-family:var(--display);font-size:17px;line-height:1.6}
 .info-card p{margin:0;color:var(--muted);font-size:13px;line-height:2}
 .options-section{background:var(--canvas)}
-.options-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.options-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .option-card{display:flex;flex-direction:column;min-height:290px;padding:22px 21px;border:1px solid var(--line);border-radius:17px;background:#FFFFFF}
 .option-card .option-number{margin-bottom:var(--space-4);color:var(--blue);font-family:var(--display);font-size:12px;font-weight:800;direction:ltr;text-align:right}
 .option-card h3{margin:0 0 10px;font-family:var(--display);font-size:16px;line-height:1.6}
 .option-card p{margin:0;color:var(--muted);font-size:13px;line-height:2}
 .option-card .option-note{margin-top:auto;padding-top:16px;color:var(--blue-deep);font-size:11px;font-weight:800}
+.options-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.options-note-card{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:12px;min-width:0;padding:20px 21px;border:1px solid var(--line);border-radius:16px;background:#FFFFFF}
+.options-note-index{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--lime);color:var(--blue-deep);font-size:11px;font-weight:800;direction:ltr}
+.options-note-card h3{margin:1px 0 7px;font-family:var(--display);font-size:15px;line-height:1.65}
+.options-note-card p{margin:0;color:var(--muted);font-size:12px;line-height:2}
+.options-note-card--cleaning{border-right:3px solid var(--blue)}
+.options-note-card--restorations{border-right:3px solid var(--coral)}
 .journey-section{background:#EAF3F8}
 .journey-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0;padding:0;list-style:none}
 .journey-step{display:grid;grid-template-columns:28px minmax(0,1fr);align-content:start;align-items:start;gap:11px;min-width:0;padding:19px 16px;border:1px solid #DCE5EA;border-radius:15px;background:#FFFFFF}
@@ -1569,8 +1576,8 @@ body,button,input,select,textarea{font-family:var(--body)}
 
 
 
-@media (min-width:721px) and (max-width:920px){#options .options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#options .option-card:last-child{grid-column:1/-1}}
-@media (max-width:720px){#options .options-grid{grid-template-columns:1fr}#options .option-card:last-child{grid-column:auto}#options .fee-panel{grid-template-columns:1fr}#suitability .decision-checklist-grid{grid-template-columns:1fr}#suitability .decision-check-item:last-child{grid-column:auto}}
+@media (min-width:721px) and (max-width:920px){#options .options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){#options .options-grid{grid-template-columns:1fr}#options .options-notes{grid-template-columns:1fr}#options .fee-panel{grid-template-columns:1fr}#suitability .decision-checklist-grid{grid-template-columns:1fr}#suitability .decision-check-item:last-child{grid-column:auto}}
 
 
 .hero-lead-copy-mobile{display:none}
@@ -1782,81 +1789,90 @@ body,button,input,select,textarea{font-family:var(--body)}
  <section class="content-section options-section" id="options" aria-labelledby="options-title">
   <div class="wrap">
    <div class="section-head">
-    <span class="eyebrow section-marker section-marker--canvas" role="group" aria-label="القسم الثالث: خيارات التبييض">
+    <span class="eyebrow section-marker section-marker--canvas" role="group" aria-label="القسم الثالث: طرق تبييض الأسنان">
      <span class="section-marker-number" aria-hidden="true">03</span>
      <span class="section-marker-divider" aria-hidden="true"></span>
-     <span class="section-marker-label">خيارات التبييض</span>
+     <span class="section-marker-label">طرق التبييض</span>
     </span>
-    <h2 id="options-title">خيارات تبييض الأسنان</h2>
-    <p><span class="responsive-copy-desktop">تعتمد الطريقة على سبب تغيّر اللون وصحة الأسنان واللثة ووجود الحشوات أو التيجان. هذه خيارات عامة للمناقشة مع طبيب الأسنان، ولا تعني أن جميعها متاحة لدى منشأة بعينها.</span><span class="responsive-copy-mobile">يختار الطبيب الطريقة بعد فحص الأسنان واللثة ومعرفة سبب التصبغ. الخيارات التالية للمناقشة، ولا تعني أنها متاحة لدى كل منشأة.</span></p>
+    <h2 id="options-title">ما خيارات تبييض الأسنان؟</h2>
+    <p><span class="responsive-copy-desktop">تختلف الطريقة المناسبة باختلاف سبب تغيّر اللون وصحة الأسنان واللثة. بعد الفحص، يوضح الطبيب الفروق بين التبييض داخل العيادة والقوالب المنزلية المخصّصة، وما يمكن توقعه من كل خيار.</span><span class="responsive-copy-mobile">تُحدَّد الطريقة بعد فحص الأسنان واللثة ومعرفة سبب تغيّر اللون.</span></p>
    </div>
-   <div class="options-grid options-comparison" role="group" aria-label="مقارنة خيارات تبييض الأسنان">
+   <div class="options-grid options-comparison" role="group" aria-label="مقارنة طريقتين شائعتين لتبييض الأسنان">
     <article class="option-card">
-     <span class="option-number">الخيار 01</span><h3>التبييض في عيادة الأسنان</h3>
-     <p>يُجرى داخل العيادة مع متابعة الطبيب مباشرة.</p>
+     <span class="option-number">الطريقة 01</span>
+     <h3>التبييض داخل عيادة الأسنان</h3>
+     <p>يُجرى داخل العيادة تحت إشراف طبيب الأسنان، بعد تقييم الحالة.</p>
      <dl class="option-detail-list option-detail-list--desktop">
-      <div class="option-detail"><dt>مكان الإجراء</dt><dd>داخل عيادة الأسنان.</dd></div>
-      <div class="option-detail"><dt>الإشراف المهني</dt><dd>يشرف طبيب الأسنان مباشرةً على الإجراء.</dd></div>
-      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>تفتيح الأسنان الطبيعية بمادة مخصّصة.</dd></div>
-      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يناسب تصبغات خارجية أو داخلية بحسب السبب والعمق.</dd></div>
-      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>يتطلب تقييمًا مسبقًا وحماية اللثة؛ وقد يسبب حساسية مؤقتة.</dd></div>
-     </dl><details class="option-details-disclosure"><summary>تفاصيل المقارنة</summary><dl class="option-detail-list option-detail-list--mobile">
-      <div class="option-detail"><dt>مكان الإجراء</dt><dd>داخل عيادة الأسنان.</dd></div>
-      <div class="option-detail"><dt>الإشراف المهني</dt><dd>يشرف طبيب الأسنان مباشرةً على الإجراء.</dd></div>
-      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>تفتيح الأسنان الطبيعية بمادة مخصّصة.</dd></div>
-      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يناسب تصبغات خارجية أو داخلية بحسب السبب والعمق.</dd></div>
-      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>يتطلب تقييمًا مسبقًا وحماية اللثة؛ وقد يسبب حساسية مؤقتة.</dd></div>
-     </dl></details><span class="option-note">يُحدَّد بعد الفحص السريري</span>
+      <div class="option-detail"><dt>مكان الاستخدام</dt><dd>داخل عيادة الأسنان.</dd></div>
+      <div class="option-detail"><dt>الإشراف المهني</dt><dd>يقيّم طبيب الأسنان الحالة ويشرف على الإجراء.</dd></div>
+      <div class="option-detail"><dt>طريقة الاستخدام</dt><dd>تُطبَّق مادة تبييض مخصّصة على الأسنان الطبيعية.</dd></div>
+      <div class="option-detail"><dt>الملاءمة</dt><dd>قد يناسب بعض أنواع التصبغات؛ وتختلف الاستجابة بحسب سبب تغيّر اللون.</dd></div>
+      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>قد تحدث حساسية مؤقتة أو تهيّج في اللثة.</dd></div>
+     </dl>
+     <details class="option-details-disclosure">
+      <summary>عرض تفاصيل الطريقة</summary>
+      <dl class="option-detail-list option-detail-list--mobile">
+       <div class="option-detail"><dt>مكان الاستخدام</dt><dd>داخل عيادة الأسنان.</dd></div>
+       <div class="option-detail"><dt>الإشراف المهني</dt><dd>يقيّم طبيب الأسنان الحالة ويشرف على الإجراء.</dd></div>
+       <div class="option-detail"><dt>طريقة الاستخدام</dt><dd>تُطبَّق مادة تبييض مخصّصة على الأسنان الطبيعية.</dd></div>
+       <div class="option-detail"><dt>الملاءمة</dt><dd>قد يناسب بعض أنواع التصبغات؛ وتختلف الاستجابة بحسب سبب تغيّر اللون.</dd></div>
+       <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>قد تحدث حساسية مؤقتة أو تهيّج في اللثة.</dd></div>
+      </dl>
+     </details>
+     <span class="option-note">يتطلب فحصًا مسبقًا وإشرافًا مهنيًا</span>
     </article>
     <article class="option-card">
-     <span class="option-number">الخيار 02</span><h3>قوالب مخصّصة للاستخدام المنزلي</h3>
-     <p>تُجهّز لدى الطبيب وتُستخدم في المنزل وفق تعليماته.</p>
+     <span class="option-number">الطريقة 02</span>
+     <h3>التبييض المنزلي بقوالب مخصّصة</h3>
+     <p>تُجهّز قوالب لتناسب أسنانك، وتُستخدم مع جل وتعليمات يحددها الطبيب.</p>
      <dl class="option-detail-list option-detail-list--desktop">
-      <div class="option-detail"><dt>مكان الإجراء</dt><dd>في المنزل بعد تجهيز القوالب لدى الطبيب.</dd></div>
-      <div class="option-detail"><dt>الإشراف المهني</dt><dd>يحدد الطبيب المادة والكمية وطريقة الاستخدام والمتابعة.</dd></div>
-      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>تفتيح تدريجي للأسنان الطبيعية بجل يحدده الطبيب.</dd></div>
-      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يناسب بعض حالات تغيّر لون الأسنان الطبيعية بعد التقييم.</dd></div>
-      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>التزم بالتعليمات ولا تعدّل الكمية أو مدة الاستخدام بنفسك.</dd></div>
-     </dl><details class="option-details-disclosure"><summary>تفاصيل المقارنة</summary><dl class="option-detail-list option-detail-list--mobile">
-      <div class="option-detail"><dt>مكان الإجراء</dt><dd>في المنزل بعد تجهيز القوالب لدى الطبيب.</dd></div>
-      <div class="option-detail"><dt>الإشراف المهني</dt><dd>يحدد الطبيب المادة والكمية وطريقة الاستخدام والمتابعة.</dd></div>
-      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>تفتيح تدريجي للأسنان الطبيعية بجل يحدده الطبيب.</dd></div>
-      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يناسب بعض حالات تغيّر لون الأسنان الطبيعية بعد التقييم.</dd></div>
-      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>التزم بالتعليمات ولا تعدّل الكمية أو مدة الاستخدام بنفسك.</dd></div>
-     </dl></details><span class="option-note">تعليمات مهنية ومتابعة</span>
+      <div class="option-detail"><dt>مكان الاستخدام</dt><dd>في المنزل باستخدام قوالب مخصّصة.</dd></div>
+      <div class="option-detail"><dt>الإشراف المهني</dt><dd>يحدد الطبيب الجل والكمية ومدة الاستخدام والمتابعة.</dd></div>
+      <div class="option-detail"><dt>طريقة الاستخدام</dt><dd>يُستخدم الجل داخل القوالب وفق تعليمات الطبيب.</dd></div>
+      <div class="option-detail"><dt>الملاءمة</dt><dd>قد يناسب بعض الحالات بعد الفحص وتحديد سبب التصبغ.</dd></div>
+      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>لا تزِد كمية الجل أو مدة الاستخدام، ولا تكرر العلاج دون الرجوع للطبيب.</dd></div>
+     </dl>
+     <details class="option-details-disclosure">
+      <summary>عرض تفاصيل الطريقة</summary>
+      <dl class="option-detail-list option-detail-list--mobile">
+       <div class="option-detail"><dt>مكان الاستخدام</dt><dd>في المنزل باستخدام قوالب مخصّصة.</dd></div>
+       <div class="option-detail"><dt>الإشراف المهني</dt><dd>يحدد الطبيب الجل والكمية ومدة الاستخدام والمتابعة.</dd></div>
+       <div class="option-detail"><dt>طريقة الاستخدام</dt><dd>يُستخدم الجل داخل القوالب وفق تعليمات الطبيب.</dd></div>
+       <div class="option-detail"><dt>الملاءمة</dt><dd>قد يناسب بعض الحالات بعد الفحص وتحديد سبب التصبغ.</dd></div>
+       <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>لا تزِد كمية الجل أو مدة الاستخدام، ولا تكرر العلاج دون الرجوع للطبيب.</dd></div>
+      </dl>
+     </details>
+     <span class="option-note">قوالب مخصّصة وتعليمات ومتابعة من الطبيب</span>
     </article>
-    <article class="option-card">
-     <span class="option-number">الخيار 03</span><h3>التنظيف وإزالة التصبغات السطحية</h3>
-     <p>يركز على إزالة الرواسب والتصبغات الخارجية عن سطح الأسنان.</p>
-     <dl class="option-detail-list option-detail-list--desktop">
-      <div class="option-detail"><dt>مكان الإجراء</dt><dd>داخل العيادة.</dd></div>
-      <div class="option-detail"><dt>الإشراف المهني</dt><dd>ينفّذه طبيب الأسنان أو أخصائي صحة الفم.</dd></div>
-      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>إزالة اللويحة والجير وبعض التصبغات الخارجية.</dd></div>
-      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يخفف التصبغات السطحية، لكنه لا يغيّر اللون الداخلي للسن.</dd></div>
-      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>قد يكفي للتغيّر السطحي، لكنه ليس بديلًا عن التبييض الكيميائي.</dd></div>
-     </dl><details class="option-details-disclosure"><summary>تفاصيل المقارنة</summary><dl class="option-detail-list option-detail-list--mobile">
-      <div class="option-detail"><dt>مكان الإجراء</dt><dd>داخل العيادة.</dd></div>
-      <div class="option-detail"><dt>الإشراف المهني</dt><dd>ينفّذه طبيب الأسنان أو أخصائي صحة الفم.</dd></div>
-      <div class="option-detail"><dt>الهدف الأساسي</dt><dd>إزالة اللويحة والجير وبعض التصبغات الخارجية.</dd></div>
-      <div class="option-detail"><dt>ما الذي يمكن أن يعالجه؟</dt><dd>قد يخفف التصبغات السطحية، لكنه لا يغيّر اللون الداخلي للسن.</dd></div>
-      <div class="option-detail"><dt>اعتبارات مهمة</dt><dd>قد يكفي للتغيّر السطحي، لكنه ليس بديلًا عن التبييض الكيميائي.</dd></div>
-     </dl></details><span class="option-note">للتصبغات والرواسب السطحية</span>
-    </article>
+   </div>
+   <div class="options-notes" aria-label="معلومات مهمة قبل اختيار الطريقة">
+    <aside class="options-note-card options-note-card--cleaning" aria-labelledby="options-cleaning-title">
+     <span class="options-note-index" aria-hidden="true">01</span>
+     <div>
+      <h3 id="options-cleaning-title">التنظيف المهني ليس تبييضًا</h3>
+      <p>يساعد التنظيف على إزالة اللويحة والجير وبعض التصبغات الخارجية، لكنه لا يغيّر اللون الداخلي للسن. وقد يكون هو الإجراء المناسب عندما تكون المشكلة رواسب أو تصبغات سطحية.</p>
+     </div>
+    </aside>
+    <aside class="options-note-card options-note-card--restorations" aria-labelledby="options-restorations-title">
+     <span class="options-note-index" aria-hidden="true">02</span>
+     <div>
+      <h3 id="options-restorations-title">ماذا عن الحشوات والتيجان؟</h3>
+      <p>الحشوات والتيجان والقشور والجسور بلون الأسنان لا يتغيّر لونها بالتبييض مثل الأسنان الطبيعية. أخبر طبيبك بوجودها قبل اختيار الخطة؛ فقد يظهر تفاوت في اللون بعدها.</p>
+     </div>
+    </aside>
    </div>
    <aside class="fee-panel fee-guide" aria-labelledby="fee-panel-title">
     <div class="fee-panel-copy">
      <span class="fee-panel-kicker">وضوح التكلفة قبل القرار</span>
-     <h3 id="fee-panel-title">ماذا ينبغي أن يشمل عرض السعر؟</h3>
-     <p>قارن ما يشمله العرض وما يُحسب منفصلًا، واسأل عن البنود الاختيارية. قارن عروضًا متشابهة في تفاصيلها.</p>
-     <p class="fee-guide-note">هذه أسئلة للمقارنة، وليست عرض سعر أو تأكيدًا بأن جميع البنود مشمولة.</p>
+     <h3 id="fee-panel-title">ما الذي ينبغي توضيحه قبل معرفة التكلفة؟</h3>
+     <p>اطلب تفصيلًا يوضح ما يشمله السعر وما قد يُحسب بشكل منفصل، وقارن عروضًا تتناول الإجراء نفسه.</p>
+     <p class="fee-guide-note">هذه أسئلة للمقارنة، وليست عرض سعر أو تأكيدًا بتوفّر خدمة لدى رُواء.</p>
     </div>
     <ul class="fee-checklist" aria-label="أسئلة توضيح تكلفة تبييض الأسنان">
-     <li><span class="fee-check-number" aria-hidden="true">01</span><span>هل يشمل العرض التقييم الأولي؟</span></li>
-     <li><span class="fee-check-number" aria-hidden="true">02</span><span>ما المواد والمستلزمات المستخدمة؟</span></li>
-     <li><span class="fee-check-number" aria-hidden="true">03</span><span>هل تتطلب الخطة جلسة واحدة أم أكثر؟</span></li>
-     <li><span class="fee-check-number" aria-hidden="true">04</span><span>هل تشمل القوالب المخصصة، إن وجدت؟</span></li>
-     <li><span class="fee-check-number" aria-hidden="true">05</span><span>هل تشمل تعليمات العناية أو المتابعة؟</span></li>
-     <li><span class="fee-check-number" aria-hidden="true">06</span><span>هل توجد رسوم إضافية محتملة؟</span></li>
+     <li><span class="fee-check-number" aria-hidden="true">01</span><span>هل يشمل السعر الفحص والتقييم الأولي؟</span></li>
+     <li><span class="fee-check-number" aria-hidden="true">02</span><span>ما نوع التبييض والمواد المستخدمة؟</span></li>
+     <li><span class="fee-check-number" aria-hidden="true">03</span><span>هل تشمل الخطة القوالب أو الجلسات الإضافية؟</span></li>
+     <li><span class="fee-check-number" aria-hidden="true">04</span><span>هل تُحسب المتابعة أو أي خدمات أخرى بشكل منفصل؟</span></li>
     </ul>
    </aside>
   </div>
