@@ -1601,6 +1601,7 @@ try {
     assert.ok(state.reviewSection.cardCopy.every(copy=>/رأي مريض موثّق|تجربة مريض حقيقية|تجربة فعلية/.test(copy)),`${vp.name}: no invented patient quote may be shown as real`);
     assert.equal(state.faqItems, 7, `${vp.name}: the six focused FAQ entries are not present`);
     assert.equal(state.teamProfile.heading,"أطباؤنا",vp.name + ": doctors section heading changed");
+    assert.deepEqual(state.teamProfile.cardHeadings,["فهم حالة الأسنان","خطة تناسب الحالة","إرشادات ومتابعة"],vp.name + ": team cards must present the three approved patient-care stages");
     assert.deepEqual(state.teamProfile.imageSources,["assets/ruwa-team-doctor-01.webp","assets/ruwa-team-doctor-02.webp","assets/ruwa-team-doctor-03.webp"],vp.name + ": team portrait sources changed");
     assert.ok(state.teamProfile.imageAlts.every(alt=>alt==="طبيب أسنان"),vp.name + ": doctor portraits must retain concise accessible alternative text");
     assert.ok(!/(صورة تمثيلية|نموذج تصميمي|صور الأطباء|مولّدة بالذكاء الاصطناعي)/.test(state.teamProfile.sectionText),vp.name + ": portfolio or illustrative-image disclosure must not appear inside the doctors section");
