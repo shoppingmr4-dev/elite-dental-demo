@@ -253,6 +253,11 @@ try {
         dir:document.documentElement.dir,
         heading:heading?.innerText?.replace(/\s+/g," ").trim() || "",
         heroLead:document.querySelector(".hero-lead")?.innerText?.trim() || "",
+        heroLeadMobileCopyVisible:(()=>{const el=document.querySelector(".hero-lead-copy-mobile");return Boolean(el&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility==="visible");})(),
+        heroLeadDesktopCopyVisible:(()=>{const el=document.querySelector(".hero-lead-copy-desktop");return Boolean(el&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility==="visible");})(),
+        heroLeadMobileLineCount:(()=>{const el=document.querySelector(".hero-lead");if(!el)return 0;const lineHeight=Number.parseFloat(getComputedStyle(el).lineHeight);return lineHeight>0?Math.round(el.getBoundingClientRect().height/lineHeight):0;})(),
+        heroLeadTextFullyVisible:(()=>{const el=document.querySelector(".hero-lead");return Boolean(el&&el.scrollHeight<=el.clientHeight+1);})(),
+        heroLeadDisclosureTogglePresent:Boolean(document.querySelector(".hero-lead-toggle")),
         redundantHeroNotesPresent:Boolean(document.querySelector(".hero-notes")),
         headlineLines:heading?.querySelectorAll(":scope > .hero-title-kicker, :scope > .hero-title-main, :scope > .hero-title-benefit").length || 0,
         headlineKicker:heading?.querySelector(".hero-title-kicker")?.innerText?.trim() || "",
@@ -923,7 +928,20 @@ try {
     }
     assert.equal(state.dir, "rtl", `${vp.name}: RTL direction missing`);
     assert.equal(state.heading, expectedHeading, `${vp.name}: primary Hero H1 wording changed`);
-    assert.equal(state.heroLead, "تعرّف إلى خيارات تبييض الأسنان، وما إذا كان الإجراء مناسبًا لحالة أسنانك. يبدأ القرار بتقييم صحة الأسنان واللثة وشرح النتائج المتوقعة والتكلفة والمخاطر قبل الموافقة على الخطة.", `${vp.name}: hero supporting copy changed`);
+    const expectedHeroLead = vp.width <= 600
+      ? "تعرّف إلى خيارات التبييض، ومدى ملاءمتها لحالة أسنانك."
+      : "تعرّف إلى خيارات تبييض الأسنان، وما إذا كان الإجراء مناسبًا لحالة أسنانك. يبدأ القرار بتقييم صحة الأسنان واللثة وشرح النتائج المتوقعة والتكلفة والمخاطر قبل الموافقة على الخطة.";
+    assert.equal(state.heroLead, expectedHeroLead, `${vp.name}: responsive Hero supporting copy changed`);
+    assert.equal(state.heroLeadDisclosureTogglePresent, false, `${vp.name}: obsolete Hero copy disclosure arrow must be removed`);
+    if (vp.width <= 600) {
+      assert.equal(state.heroLeadMobileCopyVisible, true, `${vp.name}: concise mobile Hero copy must be visible`);
+      assert.equal(state.heroLeadDesktopCopyVisible, false, `${vp.name}: long desktop Hero copy must be hidden on phones`);
+      assert.ok(state.heroLeadMobileLineCount >= 1 && state.heroLeadMobileLineCount <= 3, `${vp.name}: mobile Hero copy must fit within three lines; got ${state.heroLeadMobileLineCount}`);
+      assert.equal(state.heroLeadTextFullyVisible, true, `${vp.name}: mobile Hero copy is clipped or truncated`);
+    } else {
+      assert.equal(state.heroLeadMobileCopyVisible, false, `${vp.name}: phone-only Hero copy must stay hidden above 600px`);
+      assert.equal(state.heroLeadDesktopCopyVisible, true, `${vp.name}: full Hero copy must remain visible on tablet and desktop`);
+    }
     assert.equal(state.heroTitleKickerPresent, false, `${vp.name}: the primary H1 must not contain a separate promotional lead-in`);
     assert.equal(state.heroCaptionFontSize, 12, `${vp.name}: the Hero portrait caption must remain comfortably readable`);
     assert.ok(state.heroNumbersFontVariant.includes("tabular-nums"), `${vp.name}: numbered labels must use consistent tabular figures`);
