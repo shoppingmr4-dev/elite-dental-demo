@@ -1733,6 +1733,11 @@ body,button,input,select,textarea{font-family:var(--body)}
 ):active{
  filter:brightness(.94) saturate(1.06);
 }
+/* Keep the tablet's measured fixed CTA width from constraining compact phones. */
+@media(max-width:720px){
+ .site-header .header-action{width:auto;flex-basis:auto}
+}
+
 </style>
 
 <!-- Pinned GSAP runtime: deferred so it never blocks the initial Hero render. -->
