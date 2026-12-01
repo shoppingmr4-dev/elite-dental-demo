@@ -1539,9 +1539,9 @@ try {
     }
     assert.equal(state.contactHasDeadEnd, false, `${vp.name}: contact section still contains a dead-end return link`);
     assert.ok(state.contentSections.every(Boolean), `${vp.name}: one or more educational sections are missing`);
-    assert.deepEqual(state.pageSectionOrder, ["top","causes","options","journey","suitability","team","reviews","visit","consultation","faq"], `${vp.name}: page sections are missing or not in the approved patient-journey order`);
+    assert.deepEqual(state.pageSectionOrder, ["top","causes","options","journey","suitability","team","reviews","visit","faq","consultation"], `${vp.name}: page sections are missing or not in the approved patient-journey order`);
      assert.equal(state.visitSection.present,true,`${vp.name}: Riyadh location section is missing`);
-     assert.equal(state.visitSection.heading,"في قلب الرياض: حيّ العليا",`${vp.name}: proposed Al Olaya section heading is incorrect`);
+     assert.equal(state.visitSection.heading,"زورونا في حيّ العليا بالرياض",`${vp.name}: proposed Al Olaya section heading is incorrect`);
      assert.equal(state.visitSection.city,true,`${vp.name}: location city must be Riyadh`);
      assert.equal(state.visitSection.country,true,`${vp.name}: location country is incorrect`);
      assert.equal(state.visitSection.mapImageSrc,"assets/riyadh-schematic-map.svg",`${vp.name}: visit artwork must use the committed local SVG asset`);
@@ -1577,7 +1577,7 @@ try {
      assert.equal(state.patientDecisionContent.visitLocationDetails,3,`${vp.name}: central location must show street, district and city details`);
      assert.ok(!state.patientDecisionContent.optionsOverflow&&!state.patientDecisionContent.feeOverflow&&!state.patientDecisionContent.decisionOverflow&&!state.patientDecisionContent.visitOverflow,`${vp.name}: patient decision components overflow their containers`);
     assert.equal(state.journeyHeading,"كيف تسير خطوات التبييض؟",`${vp.name}: treatment journey heading is incorrect`);
-    assert.equal(state.consultationHeading,"اطلب موعدًا لتقييم تبييض الأسنان",`${vp.name}: appointment request headline is incorrect`);
+    assert.equal(state.consultationHeading,"ابدأ بتقييم تبييض أسنانك",`${vp.name}: appointment request headline is incorrect`);
     assert.equal(state.decisionChecklistHeading,"ما الذي ينبغي تقييمه قبل التبييض؟",`${vp.name}: pre-decision checklist heading is incorrect`);
     assert.equal(state.decisionOutcomeHeading,"النتائج المتوقعة وحدودها",`${vp.name}: outcome consideration heading is incorrect`);
     assert.equal(state.journeyStepCount,4,`${vp.name}: treatment journey must contain four clear steps`);
@@ -1599,9 +1599,9 @@ try {
     assert.deepEqual(state.reviewSection.cardLabels,["نموذج تجريبي","نموذج تجريبي","نموذج تجريبي"],`${vp.name}: each illustrative sample must be clearly labelled`);
     assert.equal(state.reviewSection.placeholders,0,`${vp.name}: review cards must contain polished illustrative sample copy, not empty placeholders`);
     assert.ok(state.reviewSection.cardCopy.every(copy=>copy.startsWith("«")&&copy.endsWith("»"))&&state.reviewSection.cardCopy.every(copy=>copy.length>100),`${vp.name}: all three illustrative reviews must read as complete, natural sample quotations`);
-    assert.equal(state.faqItems, 7, `${vp.name}: the six focused FAQ entries are not present`);
-    assert.equal(state.teamProfile.heading,"أطباؤنا",vp.name + ": doctors section heading changed");
-    assert.deepEqual(state.teamProfile.cardHeadings,["فهم حالة الأسنان","خطة تناسب الحالة","إرشادات ومتابعة"],vp.name + ": team cards must present the three approved patient-care stages");
+    assert.equal(state.faqItems, 9, `${vp.name}: all nine approved FAQ entries must be present`);
+    assert.equal(state.teamProfile.heading,"فريق رُواء الطبي",vp.name + ": team section heading changed");
+    assert.deepEqual(state.teamProfile.cardHeadings,["تقييم حالة الأسنان","اختيار الطريقة المناسبة","العناية للحفاظ على النتيجة"],vp.name + ": team cards must present the three approved patient-care stages");
     assert.deepEqual(state.teamProfile.imageSources,["assets/ruwa-team-doctor-01.webp","assets/ruwa-team-doctor-02.webp","assets/ruwa-team-doctor-03.webp"],vp.name + ": team portrait sources changed");
     assert.ok(state.teamProfile.imageAlts.every(alt=>alt==="طبيب أسنان"),vp.name + ": doctor portraits must retain concise accessible alternative text");
     assert.ok(!/(صورة تمثيلية|نموذج تصميمي|صور الأطباء|مولّدة بالذكاء الاصطناعي)/.test(state.teamProfile.sectionText),vp.name + ": portfolio or illustrative-image disclosure must not appear inside the doctors section");
