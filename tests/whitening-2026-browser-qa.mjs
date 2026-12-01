@@ -1112,7 +1112,7 @@ try {
     assert.equal(state.heroImageNaturalWidth, 768, `${vp.name}: Hero portrait intrinsic width changed unexpectedly`);
     assert.equal(state.heroImageNaturalHeight, 1152, `${vp.name}: Hero portrait intrinsic height changed unexpectedly`);
     assert.equal(state.heroImageDeclaredWidth, 768, `${vp.name}: the optimized Hero image width attribute must remain accurate`);
-    assert.equal(state.heroImageDeclaredHeight, 336, `${vp.name}: the optimized Hero image height attribute must remain accurate`);
+    assert.equal(state.heroImageDeclaredHeight, 1152, `${vp.name}: the optimized Hero image height attribute must remain accurate`);
     assert.equal(state.heroImageParentTag, "FIGURE", `${vp.name}: the approved Hero image must remain inside its original figure`);
     assert.equal(state.heroImageParentClass, "hero-visual", `${vp.name}: the approved Hero image must remain inside .hero-visual`);
     assert.equal(state.heroImageObjectPosition, "50% 100%", `${vp.name}: the approved Hero image focal positioning changed`);
