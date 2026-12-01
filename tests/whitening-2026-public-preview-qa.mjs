@@ -198,7 +198,7 @@ try {
     assert.equal(initial.heroImageVisible, true, `${viewport.name}: Hero portrait is not visibly rendered`);
     assert.equal(initial.heroImageSource, "assets/ruwa-hero-90-768.webp", `${viewport.name}: wrong Hero portrait asset`);
     assert.equal(initial.heroImageWidth, 768, `${viewport.name}: portrait intrinsic width is incorrect`);
-    assert.equal(initial.heroImageHeight, 336, `${viewport.name}: portrait intrinsic height is incorrect`);
+    assert.equal(initial.heroImageHeight, 1152, `${viewport.name}: portrait intrinsic height is incorrect`);
     assert.ok(initial.heroImageTiltDegrees >= 0.2 && initial.heroImageTiltDegrees <= 1.1, `${viewport.name}: dentist portrait must lean slightly toward the Hero copy`);
     assert.equal(initial.heroImagePreloadPresent, true, `${viewport.name}: original WebP Hero portrait preload is missing`);
     assert.equal(initial.heroAvifSourcePresent, true, `${viewport.name}: unexpected AVIF source remains in Hero markup`);
