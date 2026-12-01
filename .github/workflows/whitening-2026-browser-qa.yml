@@ -192,6 +192,11 @@ jobs:
           BASE_URL: http://127.0.0.1:4173/whitening-2026.html
         run: node tests/whitening-lcp-diagnostics.mjs
 
+      - name: Measure cold mobile LCP under 4x CPU and cellular network throttling
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-lcp-throttled-diagnostics.mjs
+
       - name: Compare baseline and updated Lighthouse performance
         env:
           BASELINE_URL: http://127.0.0.1:4174/whitening-2026.html
