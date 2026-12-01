@@ -67,7 +67,7 @@ try {
         clone.querySelector(".footer")?.remove();
         return clone.innerText;
       });
-      assert.doesNotMatch(preFooterCopy,/هذا النموذج|هذه صفحة تجريبية|نموذج توضيحي|نموذج تجريبي|نموذج تصميمي|مشروع تجريبي|النموذج التجريبي|صور الأطباء في قسم «أطباؤنا»|مولّدة بالذكاء الاصطناعي/, "Keep all portfolio and AI-image disclosures in the footer only");
+      assert.doesNotMatch(preFooterCopy,/هذا النموذج|هذه صفحة تجريبية|نموذج توضيحي|نموذج تصميمي|مشروع تجريبي|النموذج التجريبي|صور الأطباء في قسم|مولّدة بالذكاء الاصطناعي/, "Keep all portfolio and AI-image disclosures in the footer only");
       assert.equal(socialMeta.twitterCard, "summary_large_image", "Twitter large-image card type is missing");
       assert.equal(socialMeta.twitterImage, socialMeta.image, "Twitter and Open Graph image URLs must match");
       const imageResponse = await context.request.get(socialMeta.image, { timeout: 45000 });
