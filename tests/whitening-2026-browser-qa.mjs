@@ -544,7 +544,7 @@ try {
             return context.getImageData(0,0,1,1).data[3];
           }catch{return -1;}
         })(),
-        heroImageDisclosurePresent:Boolean(document.querySelector(".footer-notes")?.innerText.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض")),
+        heroImageDisclosurePresent:Boolean(document.querySelector(".footer-notes")?.innerText.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")),
         heroBottomItemCount:document.querySelectorAll(".hero-bottom-item").length,
         heroLegacyCssPresent:[".photo-frame",".visual-backdrop",".visual-outline",".visual-index",".visual-caption",".visual-side-note",".photo-label","photoEnter"].some(selector=>
           [...document.querySelectorAll("style")].some(style=>style.textContent.includes(selector))),
@@ -1606,7 +1606,7 @@ try {
     assert.ok(state.teamProfile.imageAlts.every(alt=>alt==="طبيب أسنان"),vp.name + ": doctor portraits must retain concise accessible alternative text");
     assert.ok(!/(صورة تمثيلية|نموذج تصميمي|صور الأطباء|مولّدة بالذكاء الاصطناعي)/.test(state.teamProfile.sectionText),vp.name + ": portfolio or illustrative-image disclosure must not appear inside the doctors section");
     assert.deepEqual(state.teamProfile.photoLabels,[],vp.name + ": illustrative labels must not appear over the portraits");
-    assert.ok(state.teamProfile.footerDisclosure.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض")&&state.teamProfile.footerDisclosure.includes("لا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء"),vp.name + ": team-image disclosure must appear in footer notes only");
+    assert.ok(state.teamProfile.footerDisclosure.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")&&state.teamProfile.footerDisclosure.includes("لا تمثّل أشخاصًا حقيقيين أو أطباء يعملون في رُواء"),vp.name + ": team-image disclosure must appear in footer notes only");
 
     assert.equal(state.teamProfile.cardCount,3,vp.name + ": exactly three team portrait cards must be present");
     assert.equal(state.teamProfile.imagesLoaded,true,vp.name + ": one or more team portraits failed to load");
