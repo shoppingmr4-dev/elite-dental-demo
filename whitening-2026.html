@@ -960,6 +960,11 @@ body,button,input,select,textarea{font-family:var(--body)}
  flex:0 0 auto;
  align-self:center;
 }
+/* Keep the CTA label tied to the responsive button typography at every scroll state. */
+.site-header .header-action > span {
+ font-size:inherit;
+ line-height:inherit;
+}
 .site-header .header-action::before {
  content:"";
  position:absolute;
