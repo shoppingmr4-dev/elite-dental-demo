@@ -125,13 +125,14 @@ try {
         cta: rect(cta),
         logoLoaded: Boolean(logo?.complete && logo.naturalWidth > 0),
         heroImageCount: document.querySelectorAll(".hero img").length,
-        heroImageLoaded: Boolean(heroPortrait?.complete&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
+        heroImageLoaded: Boolean(heroPortrait?.complete&&heroPortrait.naturalWidth===448&&heroPortrait.naturalHeight===672),
         heroImageVisible: Boolean(heroPortrait&&heroPortrait.getBoundingClientRect().width>0&&heroPortrait.getBoundingClientRect().height>0&&getComputedStyle(heroPortrait).visibility==="visible"&&getComputedStyle(heroPortrait).display!=="none"),
         heroImageSource: heroPortrait?.getAttribute("src")||"",
         heroImageWidth: heroPortrait?.naturalWidth||0,
         heroImageHeight: heroPortrait?.naturalHeight||0,
         heroImageTiltDegrees:(()=>{if(!heroPortrait)return 0;const transform=getComputedStyle(heroPortrait).transform;if(transform==="none")return 0;const values=transform.slice(transform.indexOf("(")+1,-1).split(",").map(Number);return values.length===6?Math.atan2(values[1],values[0])*180/Math.PI:0;})(),
-        heroImagePreloadPresent: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>new URL(link.href).pathname.endsWith("/assets/ruwa-hero-90-768.webp")),
+        heroImagePreloadPresent: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>new URL(link.href).pathname.endsWith("/assets/ruwa-hero-portrait-v3.avif")),
+        heroAvifSourcePresent: document.querySelector('.hero picture source[type="image/avif"]')?.getAttribute("srcset")==="assets/ruwa-hero-portrait-v3.avif",
         heroMarkupImageReferencePresent: Boolean(document.querySelector(".hero")?.innerHTML.includes("assets/ruwa-hero-90-768.webp")),
         heroImageDisclosurePresent: Boolean(document.querySelector(".footer-notes")?.innerText.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")),
         heroVisualNodeCount: document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
@@ -196,10 +197,11 @@ try {
     assert.equal(initial.heroImageLoaded, true, `${viewport.name}: approved local Hero portrait did not load at its intrinsic size`);
     assert.equal(initial.heroImageVisible, true, `${viewport.name}: Hero portrait is not visibly rendered`);
     assert.equal(initial.heroImageSource, "assets/ruwa-hero-90-768.webp", `${viewport.name}: wrong Hero portrait asset`);
-    assert.equal(initial.heroImageWidth, 768, `${viewport.name}: portrait intrinsic width is incorrect`);
-    assert.equal(initial.heroImageHeight, 1152, `${viewport.name}: portrait intrinsic height is incorrect`);
+    assert.equal(initial.heroImageWidth, 448, `${viewport.name}: portrait intrinsic width is incorrect`);
+    assert.equal(initial.heroImageHeight, 672, `${viewport.name}: portrait intrinsic height is incorrect`);
     assert.ok(initial.heroImageTiltDegrees >= 0.2 && initial.heroImageTiltDegrees <= 1.1, `${viewport.name}: dentist portrait must lean slightly toward the Hero copy`);
-    assert.equal(initial.heroImagePreloadPresent, true, `${viewport.name}: Hero portrait preload is missing`);
+    assert.equal(initial.heroImagePreloadPresent, true, `${viewport.name}: AVIF Hero portrait preload is missing`);
+    assert.equal(initial.heroAvifSourcePresent, true, `${viewport.name}: optimized AVIF source is missing`);
     assert.equal(initial.heroMarkupImageReferencePresent, true, `${viewport.name}: Hero does not use the approved local portrait`);
     assert.equal(initial.heroImageDisclosurePresent, true, `${viewport.name}: AI-generated portrait disclosure is missing`);
     assert.equal(initial.heroVisualNodeCount, 0, `${viewport.name}: image frame/decorative elements remain`);
