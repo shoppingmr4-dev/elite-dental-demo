@@ -50,7 +50,7 @@ assert.ok(visitSection.includes("الشارع") && visitSection.includes("شار
 const mapImage = visitSection.match(/<img\b[^>]*data-visit-map-image[^>]*>/)?.[0] || "";
 assert.ok(mapImage.includes('src="assets/riyadh-schematic-map.svg"'), "Use the committed local schematic SVG illustration");
 assert.ok(mapImage.includes('loading="lazy"') && mapImage.includes('width="1200"') && mapImage.includes('height="720"'), "Local illustration must lazy-load and reserve its intrinsic dimensions");
-assert.ok(mapImage.includes('alt="مخطط بصري لمنطقة حي العليا في الرياض"'), "Illustration alt text must retain the approved concise description");
+assert.ok(mapImage.includes('alt="تصوير تجريدي مستوحى من حي العليا، لا يمثّل خريطة جغرافية"'), "Illustration alt text must accurately identify the artwork as abstract rather than a geographic map");
 assert.ok(html.includes("حيّ العليا وبيانات المنطقة الظاهرة في قسم الموقع عناصر تصوّرية، وليست عنوانًا فعليًا أو موقعًا معتمدًا لعيادة"), "Footer must clearly disclose that the displayed district is conceptual and not a verified clinic address");
 const cityMapLink = visitSection.match(/<a class="visit-map-action"[^>]*href="([^"]+)"/)?.[1] || "";
 assert.ok(cityMapLink.startsWith("https://www.google.com/maps/search/?api=1&amp;query=Olaya+Street%2C+Al+Olaya"), "Open a Google Maps search for Olaya Street in Al Olaya, not an exact clinic pin");
