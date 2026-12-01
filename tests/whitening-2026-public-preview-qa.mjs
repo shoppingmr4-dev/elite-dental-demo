@@ -133,7 +133,7 @@ try {
         heroImageTiltDegrees:(()=>{if(!heroPortrait)return 0;const transform=getComputedStyle(heroPortrait).transform;if(transform==="none")return 0;const values=transform.slice(transform.indexOf("(")+1,-1).split(",").map(Number);return values.length===6?Math.atan2(values[1],values[0])*180/Math.PI:0;})(),
         heroImagePreloadPresent: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>new URL(link.href).pathname.endsWith("/assets/ruwa-hero-90-768.webp")),
         heroMarkupImageReferencePresent: Boolean(document.querySelector(".hero")?.innerHTML.includes("assets/ruwa-hero-90-768.webp")),
-        heroImageDisclosurePresent: Boolean(document.querySelector(".footer-notes")?.innerText.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض")),
+        heroImageDisclosurePresent: Boolean(document.querySelector(".footer-notes")?.innerText.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")),
         heroVisualNodeCount: document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
         heroBottomItemCount: document.querySelectorAll(".hero-bottom-item").length,
         heroCopyLayoutValid: (() => {
