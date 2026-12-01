@@ -291,7 +291,7 @@ assert.doesNotMatch(heroImage, /<picture>|<source/);
 assert.match(heroImage, /width="224"/);
 assert.match(heroImage, /height="336"/);
 assert.match(heroImage, /fetchpriority="high"/);
-assert.match(html, /alt="صورة توضيحية لطبيب أسنان يرتدي معطفًا أبيض وزيًا طبيًا كحليًا وسماعة طبيب\."/);
+assert.match(html, /alt="صورة توضيحية لطبيب أسنان مولّد بالذكاء الاصطناعي، يرتدي معطفًا أبيض وزيًا طبيًا كحليًا وسماعة طبيب\."/);
 
 const footerStart = html.indexOf('<footer class="footer"');
 const footerEnd = html.indexOf("</footer>", footerStart) + "</footer>".length;
