@@ -985,6 +985,8 @@ body,button,input,select,textarea{font-family:var(--body)}
  box-shadow:0 2px 7px rgba(24,122,128,.12);
 }
 @media(max-width:920px) {
+ /* Keep the contact pill at its intrinsic width while the header compacts. */
+ .site-header .header-action { flex:0 0 auto; }
  .site-header .header-action::before {
   height:calc(42px - 4px * var(--header-progress));
  }
