@@ -125,7 +125,7 @@ try {
         cta: rect(cta),
         logoLoaded: Boolean(logo?.complete && logo.naturalWidth > 0),
         heroImageCount: document.querySelectorAll(".hero img").length,
-        heroImageLoaded: Boolean(heroPortrait?.complete&&heroPortrait.naturalWidth===448&&heroPortrait.naturalHeight===672),
+        heroImageLoaded: Boolean(heroPortrait?.complete&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
         heroImageVisible: Boolean(heroPortrait&&heroPortrait.getBoundingClientRect().width>0&&heroPortrait.getBoundingClientRect().height>0&&getComputedStyle(heroPortrait).visibility==="visible"&&getComputedStyle(heroPortrait).display!=="none"),
         heroImageSource: heroPortrait?.getAttribute("src")||"",
         heroImageWidth: heroPortrait?.naturalWidth||0,
@@ -197,7 +197,7 @@ try {
     assert.equal(initial.heroImageLoaded, true, `${viewport.name}: approved local Hero portrait did not load at its intrinsic size`);
     assert.equal(initial.heroImageVisible, true, `${viewport.name}: Hero portrait is not visibly rendered`);
     assert.equal(initial.heroImageSource, "assets/ruwa-hero-90-768.webp", `${viewport.name}: wrong Hero portrait asset`);
-    assert.equal(initial.heroImageWidth, 448, `${viewport.name}: portrait intrinsic width is incorrect`);
+    assert.equal(initial.heroImageWidth, 768, `${viewport.name}: portrait intrinsic width is incorrect`);
     assert.equal(initial.heroImageHeight, 336, `${viewport.name}: portrait intrinsic height is incorrect`);
     assert.ok(initial.heroImageTiltDegrees >= 0.2 && initial.heroImageTiltDegrees <= 1.1, `${viewport.name}: dentist portrait must lean slightly toward the Hero copy`);
     assert.equal(initial.heroImagePreloadPresent, true, `${viewport.name}: original WebP Hero portrait preload is missing`);
