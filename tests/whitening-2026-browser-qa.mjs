@@ -1518,6 +1518,9 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForFunction(() => !document.querySelector(".site-header")?.classList.contains("is-compact"), null, { timeout: 3000 });
     await page.waitForFunction(() => Number.parseFloat(getComputedStyle(document.querySelector(".site-header")).getPropertyValue("--header-progress"))<0.001, null, { timeout: 3000 });
+    // The shared scroll progress reaches zero before the 360ms CSS translate transition finishes.
+    // Wait for the header controls to complete their return motion before asserting final geometry.
+    await page.waitForTimeout(400);
     const restoredHeaderMetrics = await measureHeader(page);
     assert.equal(restoredHeaderMetrics.headerProgress,0, `${vp.name}: shared header progress did not restore to zero`);
     assert.equal(restoredHeaderMetrics.actionHeight, initialHeaderMetrics.actionHeight, `${vp.name}: header CTA did not restore at the top`);
