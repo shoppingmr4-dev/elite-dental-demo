@@ -1539,21 +1539,22 @@ try {
       const brand=header.querySelector(".brand");
       const style=getComputedStyle(action);
       const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}};
+      const actionStyle=el=>{
+        const s=getComputedStyle(el);
+        return {font:s.font,fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,
+          paddingInline:s.paddingInline,gap:s.gap,flex:s.flex,minWidth:s.minWidth,maxWidth:s.maxWidth,
+          width:s.width,boxSizing:s.boxSizing,transform:s.transform,translate:s.translate,
+          lineHeight:s.lineHeight,letterSpacing:s.letterSpacing};
+      };
       return {
         actionTranslate:style.translate,
         actionConverge:getComputedStyle(header).getPropertyValue("--action-converge-x"),
-        actionFontFamily:style.fontFamily,
-        actionFontSize:style.fontSize,
-        actionFontWeight:style.fontWeight,
-        actionLetterSpacing:style.letterSpacing,
-        actionPaddingInline:style.paddingInline,
-        actionGap:style.gap,
-        actionBoxSizing:style.boxSizing,
+        fontsStatus:document.fonts.status,
+        ibmFontLoaded:document.fonts.check('700 14px "IBM Plex Sans Arabic"',"اتصل بنا"),
+        actionStyle:actionStyle(action),
+        innerStyle:{display:getComputedStyle(inner).display,gap:getComputedStyle(inner).gap,padding:getComputedStyle(inner).padding},
         actionText:action.innerText,
-        inner:rect(inner),
-        header:rect(header),
-        brand:rect(brand),
-        action:rect(action)
+        inner:rect(inner),header:rect(header),brand:rect(brand),action:rect(action)
       };
     });
     console.log("[HEADER-RESTORE-DIAGNOSTIC]", JSON.stringify({viewport:vp.name,initialAction:initialHeaderMetrics.action,restoredAction:restoredHeaderMetrics.action,initialBrand:initialHeaderMetrics.brand,restoredBrand:restoredHeaderMetrics.brand,progress:restoredHeaderMetrics.headerProgress,...headerRestoreDiagnostic}));
