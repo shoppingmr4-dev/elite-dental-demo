@@ -1323,6 +1323,16 @@ try {
         Number.parseFloat(getComputedStyle(header).getPropertyValue("--header-progress"))<.001;
     },null,{timeout:3000});
 
+    // The local Arabic font stylesheet is intentionally non-render-blocking. Wait for its
+    // font face before recording geometry so fallback-to-final font swapping is not
+    // misclassified as a scroll-restoration regression.
+    await page.waitForFunction(()=>{
+      const fontStylesheet=[...document.querySelectorAll('link[rel="stylesheet"]')]
+        .find(link=>link.href.includes("local-fonts.css"));
+      return fontStylesheet?.media==="all" &&
+        document.fonts.check('700 14px "Alexandria"',"اتصل بنا");
+    },null,{timeout:8000});
+    await page.evaluate(()=>document.fonts.ready);
     const initialHeaderMetrics = await measureHeader(page);
     const verifyHeaderTouchTargets=(metrics,stateName)=>{
       assert.ok(metrics.action.width>=44 && metrics.action.height>=44,
