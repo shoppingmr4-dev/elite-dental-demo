@@ -2883,7 +2883,7 @@ body,button,input,select,textarea{font-family:var(--body)}
  },{once:true});
 
  applyProgress();
- if(document.fonts?.ready)document.fonts.ready.then(scheduleMeasure).catch(()=>{});
+ if(document.fonts?.ready)document.fonts.ready.then(measureConvergence).catch(()=>{});
  else scheduleMeasure();
 })();
  
