@@ -1334,6 +1334,16 @@ try {
     },null,{timeout:8000});
     await page.evaluate(()=>document.fonts.ready);
     const initialHeaderMetrics = await measureHeader(page);
+    const initialHeaderStyleDiagnostic = await page.evaluate(() => {
+      const header=document.querySelector(".site-header"),inner=header.querySelector(".header-inner"),action=header.querySelector(".header-action");
+      const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,left:r.left,right:r.right,width:r.width}};
+      const style=el=>{const s=getComputedStyle(el);return {font:s.font,fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,
+        paddingInline:s.paddingInline,gap:s.gap,flex:s.flex,minWidth:s.minWidth,maxWidth:s.maxWidth,width:s.width,
+        boxSizing:s.boxSizing,lineHeight:s.lineHeight,letterSpacing:s.letterSpacing,display:s.display}};
+      return {fontsStatus:document.fonts.status,ibmFontLoaded:document.fonts.check('700 14px "IBM Plex Sans Arabic"',"اتصل بنا"),
+        header:rect(header),inner:rect(inner),innerStyle:style(inner),action:rect(action),actionStyle:style(action),
+        children:[...action.children].map(el=>({tag:el.tagName,className:el.className,text:el.textContent,rect:rect(el),style:style(el)}))};
+    });
     const verifyHeaderTouchTargets=(metrics,stateName)=>{
       assert.ok(metrics.action.width>=44 && metrics.action.height>=44,
         `${vp.name}: WhatsApp CTA must have an actual 44×44px minimum target in the ${stateName} state (measured ${metrics.action.width.toFixed(2)}×${metrics.action.height.toFixed(2)}px)`);
@@ -1557,7 +1567,7 @@ try {
         inner:rect(inner),header:rect(header),brand:rect(brand),action:rect(action)
       };
     });
-    console.log("[HEADER-RESTORE-DIAGNOSTIC]", JSON.stringify({viewport:vp.name,initialAction:initialHeaderMetrics.action,restoredAction:restoredHeaderMetrics.action,initialBrand:initialHeaderMetrics.brand,restoredBrand:restoredHeaderMetrics.brand,progress:restoredHeaderMetrics.headerProgress,...headerRestoreDiagnostic}));
+    console.log("[HEADER-RESTORE-DIAGNOSTIC]", JSON.stringify({viewport:vp.name,initialAction:initialHeaderMetrics.action,restoredAction:restoredHeaderMetrics.action,initialBrand:initialHeaderMetrics.brand,restoredBrand:restoredHeaderMetrics.brand,initialHeaderStyleDiagnostic,progress:restoredHeaderMetrics.headerProgress,...headerRestoreDiagnostic}));
     assert.equal(restoredHeaderMetrics.headerProgress,0, `${vp.name}: shared header progress did not restore to zero`);
     assert.equal(restoredHeaderMetrics.actionHeight, initialHeaderMetrics.actionHeight, `${vp.name}: header CTA did not restore at the top`);
     assert.equal(restoredHeaderMetrics.wordmarkSize, initialHeaderMetrics.wordmarkSize, `${vp.name}: brand wordmark did not restore at the top`);
