@@ -182,6 +182,11 @@ jobs:
           BASE_URL: http://127.0.0.1:4173/whitening-2026.html
         run: node tests/whatsapp-collision-qa.mjs
 
+      - name: Profile mobile JavaScript CPU hotspots without changing the page
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-performance-profile.mjs
+
       - name: Compare baseline and updated Lighthouse performance
         env:
           BASELINE_URL: http://127.0.0.1:4174/whitening-2026.html
