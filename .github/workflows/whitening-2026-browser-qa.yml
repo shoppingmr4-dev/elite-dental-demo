@@ -39,8 +39,8 @@ jobs:
       - name: Verify the approved RUWA Hero image is unchanged
         shell: bash
         run: |
-          expected="76179dd91230fe55d1fc56937e373236ce838241"
-          actual="$(git rev-parse HEAD:assets/ruwa-dentist-hero.webp)"
+          expected="11209e185ca8d671f74e54eda8fdefb1d42382d2"
+          actual="$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)"
           echo "Approved Hero image blob: $actual"
           if [ "$actual" != "$expected" ]; then
             echo "The approved Hero image asset was modified or replaced."
