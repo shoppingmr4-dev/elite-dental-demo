@@ -2704,6 +2704,7 @@ body,button,input,select,textarea{font-family:var(--body)}
  const action=header.querySelector(".header-action");
  let compact=null;
  let measureFrame=null;
+ let convergenceMeasured=false;
 
  const measureConvergence=()=>{
   if(window.innerWidth<=920){
@@ -2824,6 +2825,7 @@ body,button,input,select,textarea{font-family:var(--body)}
   header.style.setProperty("--action-converge-x",actionTravel.toFixed(3)+"px");
   header.style.setProperty("--frame-left-travel",frameLeftTravel.toFixed(3)+"px");
   header.style.setProperty("--frame-right-travel",frameRightTravel.toFixed(3)+"px");
+  convergenceMeasured=true;
  };
 
  const scheduleMeasure=()=>{
@@ -2863,7 +2865,10 @@ body,button,input,select,textarea{font-family:var(--body)}
   scrollFrame=requestAnimationFrame(applyProgress);
  };
 
- window.addEventListener("scroll",scheduleProgress,{passive:true});
+ window.addEventListener("scroll",()=>{
+  if(!convergenceMeasured)scheduleMeasure();
+  scheduleProgress();
+ },{passive:true});
  window.addEventListener("resize",scheduleMeasure,{passive:true});
  window.addEventListener("resize",scheduleProgress,{passive:true});
  reducedMotion.addEventListener?.("change",scheduleProgress);
@@ -2875,9 +2880,9 @@ body,button,input,select,textarea{font-family:var(--body)}
   measureFrame=null;
  },{once:true});
 
- measureConvergence();
  applyProgress();
  if(document.fonts?.ready)document.fonts.ready.then(scheduleMeasure).catch(()=>{});
+ else scheduleMeasure();
 })();
  
 
