@@ -628,6 +628,7 @@ try {
           const sectionRect=section?rect(section):null;
           const cardRects=cards.map(rect);
           return {
+            heading:section?.querySelector("#expectations-title")?.innerText.trim()||"",
             cardCount:cards.length,
             cardTitles:cards.map(card=>card.querySelector("h3")?.innerText.trim()||""),
             gridColumnCount:grid?getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length:0,
@@ -1579,7 +1580,7 @@ try {
     assert.equal(state.journeyHeading,"كيف تسير خطوات التبييض؟",`${vp.name}: treatment journey heading is incorrect`);
     assert.equal(state.consultationHeading,"ابدأ بتقييم تبييض أسنانك",`${vp.name}: appointment request headline is incorrect`);
     assert.equal(state.decisionChecklistHeading,"ما الذي ينبغي تقييمه قبل التبييض؟",`${vp.name}: pre-decision checklist heading is incorrect`);
-    assert.equal(state.decisionOutcomeHeading,"النتائج المتوقعة وحدودها",`${vp.name}: outcome consideration heading is incorrect`);
+    assert.equal(state.expectationsSection.heading,"ما الذي يمكن توقعه من التبييض؟",`${vp.name}: outcome consideration heading is incorrect`);
     assert.equal(state.journeyStepCount,4,`${vp.name}: treatment journey must contain four clear steps`);
     assert.equal(state.journeyListTag,"OL",`${vp.name}: treatment journey must use an ordered list`);
     assert.equal(state.journeyListLabel,"الخطوات الأربع لتقييم خيارات تبييض الأسنان",`${vp.name}: treatment journey list must have an accessible Arabic label`);
