@@ -2852,13 +2852,7 @@ body,button,input,select,textarea{font-family:var(--body)}
   });
  };
 
- // Keep the clone-and-measure layout work out of the initial rendering window.
- // If the visitor scrolls first, the scroll handler still measures immediately.
- const scheduleInitialMeasure=()=>{
-  const run=()=>scheduleMeasure();
-  if("requestIdleCallback" in window)window.requestIdleCallback(run,{timeout:1200});
-  else window.setTimeout(run,250);
- };
+
 
  const SCROLL_RANGE=600;
  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -2905,8 +2899,8 @@ body,button,input,select,textarea{font-family:var(--body)}
  },{once:true});
 
  applyProgress();
- if(document.fonts?.ready)document.fonts.ready.then(scheduleInitialMeasure).catch(scheduleInitialMeasure);
- else scheduleInitialMeasure();
+ if(document.fonts?.ready)document.fonts.ready.then(measureConvergence).catch(()=>{});
+ else scheduleMeasure();
 })();
  
 
