@@ -187,6 +187,11 @@ jobs:
           BASE_URL: http://127.0.0.1:4173/whitening-2026.html
         run: node tests/whitening-performance-profile.mjs
 
+      - name: Diagnose mobile LCP image paint timing and long tasks
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-lcp-diagnostics.mjs
+
       - name: Compare baseline and updated Lighthouse performance
         env:
           BASELINE_URL: http://127.0.0.1:4174/whitening-2026.html
