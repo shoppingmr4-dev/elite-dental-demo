@@ -1522,6 +1522,7 @@ try {
     // Wait for the header controls to complete their return motion before asserting final geometry.
     await page.waitForTimeout(400);
     const restoredHeaderMetrics = await measureHeader(page);
+    console.log("[HEADER-RESTORE-DIAGNOSTIC]", JSON.stringify({viewport:vp.name,initialAction:initialHeaderMetrics.action,restoredAction:restoredHeaderMetrics.action,initialBrand:initialHeaderMetrics.brand,restoredBrand:restoredHeaderMetrics.brand,progress:restoredHeaderMetrics.headerProgress,actionTranslate:getComputedStyle(document.querySelector(".header-action")).translate,actionConverge:getComputedStyle(document.querySelector(".site-header")).getPropertyValue("--action-converge-x")}));
     assert.equal(restoredHeaderMetrics.headerProgress,0, `${vp.name}: shared header progress did not restore to zero`);
     assert.equal(restoredHeaderMetrics.actionHeight, initialHeaderMetrics.actionHeight, `${vp.name}: header CTA did not restore at the top`);
     assert.equal(restoredHeaderMetrics.wordmarkSize, initialHeaderMetrics.wordmarkSize, `${vp.name}: brand wordmark did not restore at the top`);
