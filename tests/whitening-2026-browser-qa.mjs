@@ -1330,7 +1330,7 @@ try {
       const fontStylesheet=[...document.querySelectorAll('link[rel="stylesheet"]')]
         .find(link=>link.href.includes("local-fonts.css"));
       return fontStylesheet?.media==="all" &&
-        document.fonts.check('700 14px "Alexandria"',"اتصل بنا");
+        document.fonts.check('700 14px "IBM Plex Sans Arabic"',"اتصل بنا");
     },null,{timeout:8000});
     await page.evaluate(()=>document.fonts.ready);
     const initialHeaderMetrics = await measureHeader(page);
