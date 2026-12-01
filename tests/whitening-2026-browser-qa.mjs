@@ -1522,7 +1522,30 @@ try {
     // Wait for the header controls to complete their return motion before asserting final geometry.
     await page.waitForTimeout(400);
     const restoredHeaderMetrics = await measureHeader(page);
-    const headerRestoreDiagnostic = await page.evaluate(() => ({actionTranslate:getComputedStyle(document.querySelector(".header-action")).translate,actionConverge:getComputedStyle(document.querySelector(".site-header")).getPropertyValue("--action-converge-x")}));
+    const headerRestoreDiagnostic = await page.evaluate(() => {
+      const header=document.querySelector(".site-header");
+      const inner=header.querySelector(".header-inner");
+      const action=header.querySelector(".header-action");
+      const brand=header.querySelector(".brand");
+      const style=getComputedStyle(action);
+      const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}};
+      return {
+        actionTranslate:style.translate,
+        actionConverge:getComputedStyle(header).getPropertyValue("--action-converge-x"),
+        actionFontFamily:style.fontFamily,
+        actionFontSize:style.fontSize,
+        actionFontWeight:style.fontWeight,
+        actionLetterSpacing:style.letterSpacing,
+        actionPaddingInline:style.paddingInline,
+        actionGap:style.gap,
+        actionBoxSizing:style.boxSizing,
+        actionText:action.innerText,
+        inner:rect(inner),
+        header:rect(header),
+        brand:rect(brand),
+        action:rect(action)
+      };
+    });
     console.log("[HEADER-RESTORE-DIAGNOSTIC]", JSON.stringify({viewport:vp.name,initialAction:initialHeaderMetrics.action,restoredAction:restoredHeaderMetrics.action,initialBrand:initialHeaderMetrics.brand,restoredBrand:restoredHeaderMetrics.brand,progress:restoredHeaderMetrics.headerProgress,...headerRestoreDiagnostic}));
     assert.equal(restoredHeaderMetrics.headerProgress,0, `${vp.name}: shared header progress did not restore to zero`);
     assert.equal(restoredHeaderMetrics.actionHeight, initialHeaderMetrics.actionHeight, `${vp.name}: header CTA did not restore at the top`);
