@@ -506,7 +506,7 @@ try {
         })()),
         heroVisualNodeCount:document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
         imageCount:document.querySelectorAll(".hero img").length,
-        heroImageLoaded:Boolean(heroPortrait?.complete&&heroPortrait.naturalWidth===224&&heroPortrait.naturalHeight===336),
+        heroImageLoaded:Boolean(heroPortrait?.complete&&heroPortrait.naturalWidth===448&&heroPortrait.naturalHeight===672),
         heroTitleKickerPresent:Boolean(document.querySelector(".hero-title-kicker")),
         heroLeadFontSize:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).fontSize),
         heroLeadLineHeight:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).lineHeight),
@@ -533,8 +533,8 @@ try {
         heroImageObjectPosition:heroPortrait?getComputedStyle(heroPortrait).objectPosition:"",
         heroImageObjectFit:heroPortrait?getComputedStyle(heroPortrait).objectFit:"",
         heroImageTiltDegrees:(()=>{if(!heroPortrait)return 0;const transform=getComputedStyle(heroPortrait).transform;if(transform==="none")return 0;const values=transform.slice(transform.indexOf("(")+1,-1).split(",").map(Number);return values.length===6?Math.atan2(values[1],values[0])*180/Math.PI:0;})(),
-        heroImagePreloadPresent:[...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>new URL(link.href).pathname.endsWith("/assets/ruwa-dentist-hero.webp")),
-        heroImageMarkupReferencePresent:Boolean(document.querySelector(".hero")?.innerHTML.includes("assets/ruwa-dentist-hero.webp")),
+        heroImagePreloadPresent:[...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>new URL(link.href).pathname.endsWith("/assets/ruwa-hero-90-768.webp")),
+        heroImageMarkupReferencePresent:Boolean(document.querySelector(".hero")?.innerHTML.includes("assets/ruwa-hero-90-768.webp")),
         heroImageTransparentPixelAlpha:(()=>{
           try{
             const canvas=document.createElement("canvas");
@@ -1108,10 +1108,10 @@ try {
     assert.ok(state.heroImageRect.width>0&&state.heroImageRect.height>0, `${vp.name}: Hero portrait has no rendered area`);
     const minimumPortraitWidth = vp.width <= 320 ? 260 : vp.width <= 390 ? 280 : vp.width <= 720 ? 290 : vp.width <= 920 ? 270 : 320;
     assert.ok(state.heroImageRect.width >= minimumPortraitWidth, `${vp.name}: portrait should render at least ${minimumPortraitWidth}px wide; got ${state.heroImageRect.width.toFixed(1)}px`);
-    assert.equal(state.heroImageSrc, "assets/ruwa-dentist-hero.webp", `${vp.name}: Hero portrait must use the approved local asset`);
-    assert.equal(state.heroImageNaturalWidth, 224, `${vp.name}: Hero portrait intrinsic width changed unexpectedly`);
-    assert.equal(state.heroImageNaturalHeight, 336, `${vp.name}: Hero portrait intrinsic height changed unexpectedly`);
-    assert.equal(state.heroImageDeclaredWidth, 224, `${vp.name}: the optimized Hero image width attribute must remain accurate`);
+    assert.equal(state.heroImageSrc, "assets/ruwa-hero-90-768.webp", `${vp.name}: Hero portrait must use the approved local asset`);
+    assert.equal(state.heroImageNaturalWidth, 448, `${vp.name}: Hero portrait intrinsic width changed unexpectedly`);
+    assert.equal(state.heroImageNaturalHeight, 672, `${vp.name}: Hero portrait intrinsic height changed unexpectedly`);
+    assert.equal(state.heroImageDeclaredWidth, 448, `${vp.name}: the optimized Hero image width attribute must remain accurate`);
     assert.equal(state.heroImageDeclaredHeight, 336, `${vp.name}: the optimized Hero image height attribute must remain accurate`);
     assert.equal(state.heroImageParentTag, "FIGURE", `${vp.name}: the approved Hero image must remain inside its original figure`);
     assert.equal(state.heroImageParentClass, "hero-visual", `${vp.name}: the approved Hero image must remain inside .hero-visual`);
