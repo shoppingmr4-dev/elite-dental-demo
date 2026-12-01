@@ -260,7 +260,7 @@ const appointmentFormMarkup = appointmentFormStart >= 0 && appointmentFormEnd > 
   : "";
 const appointmentFormTag = appointmentFormStart >= 0 ? html.slice(appointmentFormStart, html.indexOf(">", appointmentFormStart) + 1) : "";
 assert.ok(appointmentFormMarkup.includes('id="appointment-name"') && appointmentFormMarkup.includes('id="appointment-phone"') && appointmentFormMarkup.includes('id="appointment-service"'), "Appointment form must request only name, mobile number, and service");
-assert.ok(appointmentFormMarkup.includes('type="submit"') && appointmentFormTag.includes("معاينة تفاعلية فقط؛ لا تُرسل البيانات أو تُحفظ.") && html.includes("لم يُرسل طلبك ولم تُحفظ أي بيانات"), "Demo form must disclose its non-transmitting behavior");
+assert.ok(appointmentFormMarkup.includes('type="submit"') && appointmentFormTag.includes("معاينة تفاعلية فقط؛ لا تدخل بيانات شخصية حقيقية؛ لا يتم إرسال البيانات أو حفظها.") && html.includes("لم يُرسل طلبك ولم تُحفظ أي بيانات"), "Demo form must disclose its non-transmitting behavior");
 assert.doesNotMatch(appointmentFormTag, /\baction=/i, "Demo form must not claim a live collection endpoint");
 const anchorHrefs = [...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
 assert.equal(
