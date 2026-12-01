@@ -824,7 +824,7 @@ body,button,input,select,textarea{font-family:var(--body)}
 }
 .site-header .header-action {
  min-height: calc(42px - 5px * var(--header-progress));
- padding-inline: calc(16px - 2px * var(--header-progress));
+ padding-inline: calc(19px - 2px * var(--header-progress));
  border-radius: calc(12px - 1px * var(--header-progress));
  font-size: calc(14px - 2px * var(--header-progress));
  translate: calc(var(--action-converge-x,0px) * var(--header-progress)) 0;
@@ -834,6 +834,13 @@ body,button,input,select,textarea{font-family:var(--body)}
  width: calc(17px - 1px * var(--header-progress));
  height: calc(17px - 1px * var(--header-progress));
  transition: none !important;
+}
+
+/* Large laptop and desktop: compensate for the wider initial CTA while keeping its compact return geometry. */
+@media (min-width:1200px) {
+ .site-header .header-action {
+  padding-inline: calc(16px - 2px * var(--header-progress));
+ }
 }
 
 /* Tablet: preserve the existing collapsed navigation and compact the visible controls. */
