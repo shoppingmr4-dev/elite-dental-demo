@@ -1226,7 +1226,7 @@ try {
     await appointmentForm.locator('button[type="submit"]').click();
     await page.waitForFunction(()=>!document.querySelector("#appointment-form-status")?.hidden,null,{timeout:3000});
     const formStatus=await page.locator("#appointment-form-status").innerText();
-    assert.ok(formStatus.includes("لم يتم إرسال البيانات أو حفظها"),`${vp.name}: demo form must disclose that no data was sent or stored`);
+    assert.ok(formStatus.includes("لم يُرسل طلبك ولم تُحفظ أي بيانات"),`${vp.name}: demo form must disclose that no data was sent or stored`);
     assert.equal(await appointmentForm.locator("#appointment-name").inputValue(),"",`${vp.name}: demo form should clear test data after submission`);
     assert.equal(await appointmentForm.locator("#appointment-phone").inputValue(),"",`${vp.name}: demo form should clear test phone data after submission`);
     assert.equal(formPostRequests,0,`${vp.name}: demo form must not transmit a POST request`);
