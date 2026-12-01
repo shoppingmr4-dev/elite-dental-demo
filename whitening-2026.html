@@ -3217,11 +3217,20 @@ body,button,input,select,textarea{font-family:var(--body)}
   if(document.fonts?.ready)document.fonts.ready.then(scheduleRefresh).catch(()=>{});
  };
 
- if(document.readyState==="loading"){
-  document.addEventListener("DOMContentLoaded",initialize,{once:true});
- }else{
-  initialize();
- }
+ // Start below-Hero reveal setup only after the page's load event and an idle slot.
+ // Content remains visible by default; this postpones animation bookkeeping, not content.
+ const scheduleInitialize=()=>{
+  const runWhenIdle=()=>{
+   if("requestIdleCallback" in window){
+    window.requestIdleCallback(()=>initialize(),{timeout:1800});
+   }else{
+    window.setTimeout(initialize,1200);
+   }
+  };
+  if(document.readyState==="complete")runWhenIdle();
+  else window.addEventListener("load",runWhenIdle,{once:true});
+ };
+ scheduleInitialize();
 })();
 </script>
 <script>
