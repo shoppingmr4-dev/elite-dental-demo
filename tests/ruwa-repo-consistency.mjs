@@ -286,10 +286,10 @@ assert.match(html, /رُواء نموذج تصميمي ضمن معرض أعما�
 assert.match(html, /<meta name="description"[^>]*تبييض الأسنان/, "Page metadata must describe the whitening information accurately");
 
 const heroImage = html.match(/<img class="hero-portrait"[^>]*>/i)?.[0] || "";
-assert.match(heroImage, /src="assets\/ruwa-hero-90-768\.webp"/);
-assert.match(html, /<source srcset="assets\/ruwa-hero-portrait-v3\.avif" type="image\/avif">/);
-assert.match(heroImage, /width="448"/);
-assert.match(heroImage, /height="672"/);
+assert.match(heroImage, /src="assets\/ruwa-dentist-hero\.webp"/);
+assert.doesNotMatch(heroImage, /<picture>|<source/);
+assert.match(heroImage, /width="224"/);
+assert.match(heroImage, /height="336"/);
 assert.match(heroImage, /fetchpriority="high"/);
 assert.match(html, /alt="صورة توضيحية لطبيب أسنان يرتدي معطفًا أبيض وزيًا طبيًا كحليًا وسماعة طبيب\."/);
 
