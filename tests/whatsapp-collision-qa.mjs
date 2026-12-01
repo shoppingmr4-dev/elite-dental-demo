@@ -29,7 +29,20 @@ async function readCollisionState(page) {
   return page.evaluate(({ contentSelector, interactiveSelector }) => {
     const button = document.getElementById("whatsapp-float");
     const heroCta = document.querySelector(".hero-actions .primary-cta");
-    const buttonRect = button.getBoundingClientRect();
+    // Compare collisions against the control's fully visible footprint.
+    // The production safeguard measures this same geometry before deciding
+    // whether to reveal the button; measuring its hidden transform here would
+    // incorrectly report no collision after the control has been hidden.
+    const wasVisible=button.classList.contains("is-visible");
+    const wasCollisionHidden=button.classList.contains("is-collision-hidden");
+    const previousTransition=button.style.transition;
+    button.style.transition="none";
+    button.classList.add("is-visible");
+    button.classList.remove("is-collision-hidden");
+    const buttonRect=button.getBoundingClientRect();
+    button.classList.toggle("is-visible",wasVisible);
+    button.classList.toggle("is-collision-hidden",wasCollisionHidden);
+    button.style.transition=previousTransition;
     const overlaps = (a,b) => a.width>0 && a.height>0 && b.width>0 && b.height>0 &&
       a.left<b.right-1 && a.right>b.left+1 && a.top<b.bottom-1 && a.bottom>b.top+1;
     const collisions = [];
