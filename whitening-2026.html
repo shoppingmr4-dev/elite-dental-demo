@@ -182,12 +182,14 @@ body.dialog-open{overflow:hidden}
 .contact-action--whatsapp:hover{background:var(--blue-deep);box-shadow:0 8px 20px rgba(0,0,0,.17)}
 .contact-action:active{transform:translateY(0)}
 .contact-action:focus-visible{outline:3px solid #A9DCD2;outline-offset:3px}
-remove obsolete guide styles.appointment-card{min-width:0;padding:clamp(20px,3vw,30px);border:1px solid rgba(255,255,255,.78);border-radius:20px;background:#FFFFFF;color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+/* Card styling retained; obsolete guide decoration removed. */
+.appointment-card{min-width:0;padding:clamp(20px,3vw,30px);border:1px solid rgba(255,255,255,.78);border-radius:20px;background:#FFFFFF;color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.12)}
 .appointment-form-heading{margin-bottom:17px}
 .appointment-form-kicker{display:block;margin-bottom:6px;color:var(--blue-deep);font-size:11px;font-weight:800}
 .appointment-form-heading h3{margin:0 0 7px;font-family:var(--display);font-size:clamp(21px,2.3vw,27px);line-height:1.45}
 .appointment-form-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.85}
-remove obsolete demo note style.appointment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+/* The demo note is intentionally removed; keep the form grid. */
+.appointment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .appointment-field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .appointment-field--wide{grid-column:1/-1}
 .appointment-field label{color:var(--ink);font-size:12px;font-weight:800}
@@ -202,7 +204,8 @@ remove obsolete demo note style.appointment-fields{display:grid;grid-template-co
 .appointment-submit{width:100%;min-height:50px;margin-top:15px;border:0;border-radius:999px;background:var(--blue);color:#FFFFFF;font:800 14px var(--body);cursor:pointer;transition:background-color .2s ease,transform .2s ease}
 .appointment-submit:hover{background:var(--blue-deep);transform:translateY(-1px)}
 .appointment-submit:focus-visible{outline:3px solid var(--blue-deep);outline-offset:3px}
-remove obsolete form note style.appointment-status{margin:12px 0 0;padding:11px 13px;border-radius:10px;background:#EAF3F8;color:#174B52;font-size:12px;line-height:1.8}
+/* Status styling retained without the removed form note. */
+.appointment-status{margin:12px 0 0;padding:11px 13px;border-radius:10px;background:#EAF3F8;color:#174B52;font-size:12px;line-height:1.8}
 .appointment-status[hidden]{display:none}
 @media(max-width:920px){.contact-band{grid-template-columns:1fr;gap:22px}.contact-copy{align-items:stretch}.appointment-card{width:100%}}
 @media(max-width:520px){.contact-band{padding:18px;border-radius:18px}.appointment-fields{grid-template-columns:1fr}.appointment-field--wide{grid-column:auto}.contact-actions{display:grid;grid-template-columns:1fr}.contact-action{width:100%}}
