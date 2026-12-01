@@ -60,7 +60,7 @@ try {
       assert.ok(socialMeta.imageAlt.includes("صورة توضيحية لطبيب أسنان"), "Open Graph image alt must accurately describe the portrait");
       const footerDisclosure=await page.locator(".footer-notes").innerText();
       assert.ok(footerDisclosure.includes("رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو") && footerDisclosure.includes("لا يمثّل عيادة قائمة"), "Fictional-project disclosure must appear in the footer");
-      assert.ok(footerDisclosure.includes("صور الأطباء في قسم «أطباؤنا» مولّدة بالذكاء الاصطناعي لأغراض العرض") && footerDisclosure.includes("لا تمثّل أشخاصًا حقيقيين"), "AI-generated-image disclosure must appear in the footer");
+      assert.ok(footerDisclosure.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض") && footerDisclosure.includes("لا تمثّل أشخاصًا حقيقيين"), "AI-generated-image disclosure must appear in the footer");
       const preFooterCopy=await page.locator("body").evaluate(el=>{
         const footer=el.querySelector(".footer");
         const clone=el.cloneNode(true);
