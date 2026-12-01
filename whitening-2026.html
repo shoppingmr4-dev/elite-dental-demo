@@ -2749,6 +2749,7 @@ body,button,input,select,textarea{font-family:var(--body)}
    header.style.setProperty("--action-converge-x",actionTravel.toFixed(3)+"px");
    header.style.setProperty("--frame-left-travel",frameTravel.toFixed(3)+"px");
    header.style.setProperty("--frame-right-travel",frameTravel.toFixed(3)+"px");
+   convergenceMeasured=true;
    return;
   }
 
@@ -2757,6 +2758,7 @@ body,button,input,select,textarea{font-family:var(--body)}
    header.style.setProperty("--action-converge-x","0px");
    header.style.setProperty("--frame-left-travel","0px");
    header.style.setProperty("--frame-right-travel","0px");
+   convergenceMeasured=true;
    return;
   }
 
