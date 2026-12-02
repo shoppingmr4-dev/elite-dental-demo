@@ -1759,9 +1759,7 @@ body,button,input,select,textarea{font-family:var(--body)}
 
 </style>
 
-<!-- Pinned GSAP runtime: deferred so it never blocks the initial Hero render. -->
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<!-- GSAP is loaded on demand for desktop only; mobile never downloads the animation runtime. -->
 </head>
 <body>
 <a class="skip" href="#main">تجاوز إلى المحتوى</a>
@@ -3234,14 +3232,33 @@ body,button,input,select,textarea{font-family:var(--body)}
   if(document.fonts?.ready)document.fonts.ready.then(scheduleRefresh).catch(()=>{});
  };
 
- // Start below-Hero reveal setup only after the page's load event and an idle slot.
- // Content remains visible by default; this postpones animation bookkeeping, not content.
+ // Mobile does not use below-Hero motion: avoid downloading GSAP and ScrollTrigger
+ // on phones, where their transfer competes with the hero image and local fonts.
+ // Desktop loads the optional animation runtime only after load and an idle slot.
  const scheduleInitialize=()=>{
   const runWhenIdle=()=>{
+   if(window.matchMedia("(max-width: 720px)").matches){
+    root.dataset.ruwaScrollMotion="mobile-skipped";
+    return;
+   }
+   const loadScript=src=>new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src=src;
+    script.async=true;
+    script.onload=resolve;
+    script.onerror=reject;
+    document.head.appendChild(script);
+   });
+   const loadRuntime=()=>Promise.all([
+    loadScript("https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"),
+    loadScript("https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js")
+   ]).then(initialize).catch(()=>{
+    root.dataset.ruwaScrollMotion="unavailable";
+   });
    if("requestIdleCallback" in window){
-    window.requestIdleCallback(()=>initialize(),{timeout:1800});
+    window.requestIdleCallback(loadRuntime,{timeout:1800});
    }else{
-    window.setTimeout(initialize,1200);
+    window.setTimeout(loadRuntime,1200);
    }
   };
   if(document.readyState==="complete")runWhenIdle();
