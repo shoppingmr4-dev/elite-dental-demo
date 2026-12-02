@@ -1688,6 +1688,11 @@ body,button,input,select,textarea{font-family:var(--body)}
  .hero-portrait{width:min(calc(100% - 10px),315px);max-width:100%;max-height:470px}
 }
 
+/* RUWA mobile hero height correction: remove inherited empty vertical space without changing portrait dimensions or quality. */
+@media(max-width:720px){
+ .hero-visual{min-height:0}
+}
+
 /* Mobile and tablet header: anchor the menu at the exact shell center; keep Brand and Contact at opposite inner edges. */
 @media(max-width:920px){
  .site-header .header-inner{
