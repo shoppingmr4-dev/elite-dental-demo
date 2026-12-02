@@ -277,11 +277,42 @@ jobs:
                 isMobile: true,
                 hasTouch: true
               });
-              await context.addCookies([{
-                name: "__Http-phish", value: "1", domain: "rawcdn.githack.com",
-                path: "/", httpOnly: true, secure: true, sameSite: "Lax"
-              }]);
+              await context.addInitScript(() => {
+                window.__ruwaLcpEntries = [];
+                try {
+                  const observer = new PerformanceObserver(list => {
+                    for (const entry of list.getEntries()) {
+                      const element = entry.element;
+                      window.__ruwaLcpEntries.push({
+                        startTime: entry.startTime,
+                        renderTime: entry.renderTime,
+                        loadTime: entry.loadTime,
+                        size: entry.size,
+                        url: entry.url || "",
+                        elementTag: element?.tagName || "",
+                        elementClass: typeof element?.className === "string" ? element.className : ""
+                      });
+                    }
+                  });
+                  observer.observe({ type: "largest-contentful-paint", buffered: true });
+                  window.__ruwaLcpObserver = observer;
+                } catch (error) {
+                  window.__ruwaLcpObserverError = String(error);
+                }
+              });
               const page = await context.newPage();
+              let heroResponse = null;
+              page.on("response", async response => {
+                if (!response.url().includes("/assets/ruwa-hero-portrait-v3.avif")) return;
+                const headers = await response.allHeaders().catch(() => ({}));
+                if (response.status() === 200 && String(headers["content-type"] || "").includes("image/avif")) {
+                  heroResponse = {
+                    status: response.status(),
+                    contentType: headers["content-type"],
+                    url: response.url()
+                  };
+                }
+              });
               const cdp = await context.newCDPSession(page);
               await cdp.send("Network.enable");
               await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
@@ -302,27 +333,43 @@ jobs:
               const response = await page.goto(url, { waitUntil: "load", timeout: 90000 });
               if (!response || !response.ok()) throw new Error(`Public preview HTTP failure on trace run ${run}: ${response?.status()}`);
               await page.waitForTimeout(2500);
+              const pageResponse = {
+                status: response.status(),
+                url: response.url()
+              };
               const metrics = await page.evaluate(() => ({
                 title: document.title,
-                lcp: performance.getEntriesByType("largest-contentful-paint").at(-1)?.startTime ?? null,
+                hasRuwaContent: document.body.innerText.includes("RUWA"),
+                lcp: window.__ruwaLcpEntries?.at(-1) ?? null,
+                lcpObserverError: window.__ruwaLcpObserverError || null,
                 fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
                 heroImage: (() => {
                   const img = document.querySelector(".hero-portrait");
                   const resource = img ? performance.getEntriesByName(new URL(img.currentSrc || img.src).href).at(-1) : null;
                   return {
                     loaded: Boolean(img?.complete && img.naturalWidth),
+                    naturalWidth: img?.naturalWidth ?? 0,
                     currentSrc: img?.currentSrc || "",
                     transferSize: resource?.transferSize ?? null,
+                    requestStart: resource?.requestStart ?? null,
                     responseEnd: resource?.responseEnd ?? null
                   };
                 })()
               }));
+              metrics.pageResponse = pageResponse;
+              metrics.heroResponse = heroResponse;
               await cdp.send("Tracing.end");
               await traceComplete;
               const tracePath = `artifacts/whitening-2026/traces/public-mobile-run-${run}.json`;
               await writeFile(tracePath, JSON.stringify({ traceEvents, metadata: { url, run, viewport: "390x844", cpuThrottle: "4x", network: "150ms RTT / 1.6Mbps down / 750Kbps up", metrics } }));
-              if (!metrics.heroImage.loaded || metrics.lcp === null) throw new Error(`Hero image or LCP entry missing in public trace run ${run}`);
-              summary.push({ run, tracePath, traceEvents: traceEvents.length, ...metrics });
+              if (metrics.pageResponse.status !== 200 || !metrics.title.includes("RUWA") || !metrics.hasRuwaContent) {
+                throw new Error(`Public preview content verification failed in run ${run}: ${JSON.stringify(metrics.pageResponse)} / ${metrics.title}`);
+              }
+              if (!metrics.heroImage.loaded || !metrics.heroImage.currentSrc.includes("/assets/ruwa-hero-portrait-v3.avif") ||
+                  !metrics.heroResponse || metrics.lcp === null || metrics.lcp.elementTag !== "IMG") {
+                throw new Error(`Public preview hero asset or buffered LCP verification failed in run ${run}: ${JSON.stringify(metrics)}`);
+              }
+              summary.push({ run, tracePath, traceEvents: traceEvents.length, lcpMs: metrics.lcp.startTime, ...metrics });
               await context.close();
             }
           } finally {
