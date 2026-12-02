@@ -45,6 +45,13 @@ async function prepareMenuPage(page, viewport) {
   assert.ok(response && response.ok(), viewport.name + ": RUWA page did not load");
 
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  // The page deliberately loads GSAP after load/idle; wait for that real runtime
+  // before asserting its circular menu animation, avoiding a timing race on tablets.
+  await page.waitForFunction(
+    () => typeof window.gsap === "object" && typeof window.gsap.timeline === "function",
+    null,
+    { timeout: 10000 }
+  );
   const baselineNav = await page.evaluate(() => {
     if (window.innerWidth <= 920) return null;
     const nav = document.querySelector("#main-nav");
