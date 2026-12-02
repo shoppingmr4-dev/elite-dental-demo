@@ -201,7 +201,7 @@ try {
     assert.equal(initial.heroImageHeight, 1152, `${viewport.name}: portrait intrinsic height is incorrect`);
     assert.ok(initial.heroImageTiltDegrees >= 0.2 && initial.heroImageTiltDegrees <= 1.1, `${viewport.name}: dentist portrait must lean slightly toward the Hero copy`);
     assert.equal(initial.heroImagePreloadPresent, true, `${viewport.name}: original WebP Hero portrait preload is missing`);
-    assert.equal(initial.heroAvifSourcePresent, true, `${viewport.name}: unexpected AVIF source remains in Hero markup`);
+    assert.equal(initial.heroAvifSourcePresent, false, `${viewport.name}: unexpected AVIF source remains in Hero markup`);
     assert.equal(initial.heroMarkupImageReferencePresent, true, `${viewport.name}: Hero does not use the approved local portrait`);
     assert.equal(initial.heroImageDisclosurePresent, true, `${viewport.name}: AI-generated portrait disclosure is missing`);
     assert.equal(initial.heroVisualNodeCount, 0, `${viewport.name}: image frame/decorative elements remain`);
