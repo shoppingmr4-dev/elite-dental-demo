@@ -314,7 +314,7 @@ jobs:
               const page = await context.newPage();
               let heroResponse = null;
               page.on("response", async response => {
-                if (!response.url().includes("/assets/ruwa-hero-portrait-v3.avif")) return;
+                if (!response.url().includes("/assets/ruwa-hero-90-768.webp")) return;
                 const headers = await response.allHeaders().catch(() => ({}));
                 if (response.status() === 200 && String(headers["content-type"] || "").includes("image/avif")) {
                   heroResponse = {
@@ -350,7 +350,7 @@ jobs:
               };
               const metrics = await page.evaluate(() => ({
                 title: document.title,
-                hasRuwaContent: document.body.innerText.includes("RUWA"),
+                hasRuwaContent: document.body.innerText.includes("تبييض الأسنان"),
                 lcp: window.__ruwaLcpEntries?.at(-1) ?? null,
                 lcpObserverError: window.__ruwaLcpObserverError || null,
                 fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
@@ -376,7 +376,7 @@ jobs:
               if (metrics.pageResponse.status !== 200 || !metrics.title.includes("RUWA") || !metrics.hasRuwaContent) {
                 throw new Error(`Public preview content verification failed in run ${run}: ${JSON.stringify(metrics.pageResponse)} / ${metrics.title}`);
               }
-              if (!metrics.heroImage.loaded || !metrics.heroImage.currentSrc.includes("/assets/ruwa-hero-portrait-v3.avif") ||
+              if (!metrics.heroImage.loaded || !metrics.heroImage.currentSrc.includes("/assets/ruwa-hero-90-768.webp") ||
                   !metrics.heroResponse || metrics.lcp === null || metrics.lcp.elementTag !== "IMG") {
                 throw new Error(`Public preview hero asset or buffered LCP verification failed in run ${run}: ${JSON.stringify(metrics)}`);
               }
