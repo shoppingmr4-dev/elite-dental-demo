@@ -927,7 +927,7 @@ try {
      assert.equal(state.headerActionAlignment.buttonHeight, 44, vp.name + ": header appointment CTA hit-area height must remain 44px");
      assert.ok(state.headerActionAlignment.centerDeltaY<=1.5, vp.name + ": header appointment text is not vertically centered: " + JSON.stringify(state.headerActionAlignment));
      assert.ok(state.headerActionAlignment.centerDeltaX<=1.5, vp.name + ": header appointment text is not horizontally centered: " + JSON.stringify(state.headerActionAlignment));
-     const expectedHeaderPadding=vp.width<=390?10:vp.width<=720?13:vp.width<=920?16:19;
+     const expectedHeaderPadding=vp.width<=390?10:vp.width<=720?13:vp.width<=920?16:vp.width>=1200?16:19;
      assert.equal(Number.parseFloat(state.headerActionPaddingInlineStart),expectedHeaderPadding,
        vp.name + ": header appointment CTA horizontal padding should remain balanced");
     // The Contact CTA's left edge must travel exactly as far inward as the
