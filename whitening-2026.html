@@ -3232,12 +3232,10 @@ body,button,input,select,textarea{font-family:var(--body)}
   if(document.fonts?.ready)document.fonts.ready.then(scheduleRefresh).catch(()=>{});
  };
 
- // Keep GSAP off the critical rendering path. It is needed by the interactive
- // hamburger reveal on every viewport, so load it only after the page load/idle slot.
- // ScrollTrigger is only needed for optional below-Hero motion on desktop.
+ // Load animation libraries after page load/idle on every viewport.
+ // This preserves the below-Hero scroll reveals on mobile and desktop.
  const scheduleInitialize=()=>{
   const runWhenIdle=()=>{
-   const mobile=window.matchMedia("(max-width: 720px)").matches;
    const loadScript=src=>new Promise((resolve,reject)=>{
     const script=document.createElement("script");
     script.src=src;
@@ -3247,15 +3245,8 @@ body,button,input,select,textarea{font-family:var(--body)}
     document.head.appendChild(script);
    });
    const loadRuntime=()=>{
-    const menuRuntime=loadScript("https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js");
-    if(mobile){
-     menuRuntime.then(()=>{root.dataset.ruwaScrollMotion="mobile-skipped";}).catch(()=>{
-      root.dataset.ruwaScrollMotion="unavailable";
-     });
-     return;
-    }
     Promise.all([
-     menuRuntime,
+     loadScript("https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"),
      loadScript("https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js")
     ]).then(initialize).catch(()=>{
      root.dataset.ruwaScrollMotion="unavailable";
