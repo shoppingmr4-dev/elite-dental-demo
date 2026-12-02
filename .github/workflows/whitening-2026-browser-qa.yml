@@ -67,6 +67,11 @@ jobs:
       - name: Install Chromium for Playwright browser checks
         run: npx playwright install --with-deps chromium
 
+      - name: Compare the existing Hero WebP and AVIF pixels without changing the page
+        env:
+          BASE_URL: http://127.0.0.1:4173
+        run: node tests/ruwa-hero-avif-visual-comparison.mjs
+
       - name: Start compression-enabled current and baseline preview servers
         env:
           BASELINE_SHA: 0af67201025eb679b26030a5ed7e4cbc638be514
