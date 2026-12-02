@@ -277,6 +277,17 @@ jobs:
                 isMobile: true,
                 hasTouch: true
               });
+              // Match the already-passing public-preview QA: rawcdn.githack requires this
+              // documented confirmation cookie before serving HTML instead of its notice page.
+              await context.addCookies([{
+                name: "__Http-phish",
+                value: "1",
+                domain: "rawcdn.githack.com",
+                path: "/",
+                httpOnly: true,
+                secure: true,
+                sameSite: "Lax"
+              }]);
               await context.addInitScript(() => {
                 window.__ruwaLcpEntries = [];
                 try {
