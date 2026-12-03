@@ -286,8 +286,10 @@ assert.match(html, /رُواء نموذج تصميمي ضمن معرض أعما�
 assert.match(html, /<meta name="description"[^>]*تبييض الأسنان/, "Page metadata must describe the whitening information accurately");
 
 const heroImage = html.match(/<img class="hero-portrait"[^>]*>/i)?.[0] || "";
-assert.match(heroImage, /src="assets\/ruwa-hero-90-768\.webp"/, "Hero must load the approved immutable WebP asset directly from the same origin");
-assert.match(html, /<link rel="preload" href="assets\/ruwa-hero-90-768\.webp" as="image" type="image\/webp" fetchpriority="high">/, "Hero image must be preloaded from the same-origin approved asset");
+const heroImageSrc = heroImage.match(/\bsrc=["']([^"']+)["']/i)?.[1] || "";
+const heroPreloadSrc = html.match(/<link\s+rel=["']preload["']\s+href=["']([^"']+)["']\s+as=["']image["'][^>]*fetchpriority=["']high["'][^>]*>/i)?.[1] || "";
+assert.match(heroImageSrc, /^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/, "Hero must inline the approved immutable WebP asset to avoid a separate critical-path request");
+assert.equal(heroPreloadSrc, heroImageSrc, "Hero image preload must exactly match the inlined image URL");
 assert.doesNotMatch(heroImage, /<picture>|<source/);
 assert.match(heroImage, /width="768"/);
 assert.match(heroImage, /height="1152"/);
