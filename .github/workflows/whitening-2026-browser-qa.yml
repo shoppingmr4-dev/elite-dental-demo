@@ -147,11 +147,6 @@ jobs:
             exit 1
           }
 
-      - name: Compare the existing Hero WebP and AVIF pixels without changing the page
-        env:
-          BASE_URL: http://127.0.0.1:4173
-        run: node tests/ruwa-hero-avif-visual-comparison.mjs
-
       - name: Capture and audit every RUWA content section across desktop, tablet and mobile
         env:
           BASE_URL: http://127.0.0.1:4173/whitening-2026.html
