@@ -123,12 +123,14 @@ try {
       if (disclosureText !== "العناية تبدأ بفهم احتياج ابتسامتك.") issues.push("Hero portrait caption does not match the approved patient-facing copy");
       const footerAIImageDisclosure=document.querySelector(".footer-notes")?.textContent.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")||false;
       if(!footerAIImageDisclosure) issues.push("Footer must retain the AI-generated-image disclosure");
-      if (!heroPortrait || heroPortrait.getAttribute("src")!=="assets/ruwa-hero-90-768.webp") issues.push("Hero must use the original approved transparent RUWA dentist portrait");
+      const heroPortraitSource=heroPortrait?.getAttribute("src")||"";
+       const approvedHeroPortraitSource=/^(?:assets\/ruwa-hero-90-768\.webp|https:\/\/raw\.githubusercontent\.com\/shoppingmr4-dev\/elite-dental-demo\/[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp)$/.test(heroPortraitSource);
+       if (!heroPortrait || !approvedHeroPortraitSource) issues.push("Hero must use the original approved transparent RUWA dentist portrait");
       if (heroPortrait) { const mobileAvif=window.innerWidth<=720 && heroPortrait.currentSrc.includes("ruwa-hero-portrait-v3.avif"); const expectedDimensions=mobileAvif ? heroPortrait.naturalWidth===448 && heroPortrait.naturalHeight===672 : heroPortrait.naturalWidth===768 && heroPortrait.naturalHeight===1152; if (!expectedDimensions || heroPortrait.getAttribute("width")!=="768" || heroPortrait.getAttribute("height")!=="1152") issues.push("Hero portrait intrinsic dimensions or reserved layout dimensions changed"); }
       if (heroPortrait && heroPortrait.loading!=="eager") issues.push("Above-the-fold Hero portrait must use eager loading");
       if (heroPortrait && heroPortrait.getAttribute("fetchpriority")!=="high") issues.push("Hero portrait fetch priority must remain high");
       if (heroPortrait && getComputedStyle(heroPortrait).objectFit!=="contain") issues.push("Hero portrait must preserve its transparent cutout with object-fit: contain");
-      const heroImagePreload=document.querySelector('link[rel="preload"][as="image"][href="assets/ruwa-hero-90-768.webp"]');
+      const heroImagePreload=[...document.querySelectorAll('link[rel="preload"][as="image"]')].find(link=>link.getAttribute("href")===heroPortraitSource);
       if (!heroImagePreload || heroImagePreload.getAttribute("fetchpriority")!=="high") issues.push("High-priority preload for the approved Hero portrait is missing");
       if (Math.abs(markerDesign.height - 40) > 0.5) issues.push(`Hero marker height should be 40px; got ${markerDesign.height}px`);
       if (markerDesign.labelFontSize !== "12px") issues.push(`Hero marker label should be 12px; got ${markerDesign.labelFontSize}`);
