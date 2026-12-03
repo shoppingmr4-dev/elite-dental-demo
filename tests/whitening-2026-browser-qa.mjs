@@ -533,8 +533,8 @@ try {
         heroImageObjectPosition:heroPortrait?getComputedStyle(heroPortrait).objectPosition:"",
         heroImageObjectFit:heroPortrait?getComputedStyle(heroPortrait).objectFit:"",
         heroImageTiltDegrees:(()=>{if(!heroPortrait)return 0;const transform=getComputedStyle(heroPortrait).transform;if(transform==="none")return 0;const values=transform.slice(transform.indexOf("(")+1,-1).split(",").map(Number);return values.length===6?Math.atan2(values[1],values[0])*180/Math.PI:0;})(),
-        heroImagePreloadPresent:[...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>new URL(link.href).pathname.endsWith("/assets/ruwa-hero-portrait-v3.avif")),
-        heroImageMarkupReferencePresent:Boolean(document.querySelector(".hero")?.innerHTML.includes("assets/ruwa-hero-portrait-v3.avif")&&document.querySelector(".hero")?.innerHTML.includes("assets/ruwa-hero-90-768.webp")),
+        heroImagePreloadPresent:[...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>heroPortrait && new URL(link.href).href===new URL(heroPortrait.getAttribute("src")||"",document.baseURI).href),
+        heroImageMarkupReferencePresent:Boolean(heroPortrait && document.querySelector(".hero")?.contains(heroPortrait) && heroPortrait.getAttribute("src")==="assets/ruwa-hero-90-768.webp"),
         heroImageTransparentPixelAlpha:(()=>{
           try{
             const canvas=document.createElement("canvas");
