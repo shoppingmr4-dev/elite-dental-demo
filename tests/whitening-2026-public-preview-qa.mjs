@@ -196,7 +196,7 @@ try {
     assert.equal(initial.heroImageCount, 1, `${viewport.name}: approved Hero dentist portrait is missing`);
     assert.equal(initial.heroImageLoaded, true, `${viewport.name}: approved local Hero portrait did not load at its intrinsic size`);
     assert.equal(initial.heroImageVisible, true, `${viewport.name}: Hero portrait is not visibly rendered`);
-    assert.ok(/^(?:assets\/ruwa-hero-90-768\.webp|https:\/\/raw\.githubusercontent\.com\/shoppingmr4-dev\/elite-dental-demo\/[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp)$/.test(initial.heroImageSource), `${viewport.name}: wrong approved immutable Hero portrait asset`);
+    assert.ok(/^(?:assets\/ruwa-hero-90-768\.webp|https:\/\/raw\.githubusercontent\.com\/shoppingmr4-dev\/elite-dental-demo\/[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp|https:\/\/cdn\.jsdelivr\.net\/gh\/shoppingmr4-dev\/elite-dental-demo@[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp)$/.test(initial.heroImageSource), `${viewport.name}: wrong approved immutable Hero portrait asset`);
     assert.equal(initial.heroImageWidth, 768, `${viewport.name}: portrait intrinsic width is incorrect`);
     assert.equal(initial.heroImageHeight, 1152, `${viewport.name}: portrait intrinsic height is incorrect`);
     assert.ok(initial.heroImageTiltDegrees >= 0.2 && initial.heroImageTiltDegrees <= 1.1, `${viewport.name}: dentist portrait must lean slightly toward the Hero copy`);
