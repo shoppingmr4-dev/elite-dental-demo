@@ -265,6 +265,7 @@ jobs:
           mkdir -p artifacts/whitening-2026/traces
           node --input-type=module <<'NODE'
           import { chromium } from "playwright";
+          import { createHash } from "node:crypto";
           import { mkdir, writeFile } from "node:fs/promises";
           const url = process.env.PUBLIC_PREVIEW_URL;
           const browser = await chromium.launch({ headless: true });
@@ -312,18 +313,14 @@ jobs:
                 }
               });
               const page = await context.newPage();
-              let heroResponse = null;
-              page.on("response", async response => {
-                if (!response.url().includes("/assets/ruwa-hero-90-768.webp")) return;
-                const headers = await response.allHeaders().catch(() => ({}));
-                if (response.status() === 200 && String(headers["content-type"] || "").includes("image/avif")) {
-                  heroResponse = {
-                    status: response.status(),
-                    contentType: headers["content-type"],
-                    url: response.url()
-                  };
-                }
+              const heroRequestUrls = [];
+              page.on("request", request => {
+                if (request.url().includes("/assets/ruwa-hero-90-768.webp")) heroRequestUrls.push(request.url());
               });
+              const heroResponsePromise = page.waitForResponse(response =>
+                response.url().includes("/assets/ruwa-hero-90-768.webp") && response.status() === 200,
+                { timeout: 30000 }
+              );
               const cdp = await context.newCDPSession(page);
               await cdp.send("Network.enable");
               await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
@@ -344,6 +341,16 @@ jobs:
               const response = await page.goto(url, { waitUntil: "load", timeout: 90000 });
               if (!response || !response.ok()) throw new Error(`Public preview HTTP failure on trace run ${run}: ${response?.status()}`);
               await page.waitForTimeout(2500);
+              const heroResponseObject = await heroResponsePromise;
+              const heroResponseHeaders = await heroResponseObject.allHeaders();
+              const heroResponseBytes = await heroResponseObject.body();
+              const heroResponse = {
+                status: heroResponseObject.status(),
+                contentType: heroResponseHeaders["content-type"] || "",
+                url: heroResponseObject.url(),
+                bytes: heroResponseBytes.length,
+                sha256: createHash("sha256").update(heroResponseBytes).digest("hex")
+              };
               const pageResponse = {
                 status: response.status(),
                 url: response.url()
@@ -357,10 +364,13 @@ jobs:
                 heroImage: (() => {
                   const img = document.querySelector(".hero-portrait");
                   const resource = img ? performance.getEntriesByName(new URL(img.currentSrc || img.src).href).at(-1) : null;
+                  const preload = [...document.querySelectorAll('link[rel="preload"][as="image"]')]
+                    .find(link => new URL(link.href).pathname.endsWith("/assets/ruwa-hero-90-768.webp"));
                   return {
                     loaded: Boolean(img?.complete && img.naturalWidth),
                     naturalWidth: img?.naturalWidth ?? 0,
                     currentSrc: img?.currentSrc || "",
+                    preloadUrl: preload?.href || "",
                     transferSize: resource?.transferSize ?? null,
                     requestStart: resource?.requestStart ?? null,
                     responseEnd: resource?.responseEnd ?? null
@@ -369,6 +379,7 @@ jobs:
               }));
               metrics.pageResponse = pageResponse;
               metrics.heroResponse = heroResponse;
+              metrics.heroRequestUrls = heroRequestUrls;
               await cdp.send("Tracing.end");
               await traceComplete;
               const tracePath = `artifacts/whitening-2026/traces/public-mobile-run-${run}.json`;
@@ -376,9 +387,20 @@ jobs:
               if (metrics.pageResponse.status !== 200 || !metrics.title.includes("RUWA") || !metrics.hasRuwaContent) {
                 throw new Error(`Public preview content verification failed in run ${run}: ${JSON.stringify(metrics.pageResponse)} / ${metrics.title}`);
               }
-              if (!metrics.heroImage.loaded || !metrics.heroImage.currentSrc.includes("/assets/ruwa-hero-90-768.webp") ||
+              if (metrics.heroRequestUrls.length !== 1) {
+                throw new Error(`Hero image request was duplicated or redirected in run ${run}: ${JSON.stringify(metrics.heroRequestUrls)}`);
+              }
+              if (metrics.heroResponse.status !== 200 ||
+                  !metrics.heroResponse.contentType.includes("image/webp") ||
+                  metrics.heroResponse.bytes !== 23890 ||
+                  metrics.heroResponse.sha256 !== "92cd65e6dc729283dd0fdc5242525af1afbd7e6011518bd5a334b1212f4f094a") {
+                throw new Error(`Approved Hero response byte/hash verification failed in run ${run}: ${JSON.stringify(metrics.heroResponse)}`);
+              }
+              if (!metrics.heroImage.loaded ||
+                  metrics.heroImage.currentSrc !== metrics.heroImage.preloadUrl ||
+                  !metrics.heroImage.currentSrc.includes("/assets/ruwa-hero-90-768.webp") ||
                   metrics.lcp === null || metrics.lcp.elementTag !== "IMG") {
-                throw new Error(`Public preview hero asset or buffered LCP verification failed in run ${run}: ${JSON.stringify(metrics)}`);
+                throw new Error(`Public preview hero asset, preload match, or buffered LCP verification failed in run ${run}: ${JSON.stringify(metrics)}`);
               }
               summary.push({ run, tracePath, traceEvents: traceEvents.length, lcpMs: metrics.lcp.startTime, ...metrics });
               await context.close();
