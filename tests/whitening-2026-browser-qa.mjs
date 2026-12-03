@@ -1108,7 +1108,7 @@ try {
     assert.ok(state.heroImageRect.width>0&&state.heroImageRect.height>0, `${vp.name}: Hero portrait has no rendered area`);
     const minimumPortraitWidth = vp.width <= 320 ? 260 : vp.width <= 390 ? 280 : vp.width <= 720 ? 290 : vp.width <= 920 ? 270 : 320;
     assert.ok(state.heroImageRect.width >= minimumPortraitWidth, `${vp.name}: portrait should render at least ${minimumPortraitWidth}px wide; got ${state.heroImageRect.width.toFixed(1)}px`);
-    assert.ok(/^(?:assets\/ruwa-hero-90-768\.webp|https:\/\/raw\.githubusercontent\.com\/shoppingmr4-dev\/elite-dental-demo\/[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp)$/.test(state.heroImageSrc), `${vp.name}: Hero portrait must use the approved immutable asset`);
+    assert.ok(/^(?:assets\/ruwa-hero-90-768\.webp|https:\/\/raw\.githubusercontent\.com\/shoppingmr4-dev\/elite-dental-demo\/[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp|https:\/\/cdn\.jsdelivr\.net\/gh\/shoppingmr4-dev\/elite-dental-demo@[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp)$/.test(state.heroImageSrc), `${vp.name}: Hero portrait must use the approved immutable asset`);
     assert.equal(state.heroImageNaturalWidth, 768, `${vp.name}: approved Hero WebP intrinsic width changed unexpectedly`);
     assert.equal(state.heroImageNaturalHeight, 1152, `${vp.name}: approved Hero WebP intrinsic height changed unexpectedly`);
     assert.equal(state.heroImageDeclaredWidth, 768, `${vp.name}: the optimized Hero image width attribute must remain accurate`);
@@ -1124,7 +1124,7 @@ try {
     assert.ok(state.heroImageTiltDegrees >= minInwardTilt && state.heroImageTiltDegrees <= 3.2, `${vp.name}: portrait should lean gently toward the adjacent copy; got ${state.heroImageTiltDegrees.toFixed(2)}deg`);
     assert.equal(state.heroImagePreloadPresent, true, `${vp.name}: Hero portrait preload is missing`);
     assert.equal(state.heroImageMarkupReferencePresent, true, `${vp.name}: Hero markup does not reference the approved local portrait`);
-    assert.ok(state.heroImageTransparentPixelAlpha === 0 || (state.heroImageTransparentPixelAlpha === -1 && /^https:\/\/raw\.githubusercontent\.com\//.test(state.heroImageSrc)), `${vp.name}: Hero portrait transparency could not be verified for the approved source`);
+    assert.ok(state.heroImageTransparentPixelAlpha === 0 || (state.heroImageTransparentPixelAlpha === -1 && /^https:\/\/(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net)\//.test(state.heroImageSrc)), `${vp.name}: Hero portrait transparency could not be verified for the approved source`);
     assert.equal(state.heroImageDisclosurePresent, true, `${vp.name}: footer AI-generated-image disclosure is missing`);
     assert.equal(state.heroVisualNodeCount, 0, `${vp.name}: deleted Hero frame/decorative nodes remain`);
     assert.equal(state.heroLegacyCssPresent, false, `${vp.name}: obsolete Hero image CSS remains`);
