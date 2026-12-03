@@ -47,6 +47,17 @@ try {
       images.forEach(image=>image.loading="eager");
       await Promise.all(images.map(image=>image.decode().catch(()=>null)));
     });
+    // content-visibility:auto defers off-screen sections; render each section before
+    // auditing its text, geometry and screenshots. LCP runs use a separate fresh page.
+    await page.evaluate(async ids=>{
+      for(const id of ids){
+        const section=document.getElementById(id);
+        section?.scrollIntoView({block:"start",behavior:"instant"});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      }
+      window.scrollTo(0,0);
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    },sectionIds);
     const metrics=await page.evaluate((ids)=>{
       const round=n=>Number(n.toFixed(2));
       const rect=el=>{
