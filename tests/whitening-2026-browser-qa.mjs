@@ -382,6 +382,11 @@ try {
           const icon=marker.querySelector(".hero-eyebrow-icon");
           const label=marker.querySelector(".section-marker-label");
           if(!number||!divider||!label)return {invalid:true,text:marker.textContent.trim()};
+          // content-visibility:auto intentionally skips off-screen phone sections.
+          // Temporarily reveal only this section while measuring its real marker geometry.
+          const section=marker.closest("section");
+          const previousContentVisibility=section?.style.contentVisibility||"";
+          if(section)section.style.contentVisibility="visible";
           const markerStyle=getComputedStyle(marker),numberStyle=getComputedStyle(number);
           const dividerStyle=getComputedStyle(divider),labelStyle=getComputedStyle(label);
           const markerBounds=rect(marker),numberBounds=rect(number),dividerBounds=rect(divider);
@@ -406,7 +411,6 @@ try {
             const l1=luminance(rgba(foreground)),l2=luminance(background);
             return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);
           };
-          const section=marker.closest("section");
           // For the final dark CTA marker, measure the actual dark contact band
           // behind the capsule rather than the surrounding white section wrapper.
           const surface= context==="dark" ? marker.closest(".contact-band")||section : section;
@@ -416,7 +420,7 @@ try {
           const chipBg=composite(rgba(markerStyle.backgroundColor),surfaceBg);
           const numberBg=composite(rgba(numberStyle.backgroundColor),surfaceBg);
           const expectedCenter=markerBounds.top+markerBounds.height/2;
-          return {
+          const measured={
             number:number.textContent.trim(),label:label.textContent.trim(),context,isHero,
             markerHeight:markerBounds.height,markerWidth:markerBounds.width,
             numberWidth:numberBounds.width,numberHeight:numberBounds.height,
@@ -442,6 +446,8 @@ try {
             numberContrast:contrast(numberStyle.color,numberBg),
             labelContrast:contrast(labelStyle.color,chipBg)
           };
+          if(section)section.style.contentVisibility=previousContentVisibility;
+          return measured;
         }),
         sectionMarkerChips:[...document.querySelectorAll(".eyebrow")].map(element=>{
           const style=getComputedStyle(element),bounds=rect(element);
