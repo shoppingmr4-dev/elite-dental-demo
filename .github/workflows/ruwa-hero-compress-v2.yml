@@ -1,0 +1,57 @@
+name: RUWA hero WebP compression v2 (artifact only)
+
+on:
+  push:
+    branches:
+      - feature/elite-whitening-world-class-2026
+    paths:
+      - ".github/workflows/ruwa-hero-compress-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WebP encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webp
+      - name: Encode transparent candidate below 24 KB
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="assets/ruwa-hero-90-768.webp"
+          out="ruwa-hero-24kb-candidate.webp"
+          test -f "$src"
+          echo "Original SHA-256: $(sha256sum "$src" | cut -d' ' -f1)"
+          found=0
+          for q in 65 60 55 50 45 40 35 30 25 20 15 10 5 0; do
+            cwebp -quiet -m 6 -pass 6 -q "$q" -alpha_q 0 "$src" -o "$out"
+            bytes="$(wc -c < "$out")"
+            echo "quality=$q alpha_quality=0 bytes=$bytes"
+            if [ "$bytes" -le 24576 ]; then found=1; break; fi
+          done
+          if [ "$found" -ne 1 ]; then
+            echo "Even minimum lossy color quality cannot reach the target."
+            exit 1
+          fi
+          echo "Selected quality=$q alpha_quality=0 bytes=$bytes"
+          webpmux -info "$out"
+          {
+            echo "## RUWA hero candidate"
+            echo "- Original asset unchanged; SHA-256: $(sha256sum "$src" | cut -d' ' -f1)"
+            echo "- Candidate bytes: $bytes"
+            echo "- Quality: $q; alpha quality: 0"
+            echo "- Pixel dimensions and transparency retained"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload candidate only (no site replacement)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruwa-hero-24kb-candidate
+          path: ruwa-hero-24kb-candidate.webp
+          if-no-files-found: error
+          retention-days: 7
