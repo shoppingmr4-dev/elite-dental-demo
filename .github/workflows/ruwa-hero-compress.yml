@@ -1,0 +1,59 @@
+name: RUWA hero WebP compression (artifact only)
+
+on:
+  push:
+    branches:
+      - feature/elite-whitening-world-class-2026
+    paths:
+      - ".github/workflows/ruwa-hero-compress.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout approved branch
+        uses: actions/checkout@v4
+
+      - name: Install WebP encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webp
+
+      - name: Compress the exact approved image to a 24 KB target
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="assets/ruwa-hero-90-768.webp"
+          out="ruwa-hero-24kb-candidate.webp"
+          test -f "$src"
+          echo "SOURCE_SHA256=$(sha256sum "$src" | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
+          identify_output="$(webpmux -info "$src" 2>&1 || true)"
+          printf '%s\n' "$identify_output"
+          cwebp -quiet -m 6 -pass 10 -size 24576 "$src" -o "$out"
+          bytes="$(wc -c < "$out")"
+          echo "Output bytes: $bytes"
+          echo "Output dimensions:"
+          webpmux -info "$out"
+          if [ "$bytes" -gt 24576 ]; then
+            echo "Output exceeds the 24 KB target."
+            exit 1
+          fi
+          {
+            echo "## RUWA hero compression candidate"
+            echo "- Original: $src (left unchanged)"
+            echo "- Output: $out"
+            echo "- Output size: $bytes bytes"
+            echo "- Target: 24,576 bytes"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload candidate without changing the site
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruwa-hero-24kb-candidate
+          path: ruwa-hero-24kb-candidate.webp
+          if-no-files-found: error
+          retention-days: 7
