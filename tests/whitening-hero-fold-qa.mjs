@@ -1,5 +1,8 @@
 import { chromium } from "playwright";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+
+const approvedHeroBytes = await readFile(new URL("../assets/ruwa-hero-90-768.webp", import.meta.url));
+const approvedHeroPortraitSource = `data:image/webp;base64,${approvedHeroBytes.toString("base64")}`;
 
 const BASE_URL = process.env.BASE_URL || "http://127.0.0.1:4173/whitening-2026.html";
 const OUT = "artifacts/whitening-2026/above-the-fold";
@@ -37,7 +40,7 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(120);
 
-    const metrics = await page.evaluate(async () => {
+    const metrics = await page.evaluate(async (expectedHeroPortraitSource) => {
       const rect = selector => {
         const element = document.querySelector(selector);
         if (!element) return null;
@@ -124,8 +127,8 @@ try {
       const footerAIImageDisclosure=document.querySelector(".footer-notes")?.textContent.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")||false;
       if(!footerAIImageDisclosure) issues.push("Footer must retain the AI-generated-image disclosure");
       const heroPortraitSource=heroPortrait?.getAttribute("src")||"";
-        const approvedHeroPortraitSource=heroPortraitSource==="assets/ruwa-hero-90-768.webp" && heroPortrait?.currentSrc.endsWith("/assets/ruwa-hero-90-768.webp");
-       if (!heroPortrait || !approvedHeroPortraitSource) issues.push("Hero must use the original approved transparent RUWA dentist portrait");
+        const approvedHeroPortraitMatchesBytes = heroPortraitSource === expectedHeroPortraitSource && heroPortrait?.currentSrc === expectedHeroPortraitSource;
+       if (!heroPortrait || !approvedHeroPortraitMatchesBytes) issues.push("Hero must use the exact approved transparent RUWA dentist portrait bytes");
       if (heroPortrait) { const mobileAvif=window.innerWidth<=720 && heroPortrait.currentSrc.includes("ruwa-hero-portrait-v3.avif"); const expectedDimensions=mobileAvif ? heroPortrait.naturalWidth===448 && heroPortrait.naturalHeight===672 : heroPortrait.naturalWidth===768 && heroPortrait.naturalHeight===1152; if (!expectedDimensions || heroPortrait.getAttribute("width")!=="768" || heroPortrait.getAttribute("height")!=="1152") issues.push("Hero portrait intrinsic dimensions or reserved layout dimensions changed"); }
       if (heroPortrait && heroPortrait.loading!=="eager") issues.push("Above-the-fold Hero portrait must use eager loading");
       if (heroPortrait && heroPortrait.getAttribute("fetchpriority")!=="high") issues.push("Hero portrait fetch priority must remain high");
@@ -168,7 +171,7 @@ try {
         issues,
         horizontalOverflow: scrollWidth - viewportWidth
       };
-    });
+    }, approvedHeroPortraitSource);
 
     await page.screenshot({
       path: `${OUT}/${vp.name}.png`,
