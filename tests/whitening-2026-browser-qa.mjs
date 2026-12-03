@@ -381,7 +381,7 @@ try {
           const divider=marker.querySelector(".section-marker-divider");
           const icon=marker.querySelector(".hero-eyebrow-icon");
           const label=marker.querySelector(".section-marker-label");
-          if(!number||!divider||!label)return {invalid:true,text:marker.innerText.trim()};
+          if(!number||!divider||!label)return {invalid:true,text:marker.textContent.trim()};
           const markerStyle=getComputedStyle(marker),numberStyle=getComputedStyle(number);
           const dividerStyle=getComputedStyle(divider),labelStyle=getComputedStyle(label);
           const markerBounds=rect(marker),numberBounds=rect(number),dividerBounds=rect(divider);
@@ -417,7 +417,7 @@ try {
           const numberBg=composite(rgba(numberStyle.backgroundColor),surfaceBg);
           const expectedCenter=markerBounds.top+markerBounds.height/2;
           return {
-            number:number.innerText.trim(),label:label.innerText.trim(),context,isHero,
+            number:number.textContent.trim(),label:label.textContent.trim(),context,isHero,
             markerHeight:markerBounds.height,markerWidth:markerBounds.width,
             numberWidth:numberBounds.width,numberHeight:numberBounds.height,
             numberLineHeight:numberStyle.lineHeight,
@@ -445,7 +445,7 @@ try {
         }),
         sectionMarkerChips:[...document.querySelectorAll(".eyebrow")].map(element=>{
           const style=getComputedStyle(element),bounds=rect(element);
-          return {text:element.querySelector(".section-marker-label")?.innerText.trim()||"",
+          return {text:element.querySelector(".section-marker-label")?.textContent.trim()||"",
             height:bounds.height,width:bounds.width,borderWidth:style.borderTopWidth,
             borderRadius:style.borderRadius,backgroundColor:style.backgroundColor,
             backdropFilter:style.backdropFilter};
