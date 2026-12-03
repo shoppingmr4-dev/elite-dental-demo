@@ -376,7 +376,7 @@ try {
             i.backgroundColor==="rgba(0, 0, 0, 0)"&&i.borderTopWidth==="0px"&&
             svg&&Number.parseFloat(getComputedStyle(svg).width)<=17,...metrics};
         })(),
-        allSectionMarkers:[...document.querySelectorAll(".section-marker")].map(marker=>{
+        allSectionMarkers:[...document.querySelectorAll(".section-marker")].filter(marker=>marker.querySelector(".section-marker-number")).map(marker=>{
           const number=marker.querySelector(".section-marker-number");
           const divider=marker.querySelector(".section-marker-divider");
           const icon=marker.querySelector(".hero-eyebrow-icon");
