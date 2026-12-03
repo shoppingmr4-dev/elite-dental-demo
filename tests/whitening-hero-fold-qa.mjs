@@ -124,7 +124,7 @@ try {
       const footerAIImageDisclosure=document.querySelector(".footer-notes")?.textContent.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")||false;
       if(!footerAIImageDisclosure) issues.push("Footer must retain the AI-generated-image disclosure");
       const heroPortraitSource=heroPortrait?.getAttribute("src")||"";
-       const approvedHeroPortraitSource=/^(?:assets\/ruwa-hero-90-768\.webp|https:\/\/raw\.githubusercontent\.com\/shoppingmr4-dev\/elite-dental-demo\/[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp)$/.test(heroPortraitSource);
+       const approvedHeroPortraitSource=/^(?:assets\/ruwa-hero-90-768\.webp|https:\/\/raw\.githubusercontent\.com\/shoppingmr4-dev\/elite-dental-demo\/[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp|https:\/\/cdn\.jsdelivr\.net\/gh\/shoppingmr4-dev\/elite-dental-demo@[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp)$/.test(heroPortraitSource);
        if (!heroPortrait || !approvedHeroPortraitSource) issues.push("Hero must use the original approved transparent RUWA dentist portrait");
       if (heroPortrait) { const mobileAvif=window.innerWidth<=720 && heroPortrait.currentSrc.includes("ruwa-hero-portrait-v3.avif"); const expectedDimensions=mobileAvif ? heroPortrait.naturalWidth===448 && heroPortrait.naturalHeight===672 : heroPortrait.naturalWidth===768 && heroPortrait.naturalHeight===1152; if (!expectedDimensions || heroPortrait.getAttribute("width")!=="768" || heroPortrait.getAttribute("height")!=="1152") issues.push("Hero portrait intrinsic dimensions or reserved layout dimensions changed"); }
       if (heroPortrait && heroPortrait.loading!=="eager") issues.push("Above-the-fold Hero portrait must use eager loading");
