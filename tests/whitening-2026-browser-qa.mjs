@@ -506,7 +506,7 @@ try {
         })()),
         heroVisualNodeCount:document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
         imageCount:document.querySelectorAll(".hero img").length,
-        heroImageLoaded:Boolean(heroPortrait?.complete&&heroPortrait.currentSrc.includes("ruwa-hero-90-768.webp")&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
+        heroImageLoaded:Boolean(heroPortrait?.complete&&/(?:ruwa-hero-portrait-v3\.avif|ruwa-hero-90-768\.webp)$/.test(new URL(heroPortrait.currentSrc).pathname)&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
         heroTitleKickerPresent:Boolean(document.querySelector(".hero-title-kicker")),
         heroLeadFontSize:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).fontSize),
         heroLeadLineHeight:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).lineHeight),
@@ -533,8 +533,8 @@ try {
         heroImageObjectPosition:heroPortrait?getComputedStyle(heroPortrait).objectPosition:"",
         heroImageObjectFit:heroPortrait?getComputedStyle(heroPortrait).objectFit:"",
         heroImageTiltDegrees:(()=>{if(!heroPortrait)return 0;const transform=getComputedStyle(heroPortrait).transform;if(transform==="none")return 0;const values=transform.slice(transform.indexOf("(")+1,-1).split(",").map(Number);return values.length===6?Math.atan2(values[1],values[0])*180/Math.PI:0;})(),
-        heroImagePreloadPresent:[...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>new URL(link.href).pathname.endsWith("/assets/ruwa-hero-90-768.webp")),
-        heroImageMarkupReferencePresent:Boolean(document.querySelector(".hero")?.innerHTML.includes("assets/ruwa-hero-90-768.webp")),
+        heroImagePreloadPresent:[...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>new URL(link.href).pathname.endsWith("/assets/ruwa-hero-portrait-v3.avif")),
+        heroImageMarkupReferencePresent:Boolean(document.querySelector(".hero")?.innerHTML.includes("assets/ruwa-hero-portrait-v3.avif")&&document.querySelector(".hero")?.innerHTML.includes("assets/ruwa-hero-90-768.webp")),
         heroImageTransparentPixelAlpha:(()=>{
           try{
             const canvas=document.createElement("canvas");
