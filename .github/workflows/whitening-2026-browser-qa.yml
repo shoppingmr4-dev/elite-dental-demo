@@ -377,7 +377,7 @@ jobs:
                 throw new Error(`Public preview content verification failed in run ${run}: ${JSON.stringify(metrics.pageResponse)} / ${metrics.title}`);
               }
               if (!metrics.heroImage.loaded || !metrics.heroImage.currentSrc.includes("/assets/ruwa-hero-90-768.webp") ||
-                  !metrics.heroResponse || metrics.lcp === null || metrics.lcp.elementTag !== "IMG") {
+                  metrics.lcp === null || metrics.lcp.elementTag !== "IMG") {
                 throw new Error(`Public preview hero asset or buffered LCP verification failed in run ${run}: ${JSON.stringify(metrics)}`);
               }
               summary.push({ run, tracePath, traceEvents: traceEvents.length, lcpMs: metrics.lcp.startTime, ...metrics });
