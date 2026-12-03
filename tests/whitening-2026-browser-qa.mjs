@@ -506,7 +506,7 @@ try {
         })()),
         heroVisualNodeCount:document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
         imageCount:document.querySelectorAll(".hero img").length,
-        heroImageLoaded:Boolean(heroPortrait?.complete&&/(?:ruwa-hero-portrait-v3\.avif|ruwa-hero-90-768\.webp)$/.test(new URL(heroPortrait.currentSrc).pathname)&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
+        heroImageLoaded:Boolean(heroPortrait?.complete&&heroPortrait.currentSrc.startsWith("data:image/webp;base64,")&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
         heroTitleKickerPresent:Boolean(document.querySelector(".hero-title-kicker")),
         heroLeadFontSize:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).fontSize),
         heroLeadLineHeight:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).lineHeight),
@@ -534,7 +534,7 @@ try {
         heroImageObjectFit:heroPortrait?getComputedStyle(heroPortrait).objectFit:"",
         heroImageTiltDegrees:(()=>{if(!heroPortrait)return 0;const transform=getComputedStyle(heroPortrait).transform;if(transform==="none")return 0;const values=transform.slice(transform.indexOf("(")+1,-1).split(",").map(Number);return values.length===6?Math.atan2(values[1],values[0])*180/Math.PI:0;})(),
         heroImagePreloadPresent:[...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>heroPortrait && new URL(link.href).href===new URL(heroPortrait.getAttribute("src")||"",document.baseURI).href),
-        heroImageMarkupReferencePresent:Boolean(heroPortrait && document.querySelector(".hero")?.contains(heroPortrait) && (heroPortrait.getAttribute("src")||"").startsWith("https://cdn.jsdelivr.net/gh/shoppingmr4-dev/elite-dental-demo@") && (heroPortrait.getAttribute("src")||"").endsWith("/assets/ruwa-hero-90-768.webp")),
+        heroImageMarkupReferencePresent:Boolean(heroPortrait && document.querySelector(".hero")?.contains(heroPortrait) && (heroPortrait.getAttribute("src")||"").startsWith("data:image/webp;base64,") && heroPortrait.getAttribute("src")===heroPortrait.currentSrc),
         heroImageTransparentPixelAlpha:(()=>{
           try{
             const canvas=document.createElement("canvas");
@@ -1108,7 +1108,7 @@ try {
     assert.ok(state.heroImageRect.width>0&&state.heroImageRect.height>0, `${vp.name}: Hero portrait has no rendered area`);
     const minimumPortraitWidth = vp.width <= 320 ? 260 : vp.width <= 390 ? 280 : vp.width <= 720 ? 290 : vp.width <= 920 ? 270 : 320;
     assert.ok(state.heroImageRect.width >= minimumPortraitWidth, `${vp.name}: portrait should render at least ${minimumPortraitWidth}px wide; got ${state.heroImageRect.width.toFixed(1)}px`);
-    assert.ok(/^(?:assets\/ruwa-hero-90-768\.webp|https:\/\/raw\.githubusercontent\.com\/shoppingmr4-dev\/elite-dental-demo\/[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp|https:\/\/cdn\.jsdelivr\.net\/gh\/shoppingmr4-dev\/elite-dental-demo@[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp)$/.test(state.heroImageSrc), `${vp.name}: Hero portrait must use the approved immutable asset`);
+    assert.ok(state.heroImageSrc.startsWith("data:image/webp;base64,"), `${vp.name}: Hero portrait must use the approved immutable inline WebP asset`);
     assert.equal(state.heroImageNaturalWidth, 768, `${vp.name}: approved Hero WebP intrinsic width changed unexpectedly`);
     assert.equal(state.heroImageNaturalHeight, 1152, `${vp.name}: approved Hero WebP intrinsic height changed unexpectedly`);
     assert.equal(state.heroImageDeclaredWidth, 768, `${vp.name}: the optimized Hero image width attribute must remain accurate`);

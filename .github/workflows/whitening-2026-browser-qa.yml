@@ -317,10 +317,6 @@ jobs:
               page.on("request", request => {
                 if (request.url().includes("/assets/ruwa-hero-90-768.webp")) heroRequestUrls.push(request.url());
               });
-              const heroResponsePromise = page.waitForResponse(response =>
-                response.url().includes("/assets/ruwa-hero-90-768.webp") && response.status() === 200,
-                { timeout: 30000 }
-              );
               const cdp = await context.newCDPSession(page);
               await cdp.send("Network.enable");
               await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
@@ -341,13 +337,13 @@ jobs:
               const response = await page.goto(url, { waitUntil: "load", timeout: 90000 });
               if (!response || !response.ok()) throw new Error(`Public preview HTTP failure on trace run ${run}: ${response?.status()}`);
               await page.waitForTimeout(2500);
-              const heroResponseObject = await heroResponsePromise;
-              const heroResponseHeaders = await heroResponseObject.allHeaders();
-              const heroResponseBytes = await heroResponseObject.body();
+              const inlineHeroBase64 = metrics.heroImage.currentSrc.startsWith("data:image/webp;base64,")
+                ? metrics.heroImage.currentSrc.slice("data:image/webp;base64,".length) : "";
+              const heroResponseBytes = Buffer.from(inlineHeroBase64, "base64");
               const heroResponse = {
-                status: heroResponseObject.status(),
-                contentType: heroResponseHeaders["content-type"] || "",
-                url: heroResponseObject.url(),
+                status: inlineHeroBase64 ? 200 : 0,
+                contentType: "image/webp",
+                url: "inline-data-uri",
                 bytes: heroResponseBytes.length,
                 sha256: createHash("sha256").update(heroResponseBytes).digest("hex")
               };
@@ -365,7 +361,7 @@ jobs:
                   const img = document.querySelector(".hero-portrait");
                   const resource = img ? performance.getEntriesByName(new URL(img.currentSrc || img.src).href).at(-1) : null;
                   const preload = [...document.querySelectorAll('link[rel="preload"][as="image"]')]
-                    .find(link => new URL(link.href).pathname.endsWith("/assets/ruwa-hero-90-768.webp"));
+                    .find(link => link.href === (img?.currentSrc || img?.src || ""));
                   return {
                     loaded: Boolean(img?.complete && img.naturalWidth),
                     naturalWidth: img?.naturalWidth ?? 0,
@@ -387,18 +383,18 @@ jobs:
               if (metrics.pageResponse.status !== 200 || !metrics.title.includes("RUWA") || !metrics.hasRuwaContent) {
                 throw new Error(`Public preview content verification failed in run ${run}: ${JSON.stringify(metrics.pageResponse)} / ${metrics.title}`);
               }
-              if (metrics.heroRequestUrls.length !== 1) {
-                throw new Error(`Hero image request was duplicated or redirected in run ${run}: ${JSON.stringify(metrics.heroRequestUrls)}`);
+              if (metrics.heroRequestUrls.length !== 0) {
+                throw new Error(`Inline Hero unexpectedly triggered an external image request in run ${run}: ${JSON.stringify(metrics.heroRequestUrls)}`);
               }
               if (metrics.heroResponse.status !== 200 ||
                   !metrics.heroResponse.contentType.includes("image/webp") ||
                   metrics.heroResponse.bytes !== 23890 ||
                   metrics.heroResponse.sha256 !== "92cd65e6dc729283dd0fdc5242525af1afbd7e6011518bd5a334b1212f4f094a") {
-                throw new Error(`Approved Hero response byte/hash verification failed in run ${run}: ${JSON.stringify(metrics.heroResponse)}`);
+                throw new Error(`Approved inline Hero byte/hash verification failed in run ${run}: ${JSON.stringify(metrics.heroResponse)}`);
               }
               if (!metrics.heroImage.loaded ||
                   metrics.heroImage.currentSrc !== metrics.heroImage.preloadUrl ||
-                  !metrics.heroImage.currentSrc.includes("/assets/ruwa-hero-90-768.webp") ||
+                  !metrics.heroImage.currentSrc.startsWith("data:image/webp;base64,") ||
                   metrics.lcp === null || metrics.lcp.elementTag !== "IMG") {
                 throw new Error(`Public preview hero asset, preload match, or buffered LCP verification failed in run ${run}: ${JSON.stringify(metrics)}`);
               }
