@@ -210,9 +210,24 @@ jobs:
           fi
           export CHROME_PATH
           npx --yes lighthouse@13.6.0 --version
+          # Use real DevTools throttling to match the independently verified Chrome
+          # mobile conditions: 150ms RTT, 1.6Mbps down, 750Kbps up and 4x CPU.
+          # Keep the earlier Lighthouse simulated-throttling dataset separate.
+          LH_MOBILE_ARGS=(
+            --form-factor=mobile
+            --throttling-method=devtools
+            --throttling.rttMs=150
+            --throttling.throughputKbps=1638.4
+            --throttling.uploadThroughputKbps=768
+            --throttling.cpuSlowdownMultiplier=4
+            --screenEmulation.mobile=true
+            --screenEmulation.width=412
+            --screenEmulation.height=823
+            --screenEmulation.deviceScaleFactor=1.75
+          )
           for run in 1 2 3; do
-            npx --yes lighthouse@13.6.0 "$BASELINE_URL" --only-categories=performance --output=json --output-path="artifacts/whitening-2026/lighthouse/baseline-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
-            npx --yes lighthouse@13.6.0 "$UPDATED_URL" --only-categories=performance --output=json --output-path="artifacts/whitening-2026/lighthouse/updated-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+            npx --yes lighthouse@13.6.0 "$BASELINE_URL" "${LH_MOBILE_ARGS[@]}" --only-categories=performance --output=json --output-path="artifacts/whitening-2026/lighthouse/baseline-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+            npx --yes lighthouse@13.6.0 "$UPDATED_URL" "${LH_MOBILE_ARGS[@]}" --only-categories=performance --output=json --output-path="artifacts/whitening-2026/lighthouse/updated-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
           done
           npx --yes lighthouse@13.6.0 "$BASELINE_URL" --preset=desktop --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/baseline-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
           npx --yes lighthouse@13.6.0 "$UPDATED_URL" --preset=desktop --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/updated-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
@@ -232,13 +247,18 @@ jobs:
                 tbtMs: json.audits["total-blocking-time"].numericValue,
                 cls: json.audits["cumulative-layout-shift"].numericValue,
                 performance: Math.round(json.categories.performance.score * 100),
-                lighthouseVersion: json.lighthouseVersion
+                lighthouseVersion: json.lighthouseVersion,
+                formFactor: json.configSettings.formFactor,
+                throttlingMethod: json.configSettings.throttlingMethod,
+                throttling: json.configSettings.throttling,
+                screenEmulation: json.configSettings.screenEmulation,
+                coldCache: json.configSettings.disableStorageReset === false
               });
             }
           }
           const median = values => [...values].sort((a,b)=>a-b)[1];
           const lines = [
-            "## RUWA mobile Lighthouse — three cold samples per build",
+            "## RUWA mobile Lighthouse — three cold samples per build (DevTools: 150ms RTT, 1.6Mbps down, 750Kbps up, 4x CPU)",
             "",
             "| Build | Run 1 LCP | Run 2 LCP | Run 3 LCP | Median LCP | Median Performance |",
             "|---|---:|---:|---:|---:|---:|",
