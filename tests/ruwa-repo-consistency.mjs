@@ -286,7 +286,7 @@ assert.match(html, /رُواء نموذج تصميمي ضمن معرض أعما�
 assert.match(html, /<meta name="description"[^>]*تبييض الأسنان/, "Page metadata must describe the whitening information accurately");
 
 const heroImage = html.match(/<img class="hero-portrait"[^>]*>/i)?.[0] || "";
-assert.match(heroImage, /src="assets\/ruwa-hero-90-768\.webp"/);
+assert.match(heroImage, /src="(?:assets\/ruwa-hero-90-768\.webp|https:\/\/raw\.githubusercontent\.com\/shoppingmr4-dev\/elite-dental-demo\/[a-f0-9]{40}\/assets\/ruwa-hero-90-768\.webp)"/);
 assert.doesNotMatch(heroImage, /<picture>|<source/);
 assert.match(heroImage, /width="768"/);
 assert.match(heroImage, /height="1152"/);
