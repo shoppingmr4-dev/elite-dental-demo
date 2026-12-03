@@ -1,0 +1,36 @@
+name: Install compressed RUWA hero
+on:
+  push:
+    branches:
+      - feature/elite-whitening-world-class-2026
+    paths:
+      - .github/workflows/install-ruwa-hero.yml
+permissions:
+  contents: write
+  actions: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/elite-whitening-world-class-2026
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download verified compressed image artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ruwa-hero-24kb-candidate
+          run-id: 47194426143
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: /tmp/ruwa-image
+      - name: Replace hero asset without changing its path
+        run: |
+          test -s /tmp/ruwa-image/ruwa-hero-24kb-candidate.webp
+          cp /tmp/ruwa-image/ruwa-hero-24kb-candidate.webp assets/ruwa-hero-90-768.webp
+          test "$(stat -c%s assets/ruwa-hero-90-768.webp)" -eq 23890
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/ruwa-hero-90-768.webp
+          git commit -m "Replace RUWA hero with verified 24 KB WebP"
+          git push origin HEAD:feature/elite-whitening-world-class-2026
