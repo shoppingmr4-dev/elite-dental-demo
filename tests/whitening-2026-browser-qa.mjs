@@ -542,7 +542,7 @@ try {
         heroImageObjectFit:heroPortrait?getComputedStyle(heroPortrait).objectFit:"",
         heroImageTiltDegrees:(()=>{if(!heroPortrait)return 0;const transform=getComputedStyle(heroPortrait).transform;if(transform==="none")return 0;const values=transform.slice(transform.indexOf("(")+1,-1).split(",").map(Number);return values.length===6?Math.atan2(values[1],values[0])*180/Math.PI:0;})(),
         heroImagePreloadPresent:[...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>heroPortrait && new URL(link.href).href===new URL(heroPortrait.getAttribute("src")||"",document.baseURI).href),
-        heroImageMarkupReferencePresent:Boolean(heroPortrait && document.querySelector(".hero")?.contains(heroPortrait) && (heroPortrait.getAttribute("src")||"").startsWith("data:image/webp;base64,") && heroPortrait.getAttribute("src")===heroPortrait.currentSrc),
+        heroImageMarkupReferencePresent:Boolean(heroPortrait && document.querySelector(".hero")?.contains(heroPortrait) && new URL(heroPortrait.getAttribute("src")||"",document.baseURI).pathname.endsWith("/assets/ruwa-hero-90-768.webp") && new URL(heroPortrait.getAttribute("src")||"",document.baseURI).href===new URL(heroPortrait.currentSrc).href),
         heroImageTransparentPixelAlpha:(()=>{
           try{
             const canvas=document.createElement("canvas");
