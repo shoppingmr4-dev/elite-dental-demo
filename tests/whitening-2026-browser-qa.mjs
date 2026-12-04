@@ -646,9 +646,9 @@ try {
         })(),
         reviewSection:(()=>{
           const section=document.getElementById("reviews"),grid=section?.querySelector(".reviews-grid"),title=section?.querySelector("#reviews-title"),intro=section?.querySelector(".reviews-head p"),cards=[...(section?.querySelectorAll(".review-card")||[])],rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width};},gr=grid?rect(grid):null;
-          const cardLabels=cards.map(card=>card.querySelector(".review-card-label")?.innerText.trim()||"");
-          const cardCopy=cards.map(card=>card.querySelector(".review-card-copy")?.innerText.trim()||"");
-          return {present:Boolean(section&&grid),heading:title?.innerText.trim()||"",intro:intro?.innerText.trim()||"",cardLabels,cardCopy,panelWithinViewport:Boolean(gr&&gr.left>=-1&&gr.right<=window.innerWidth+1),horizontalOverflow:section?section.scrollWidth>section.clientWidth:false,reviewCards:cards.length,starCount:section?.querySelectorAll(".reviews-stars, .review-stars, [aria-label*='نجوم']").length||0,placeholders:cardCopy.filter(copy=>/رأي مريض موثّق|تجربة مريض حقيقية|تجربة فعلية/.test(copy)).length};
+          const cardLabels=cards.map(card=>card.querySelector(".review-card-label")?.textContent.replace(/\s+/g," ").trim()||"");
+          const cardCopy=cards.map(card=>card.querySelector(".review-card-copy")?.textContent.replace(/\s+/g," ").trim()||"");
+          return {present:Boolean(section&&grid),heading:title?.textContent.replace(/\s+/g," ").trim()||"",intro:intro?.textContent.replace(/\s+/g," ").trim()||"",cardLabels,cardCopy,panelWithinViewport:Boolean(gr&&gr.left>=-1&&gr.right<=window.innerWidth+1),horizontalOverflow:section?section.scrollWidth>section.clientWidth:false,reviewCards:cards.length,starCount:section?.querySelectorAll(".reviews-stars, .review-stars, [aria-label*='نجوم']").length||0,placeholders:cardCopy.filter(copy=>/رأي مريض موثّق|تجربة مريض حقيقية|تجربة فعلية/.test(copy)).length};
         })(),
         faqItems:document.querySelectorAll(".faq-item").length,
         clinicalReferences:[...document.querySelectorAll(".reference-note a")].map(a=>a.href),
