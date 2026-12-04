@@ -104,7 +104,7 @@ try {
           const grid=section?.querySelector(".expect-grid");
           const cards=[...(section?.querySelectorAll(".expect-card")||[])];
           return {
-            cardTitles:cards.map(card=>card.querySelector("h3")?.innerText.trim()||""),
+            cardTitles:cards.map(card=>card.querySelector("h3")?.textContent?.replace(/\\s+/g," ").trim()||""),
             gridColumnCount:grid?getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length:0,
             horizontalOverflow:Boolean(section&&section.scrollWidth>section.clientWidth)
           };
