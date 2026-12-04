@@ -636,9 +636,9 @@ try {
           const sectionRect=section?rect(section):null;
           const cardRects=cards.map(rect);
           return {
-            heading:section?.querySelector("#expectations-title")?.innerText.trim()||"",
+            heading:section?.querySelector("#expectations-title")?.textContent.replace(/\s+/g," ").trim()||"",
             cardCount:cards.length,
-            cardTitles:cards.map(card=>card.querySelector("h3")?.innerText.trim()||""),
+            cardTitles:cards.map(card=>card.querySelector("h3")?.textContent.replace(/\s+/g," ").trim()||""),
             gridColumnCount:grid?getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length:0,
             horizontalOverflow:Boolean(section&&section.scrollWidth>section.clientWidth),
             cardsWithinSection:Boolean(sectionRect&&cardRects.every(card=>card.width>0&&card.left>=sectionRect.left-1&&card.right<=sectionRect.right+1))
