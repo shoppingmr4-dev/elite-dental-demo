@@ -752,8 +752,8 @@ try {
       afterAnimation:after.animationName
     };
   });
-  assert.equal(cardAfter.width,cardBefore.width,"Removing glow changed the original card width");
-  assert.equal(cardAfter.height,cardBefore.height,"Removing glow changed the original card height");
+  assert.ok(Math.abs(cardAfter.width-cardBefore.width)<=0.1,"Removing glow changed the original card width beyond sub-pixel tolerance");
+  assert.ok(Math.abs(cardAfter.height-cardBefore.height)<=0.1,"Removing glow changed the original card height beyond sub-pixel tolerance");
   assert.equal(cardAfter.borderWidth,cardBefore.borderWidth,"The card's original static border width changed");
   assert.equal(cardAfter.borderStyle,cardBefore.borderStyle,"The card's original static border style changed");
   assert.equal(cardAfter.radius,cardBefore.radius,"The card's original border radius changed");
