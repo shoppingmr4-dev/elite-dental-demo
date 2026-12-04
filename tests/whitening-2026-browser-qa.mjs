@@ -512,7 +512,9 @@ try {
         })()),
         heroVisualNodeCount:document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
         imageCount:document.querySelectorAll(".hero img").length,
-        heroImageLoaded:Boolean(heroPortrait?.complete&&heroPortrait.currentSrc.startsWith("data:image/webp;base64,")&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
+        heroImageLoaded:Boolean(heroPortrait?.complete&&new URL(heroPortrait.currentSrc).pathname.endsWith("/assets/ruwa-hero-90-768.webp")&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
+        heroImageCurrentSrc:heroPortrait?.currentSrc||"",
+        heroImageComplete:Boolean(heroPortrait?.complete),
         heroTitleKickerPresent:Boolean(document.querySelector(".hero-title-kicker")),
         heroLeadFontSize:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).fontSize),
         heroLeadLineHeight:Number.parseFloat(getComputedStyle(document.querySelector(".hero-lead")).lineHeight),
@@ -1116,7 +1118,9 @@ try {
     assert.ok(state.heroImageRect.width>0&&state.heroImageRect.height>0, `${vp.name}: Hero portrait has no rendered area`);
     const minimumPortraitWidth = vp.width <= 320 ? 260 : vp.width <= 390 ? 280 : vp.width <= 720 ? 290 : vp.width <= 920 ? 270 : 320;
     assert.ok(state.heroImageRect.width >= minimumPortraitWidth, `${vp.name}: portrait should render at least ${minimumPortraitWidth}px wide; got ${state.heroImageRect.width.toFixed(1)}px`);
-    assert.ok(state.heroImageSrc.startsWith("data:image/webp;base64,"), `${vp.name}: Hero portrait must use the approved immutable inline WebP asset`);
+    assert.ok(new URL(state.heroImageSrc, BASE_URL).pathname.endsWith("/assets/ruwa-hero-90-768.webp"), `${vp.name}: Hero portrait must use the approved immutable external WebP asset`);
+    assert.ok(new URL(state.heroImageCurrentSrc).pathname.endsWith("/assets/ruwa-hero-90-768.webp"), `${vp.name}: browser-resolved Hero portrait URL must use the approved immutable external WebP asset`);
+    assert.equal(state.heroImageComplete, true, `${vp.name}: approved Hero portrait image request did not complete`);
     assert.equal(state.heroImageNaturalWidth, 768, `${vp.name}: approved Hero WebP intrinsic width changed unexpectedly`);
     assert.equal(state.heroImageNaturalHeight, 1152, `${vp.name}: approved Hero WebP intrinsic height changed unexpectedly`);
     assert.equal(state.heroImageDeclaredWidth, 768, `${vp.name}: the optimized Hero image width attribute must remain accurate`);
