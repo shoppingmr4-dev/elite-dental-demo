@@ -399,7 +399,10 @@ jobs:
                   };
                 })()
               }));
-              const inlineMatch = metrics.heroImage.inlineDataUri.match(/^data:image\\/webp;base64,([A-Za-z0-9+/=]+)$/);
+              const inlinePrefix = "data:image/webp;base64,";
+              const inlineMatch = metrics.heroImage.inlineDataUri.startsWith(inlinePrefix)
+                ? [metrics.heroImage.inlineDataUri, metrics.heroImage.inlineDataUri.slice(inlinePrefix.length)]
+                : null;
               const inlineBytes = inlineMatch ? Buffer.from(inlineMatch[1], "base64") : Buffer.alloc(0);
               const heroResponse = {
                 status: inlineMatch ? 200 : 0,
