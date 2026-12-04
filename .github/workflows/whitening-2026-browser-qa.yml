@@ -337,7 +337,7 @@ jobs:
               const heroRequestUrls = [];
               const heroResponsePromises = [];
               page.on("request", request => {
-                if (request.url().includes("/assets/ruwa-hero-90-768.webp")) heroRequestUrls.push(request.url());
+                if (request.url().includes("/assets/ruwa-hero-90-768.webp") && !request.redirectedFrom()) heroRequestUrls.push(request.url());
               });
               page.on("response", response => {
                 if (response.ok() && response.url().includes("/assets/ruwa-hero-90-768.webp")) {
