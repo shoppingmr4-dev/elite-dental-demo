@@ -3285,6 +3285,13 @@ main > section:not(.hero){
    });
   };
 
+  // Final safety net: if a late layout/content-visibility refresh leaves any
+  // reveal trigger behind, never leave page content hidden at the document end.
+  const revealAllAtDocumentEnd=()=>{
+   if(window.scrollY+window.innerHeight<document.documentElement.scrollHeight-2)return;
+   gsap.set(pending,{opacity:1,y:0,clearProps:"opacity,transform"});
+  };
+  window.addEventListener("scroll",revealAllAtDocumentEnd,{passive:true});
   window.addEventListener("load",scheduleRefresh,{once:true});
   window.addEventListener("pageshow",scheduleRefresh);
   if(document.fonts?.ready)document.fonts.ready.then(scheduleRefresh).catch(()=>{});
