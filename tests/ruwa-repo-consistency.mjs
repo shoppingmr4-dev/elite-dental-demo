@@ -287,9 +287,10 @@ assert.match(html, /<meta name="description"[^>]*تبييض الأسنان/, "Pa
 
 const heroImage = html.match(/<img class="hero-portrait"[^>]*>/i)?.[0] || "";
 const heroImageSrc = heroImage.match(/\bsrc=["']([^"']+)["']/i)?.[1] || "";
-const heroPreloadSrc = html.match(/<link\s+rel=["']preload["']\s+href=["']([^"']+)["']\s+as=["']image["'][^>]*fetchpriority=["']high["'][^>]*>/i)?.[1] || "";
-assert.equal(heroImageSrc, "assets/ruwa-hero-90-768.webp", "Hero must use the exact approved immutable WebP asset file");
-assert.equal(heroPreloadSrc, heroImageSrc, "Hero image preload must exactly match the approved asset URL");
+const approvedHeroBytes = await readFile(path.join(root, "assets/ruwa-hero-90-768.webp"));
+const approvedHeroDataUri = `data:image/webp;base64,${approvedHeroBytes.toString("base64")}`;
+assert.equal(heroImageSrc, approvedHeroDataUri, "Hero must inline the exact original immutable WebP bytes once");
+assert.doesNotMatch(html, /<link\s+rel=["']preload["']\s+href=["'][^"']+["']\s+as=["']image["']/i, "The inline Hero image must not create a duplicate preload payload");
 assert.doesNotMatch(heroImage, /<picture>|<source/);
 assert.match(heroImage, /width="768"/);
 assert.match(heroImage, /height="1152"/);
