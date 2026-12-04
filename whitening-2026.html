@@ -1806,6 +1806,11 @@ body,button,input,select,textarea{font-family:var(--body)}
  .site-header .header-action{width:calc(104px - 14px * var(--header-progress));flex:0 0 calc(104px - 14px * var(--header-progress))}
 }
 
+/* Defer off-screen section rendering; keep the hero and first paint fully eager. */
+main > section:not(.hero){
+ content-visibility:auto;
+ contain-intrinsic-size:auto 900px;
+}
 </style>
 
 <!-- GSAP is loaded on demand for desktop only; mobile never downloads the animation runtime. -->
