@@ -334,8 +334,22 @@ jobs:
               });
               const page = await context.newPage();
               const heroRequestUrls = [];
+              const heroResponsePromises = [];
               page.on("request", request => {
                 if (request.url().includes("/assets/ruwa-hero-90-768.webp")) heroRequestUrls.push(request.url());
+              });
+              page.on("response", response => {
+                if (response.url().includes("/assets/ruwa-hero-90-768.webp")) {
+                  heroResponsePromises.push((async () => {
+                    const body = await response.body();
+                    return {
+                      status: response.status(),
+                      contentType: response.headers()["content-type"] || "",
+                      bytes: body.length,
+                      sha256: createHash("sha256").update(body).digest("hex")
+                    };
+                  })());
+                }
               });
               const cdp = await context.newCDPSession(page);
               await cdp.send("Network.enable");
@@ -383,16 +397,8 @@ jobs:
                   };
                 })()
               }));
-              const inlineHeroBase64 = metrics.heroImage.currentSrc.startsWith("data:image/webp;base64,")
-                ? metrics.heroImage.currentSrc.slice("data:image/webp;base64,".length) : "";
-              const heroResponseBytes = Buffer.from(inlineHeroBase64, "base64");
-              const heroResponse = {
-                status: inlineHeroBase64 ? 200 : 0,
-                contentType: "image/webp",
-                url: "inline-data-uri",
-                bytes: heroResponseBytes.length,
-                sha256: createHash("sha256").update(heroResponseBytes).digest("hex")
-              };
+              const heroResponses = await Promise.all(heroResponsePromises);
+              const heroResponse = heroResponses.at(-1) || { status: 0, contentType: "", bytes: 0, sha256: "" };
               metrics.pageResponse = pageResponse;
               metrics.heroResponse = heroResponse;
               metrics.heroRequestUrls = heroRequestUrls;
@@ -403,8 +409,8 @@ jobs:
               if (metrics.pageResponse.status !== 200 || !metrics.title.includes("RUWA") || !metrics.hasRuwaContent) {
                 throw new Error(`Public preview content verification failed in run ${run}: ${JSON.stringify(metrics.pageResponse)} / ${metrics.title}`);
               }
-              if (metrics.heroRequestUrls.length !== 0) {
-                throw new Error(`Inline Hero unexpectedly triggered an external image request in run ${run}: ${JSON.stringify(metrics.heroRequestUrls)}`);
+              if (metrics.heroRequestUrls.length !== 1) {
+                throw new Error(`The preloaded Hero asset must be requested exactly once in run ${run}: ${JSON.stringify(metrics.heroRequestUrls)}`);
               }
               if (metrics.heroResponse.status !== 200 ||
                   !metrics.heroResponse.contentType.includes("image/webp") ||
@@ -414,7 +420,7 @@ jobs:
               }
               if (!metrics.heroImage.loaded ||
                   metrics.heroImage.currentSrc !== metrics.heroImage.preloadUrl ||
-                  !metrics.heroImage.currentSrc.startsWith("data:image/webp;base64,") ||
+                  !metrics.heroImage.currentSrc.endsWith("/assets/ruwa-hero-90-768.webp") ||
                   metrics.lcp === null || metrics.lcp.elementTag !== "IMG") {
                 throw new Error(`Public preview hero asset, preload match, or buffered LCP verification failed in run ${run}: ${JSON.stringify(metrics)}`);
               }
