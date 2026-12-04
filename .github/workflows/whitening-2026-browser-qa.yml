@@ -1,6 +1,7 @@
 name: RUWA Browser QA
 
 on:
+  workflow_dispatch:
   # This portfolio page is validated through its open PR. Using PR events only
   # avoids duplicate push/PR jobs contending for the same browser-QA concurrency slot.
   pull_request:
