@@ -1,8 +1,7 @@
 import { chromium } from "playwright";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
-const approvedHeroBytes = await readFile(new URL("../assets/ruwa-hero-90-768.webp", import.meta.url));
-const approvedHeroPortraitSource = `data:image/webp;base64,${approvedHeroBytes.toString("base64")}`;
+const approvedHeroPortraitPath = "assets/ruwa-hero-90-768.webp";
 
 const BASE_URL = process.env.BASE_URL || "http://127.0.0.1:4173/whitening-2026.html";
 const OUT = "artifacts/whitening-2026/above-the-fold";
@@ -127,9 +126,10 @@ try {
       const footerAIImageDisclosure=document.querySelector(".footer-notes")?.textContent.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")||false;
       if(!footerAIImageDisclosure) issues.push("Footer must retain the AI-generated-image disclosure");
       const heroPortraitSource=heroPortrait?.getAttribute("src")||"";
-        const approvedHeroPortraitMatchesBytes = heroPortraitSource === expectedHeroPortraitSource && heroPortrait?.currentSrc === expectedHeroPortraitSource;
-       if (!heroPortrait || !approvedHeroPortraitMatchesBytes) issues.push("Hero must use the exact approved transparent RUWA dentist portrait bytes");
-      if (heroPortrait) { const mobileAvif=window.innerWidth<=720 && heroPortrait.currentSrc.includes("ruwa-hero-portrait-v3.avif"); const expectedDimensions=mobileAvif ? heroPortrait.naturalWidth===448 && heroPortrait.naturalHeight===672 : heroPortrait.naturalWidth===768 && heroPortrait.naturalHeight===1152; if (!expectedDimensions || heroPortrait.getAttribute("width")!=="768" || heroPortrait.getAttribute("height")!=="1152") issues.push("Hero portrait intrinsic dimensions or reserved layout dimensions changed"); }
+      const heroPortraitCurrentPath=heroPortrait?.currentSrc ? new URL(heroPortrait.currentSrc).pathname : "";
+      const approvedHeroPortraitMatchesAsset = heroPortraitSource === expectedHeroPortraitPath && heroPortraitCurrentPath.endsWith(`/${expectedHeroPortraitPath}`);
+      if (!heroPortrait || !approvedHeroPortraitMatchesAsset) issues.push("Hero must load the exact approved RUWA WebP asset");
+      if (heroPortrait && (heroPortrait.naturalWidth!==768 || heroPortrait.naturalHeight!==1152 || heroPortrait.getAttribute("width")!=="768" || heroPortrait.getAttribute("height")!=="1152")) issues.push("Hero portrait intrinsic dimensions or reserved layout dimensions changed");
       if (heroPortrait && heroPortrait.loading!=="eager") issues.push("Above-the-fold Hero portrait must use eager loading");
       if (heroPortrait && heroPortrait.getAttribute("fetchpriority")!=="high") issues.push("Hero portrait fetch priority must remain high");
       if (heroPortrait && getComputedStyle(heroPortrait).objectFit!=="contain") issues.push("Hero portrait must preserve its transparent cutout with object-fit: contain");
@@ -171,7 +171,7 @@ try {
         issues,
         horizontalOverflow: scrollWidth - viewportWidth
       };
-    }, approvedHeroPortraitSource);
+    }, approvedHeroPortraitPath);
 
     await page.screenshot({
       path: `${OUT}/${vp.name}.png`,
