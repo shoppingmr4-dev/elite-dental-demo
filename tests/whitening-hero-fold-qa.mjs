@@ -127,7 +127,7 @@ try {
       if(!footerAIImageDisclosure) issues.push("Footer must retain the AI-generated-image disclosure");
       const heroPortraitSource=heroPortrait?.getAttribute("src")||"";
       const heroPortraitCurrentPath=heroPortrait?.currentSrc ? new URL(heroPortrait.currentSrc).pathname : "";
-      const approvedHeroPortraitMatchesAsset = heroPortraitSource === expectedHeroPortraitPath && heroPortraitCurrentPath.endsWith(`/${expectedHeroPortraitPath}`);
+      const approvedHeroPortraitMatchesAsset = heroPortraitSource === expectedHeroPortraitSource && heroPortraitCurrentPath.endsWith(`/${expectedHeroPortraitSource}`);
       if (!heroPortrait || !approvedHeroPortraitMatchesAsset) issues.push("Hero must load the exact approved RUWA WebP asset");
       if (heroPortrait && (heroPortrait.naturalWidth!==768 || heroPortrait.naturalHeight!==1152 || heroPortrait.getAttribute("width")!=="768" || heroPortrait.getAttribute("height")!=="1152")) issues.push("Hero portrait intrinsic dimensions or reserved layout dimensions changed");
       if (heroPortrait && heroPortrait.loading!=="eager") issues.push("Above-the-fold Hero portrait must use eager loading");
