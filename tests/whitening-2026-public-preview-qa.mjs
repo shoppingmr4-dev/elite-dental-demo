@@ -149,8 +149,8 @@ try {
         horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
         markerSystem: {
           markers:[...document.querySelectorAll(".section-marker")].map(marker=>({
-            number:marker.querySelector(".section-marker-number")?.innerText.trim()||"",
-            label:marker.querySelector(".section-marker-label")?.innerText.trim()||"",
+            number:marker.querySelector(".section-marker-number")?.textContent?.replace(/\\s+/g," ").trim()||"",
+            label:marker.querySelector(".section-marker-label")?.textContent?.replace(/\\s+/g," ").trim()||"",
             context:[...marker.classList].find(name=>name.startsWith("section-marker--"))?.replace("section-marker--","")||"",
             numberWidth:marker.querySelector(".section-marker-number")?.getBoundingClientRect().width||0,
             numberHeight:marker.querySelector(".section-marker-number")?.getBoundingClientRect().height||0,
