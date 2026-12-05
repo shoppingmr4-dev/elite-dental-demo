@@ -134,7 +134,7 @@ try {
         heroImageCurrentSrc: heroPortrait?.currentSrc||"",
         heroImagePreloadPresent: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>link.href===(heroPortrait?.currentSrc||"")),
         heroAvifSourcePresent: Boolean(document.querySelector('.hero picture source[type="image/avif"]')),
-        heroMarkupImageReferencePresent: Boolean(heroPortrait&&document.querySelector(".hero")?.contains(heroPortrait)&&heroPortrait.getAttribute("src")==="assets/ruwa-hero-90-768.webp"&&heroPortrait.getAttribute("src")===heroPortrait.currentSrc),
+        heroMarkupImageReferencePresent: Boolean(heroPortrait&&document.querySelector(".hero")?.contains(heroPortrait)&&heroPortrait.getAttribute("src")==="assets/ruwa-hero-90-768.webp"&&heroPortrait.currentSrc.endsWith("/assets/ruwa-hero-90-768.webp")),
         heroImageDisclosurePresent: Boolean(document.querySelector(".footer-notes")?.innerText.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")),
         heroVisualNodeCount: document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
         heroBottomItemCount: document.querySelectorAll(".hero-bottom-item").length,
