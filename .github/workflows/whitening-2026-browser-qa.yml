@@ -391,7 +391,7 @@ jobs:
                     loaded: Boolean(img?.complete && img.naturalWidth),
                     naturalWidth: img?.naturalWidth ?? 0,
                     currentSrc: img?.currentSrc || "",
-                    inlineDataUri: img?.src?.startsWith("data:image/webp;base64,") ? img.src : "",
+                    imageSrc: img?.getAttribute("src") || "",
                     preloadUrl: preload?.href || "",
                     transferSize: resource?.transferSize ?? null,
                     requestStart: resource?.requestStart ?? null,
@@ -399,17 +399,7 @@ jobs:
                   };
                 })()
               }));
-              const inlinePrefix = "data:image/webp;base64,";
-              const inlineMatch = metrics.heroImage.inlineDataUri.startsWith(inlinePrefix)
-                ? [metrics.heroImage.inlineDataUri, metrics.heroImage.inlineDataUri.slice(inlinePrefix.length)]
-                : null;
-              const inlineBytes = inlineMatch ? Buffer.from(inlineMatch[1], "base64") : Buffer.alloc(0);
-              const heroResponse = {
-                status: inlineMatch ? 200 : 0,
-                contentType: inlineMatch ? "image/webp" : "",
-                bytes: inlineBytes.length,
-                sha256: inlineBytes.length ? createHash("sha256").update(inlineBytes).digest("hex") : ""
-              };
+              const heroResponse = (await Promise.all(heroResponsePromises)).at(-1) || { status: 0, contentType: "", bytes: 0, sha256: "" };
               metrics.pageResponse = pageResponse;
               metrics.heroResponse = heroResponse;
               metrics.heroRequestUrls = heroRequestUrls;
@@ -420,18 +410,19 @@ jobs:
               if (metrics.pageResponse.status !== 200 || !metrics.title.includes("RUWA") || !metrics.hasRuwaContent) {
                 throw new Error(`Public preview content verification failed in run ${run}: ${JSON.stringify(metrics.pageResponse)} / ${metrics.title}`);
               }
-              if (metrics.heroRequestUrls.length !== 0) {
-                throw new Error(`The inline Hero image must not trigger a separate image request in run ${run}: ${JSON.stringify(metrics.heroRequestUrls)}`);
+              if (metrics.heroRequestUrls.length !== 1) {
+                throw new Error(`The external Hero image must trigger exactly one image request in run ${run}: ${JSON.stringify(metrics.heroRequestUrls)}`);
               }
               if (metrics.heroResponse.status !== 200 ||
                   !metrics.heroResponse.contentType.includes("image/webp") ||
                   metrics.heroResponse.bytes !== 23890 ||
                   metrics.heroResponse.sha256 !== "92cd65e6dc729283dd0fdc5242525af1afbd7e6011518bd5a334b1212f4f094a") {
-                throw new Error(`Approved inline Hero byte/hash verification failed in run ${run}: ${JSON.stringify(metrics.heroResponse)}`);
+                throw new Error(`Approved external Hero byte/hash verification failed in run ${run}: ${JSON.stringify(metrics.heroResponse)}`);
               }
               if (!metrics.heroImage.loaded ||
-                  !metrics.heroImage.currentSrc.startsWith("data:image/webp;base64,") ||
-                  metrics.heroImage.currentSrc !== metrics.heroImage.inlineDataUri ||
+                  !metrics.heroImage.currentSrc.endsWith("/assets/ruwa-hero-90-768.webp") ||
+                  metrics.heroImage.imageSrc !== "assets/ruwa-hero-90-768.webp" ||
+                  !metrics.heroImage.preloadUrl.endsWith("/assets/ruwa-hero-90-768.webp") ||
                   metrics.lcp === null || metrics.lcp.elementTag !== "IMG") {
                 throw new Error(`Public preview hero asset, preload match, or buffered LCP verification failed in run ${run}: ${JSON.stringify(metrics)}`);
               }
