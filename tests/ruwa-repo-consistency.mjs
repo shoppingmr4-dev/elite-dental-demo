@@ -288,9 +288,9 @@ assert.match(html, /<meta name="description"[^>]*تبييض الأسنان/, "Pa
 const heroImage = html.match(/<img class="hero-portrait"[^>]*>/i)?.[0] || "";
 const heroImageSrc = heroImage.match(/\bsrc=["']([^"']+)["']/i)?.[1] || "";
 const approvedHeroBytes = await readFile(path.join(root, "assets/ruwa-hero-90-768.webp"));
-const approvedHeroDataUri = `data:image/webp;base64,${approvedHeroBytes.toString("base64")}`;
-assert.equal(heroImageSrc, approvedHeroDataUri, "Hero must inline the exact original immutable WebP bytes once");
-assert.doesNotMatch(html, /<link\s+rel=["']preload["']\s+href=["'][^"']+["']\s+as=["']image["']/i, "The inline Hero image must not create a duplicate preload payload");
+assert.equal(heroImageSrc, "assets/ruwa-hero-90-768.webp", "Hero must reference the approved immutable external WebP asset");
+assert.match(html, /<link\s+rel="preload"\s+href="assets\/ruwa-hero-90-768\.webp"\s+as="image"\s+type="image\/webp"\s+fetchpriority="high">/, "Hero WebP must have one matching high-priority preload");
+assert.equal(approvedHeroBytes.length, 23890, "Approved immutable Hero asset byte size changed");
 assert.doesNotMatch(heroImage, /<picture>|<source/);
 assert.match(heroImage, /width="768"/);
 assert.match(heroImage, /height="1152"/);
