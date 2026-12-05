@@ -512,7 +512,7 @@ try {
         })()),
         heroVisualNodeCount:document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
         imageCount:document.querySelectorAll(".hero img").length,
-        heroImageLoaded:Boolean(heroPortrait?.complete&&heroPortrait.currentSrc.startsWith("data:image/webp;base64,")&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
+        heroImageLoaded:Boolean(heroPortrait?.complete&&heroPortrait.currentSrc.endsWith("/assets/ruwa-hero-90-768.webp")&&heroPortrait.naturalWidth===768&&heroPortrait.naturalHeight===1152),
         heroImageCurrentSrc:heroPortrait?.currentSrc||"",
         heroImageComplete:Boolean(heroPortrait?.complete),
         heroTitleKickerPresent:Boolean(document.querySelector(".hero-title-kicker")),
@@ -542,7 +542,7 @@ try {
         heroImageObjectFit:heroPortrait?getComputedStyle(heroPortrait).objectFit:"",
         heroImageTiltDegrees:(()=>{if(!heroPortrait)return 0;const transform=getComputedStyle(heroPortrait).transform;if(transform==="none")return 0;const values=transform.slice(transform.indexOf("(")+1,-1).split(",").map(Number);return values.length===6?Math.atan2(values[1],values[0])*180/Math.PI:0;})(),
         heroImagePreloadPresent:[...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>heroPortrait && link.href===heroPortrait.currentSrc),
-        heroImageMarkupReferencePresent:Boolean(heroPortrait && document.querySelector(".hero")?.contains(heroPortrait) && heroPortrait.getAttribute("src")?.startsWith("data:image/webp;base64,") && heroPortrait.getAttribute("src")===heroPortrait.currentSrc),
+        heroImageMarkupReferencePresent:Boolean(heroPortrait && document.querySelector(".hero")?.contains(heroPortrait) && heroPortrait.getAttribute("src")==="assets/ruwa-hero-90-768.webp" && heroPortrait.getAttribute("src")===heroPortrait.currentSrc),
         heroImageTransparentPixelAlpha:(()=>{
           try{
             const canvas=document.createElement("canvas");
@@ -1118,8 +1118,8 @@ try {
     assert.ok(state.heroImageRect.width>0&&state.heroImageRect.height>0, `${vp.name}: Hero portrait has no rendered area`);
     const minimumPortraitWidth = vp.width <= 320 ? 260 : vp.width <= 390 ? 280 : vp.width <= 720 ? 290 : vp.width <= 920 ? 270 : 320;
     assert.ok(state.heroImageRect.width >= minimumPortraitWidth, `${vp.name}: portrait should render at least ${minimumPortraitWidth}px wide; got ${state.heroImageRect.width.toFixed(1)}px`);
-    assert.ok(state.heroImageSrc.startsWith("data:image/webp;base64,"), `${vp.name}: Hero portrait must use the approved inline immutable WebP bytes`);
-    assert.ok(state.heroImageCurrentSrc.startsWith("data:image/webp;base64,"), `${vp.name}: browser-resolved Hero portrait must remain inline`);
+    assert.ok(state.heroImageSrc==="assets/ruwa-hero-90-768.webp", `${vp.name}: Hero portrait must use the approved external immutable WebP asset`);
+    assert.ok(state.heroImageCurrentSrc.endsWith("/assets/ruwa-hero-90-768.webp"), `${vp.name}: browser-resolved Hero portrait must use the approved external asset`);
     assert.equal(state.heroImageComplete, true, `${vp.name}: approved Hero portrait image request did not complete`);
     assert.equal(state.heroImageNaturalWidth, 768, `${vp.name}: approved Hero WebP intrinsic width changed unexpectedly`);
     assert.equal(state.heroImageNaturalHeight, 1152, `${vp.name}: approved Hero WebP intrinsic height changed unexpectedly`);
@@ -1134,7 +1134,7 @@ try {
     assert.equal(state.heroImageObjectFit, "contain", `${vp.name}: portrait must preserve its full transparent cutout`);
     const minInwardTilt = vp.width <= 390 ? 0.2 : vp.width <= 720 ? 0.4 : vp.width <= 920 ? 0.6 : 0.9;
     assert.ok(state.heroImageTiltDegrees >= minInwardTilt && state.heroImageTiltDegrees <= 3.2, `${vp.name}: portrait should lean gently toward the adjacent copy; got ${state.heroImageTiltDegrees.toFixed(2)}deg`);
-    assert.equal(state.heroImagePreloadPresent, false, `${vp.name}: inline Hero image must not duplicate its bytes in a preload`);
+    assert.equal(state.heroImagePreloadPresent, true, `${vp.name}: external Hero image must match its preload`);
     assert.equal(state.heroImageMarkupReferencePresent, true, `${vp.name}: Hero markup does not reference the approved local portrait`);
     assert.equal(state.heroImageTransparentPixelAlpha, 0, `${vp.name}: approved inline Hero portrait transparency must be verified`);
     assert.equal(state.heroImageDisclosurePresent, true, `${vp.name}: footer AI-generated-image disclosure is missing`);
