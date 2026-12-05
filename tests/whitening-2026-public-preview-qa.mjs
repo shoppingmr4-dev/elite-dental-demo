@@ -134,7 +134,7 @@ try {
         heroImageCurrentSrc: heroPortrait?.currentSrc||"",
         heroImagePreloadPresent: [...document.querySelectorAll('link[rel="preload"][as="image"]')].some(link=>link.href===(heroPortrait?.currentSrc||"")),
         heroAvifSourcePresent: Boolean(document.querySelector('.hero picture source[type="image/avif"]')),
-        heroMarkupImageReferencePresent: Boolean(heroPortrait&&document.querySelector(".hero")?.contains(heroPortrait)&&heroPortrait.getAttribute("src")?.startsWith("data:image/webp;base64,")&&heroPortrait.getAttribute("src")===heroPortrait.currentSrc),
+        heroMarkupImageReferencePresent: Boolean(heroPortrait&&document.querySelector(".hero")?.contains(heroPortrait)&&heroPortrait.getAttribute("src")==="assets/ruwa-hero-90-768.webp"&&heroPortrait.getAttribute("src")===heroPortrait.currentSrc),
         heroImageDisclosurePresent: Boolean(document.querySelector(".footer-notes")?.innerText.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض")),
         heroVisualNodeCount: document.querySelectorAll(".photo-frame,.visual-backdrop,.visual-outline,.visual-index,.visual-caption,.visual-side-note,.photo-label").length,
         heroBottomItemCount: document.querySelectorAll(".hero-bottom-item").length,
@@ -197,11 +197,11 @@ try {
     assert.equal(initial.heroImageCount, 1, `${viewport.name}: approved Hero dentist portrait is missing`);
     assert.equal(initial.heroImageLoaded, true, `${viewport.name}: approved local Hero portrait did not load at its intrinsic size`);
     assert.equal(initial.heroImageVisible, true, `${viewport.name}: Hero portrait is not visibly rendered`);
-    assert.ok(initial.heroImageSource.startsWith("data:image/webp;base64,"), `${viewport.name}: Hero portrait is not the approved inline immutable WebP asset`);
+    assert.ok(initial.heroImageSource==="assets/ruwa-hero-90-768.webp", `${viewport.name}: Hero portrait is not the approved external immutable WebP asset`);
     assert.equal(initial.heroImageWidth, 768, `${viewport.name}: portrait intrinsic width is incorrect`);
     assert.equal(initial.heroImageHeight, 1152, `${viewport.name}: portrait intrinsic height is incorrect`);
     assert.ok(initial.heroImageTiltDegrees >= 0.2 && initial.heroImageTiltDegrees <= 1.1, `${viewport.name}: dentist portrait must lean slightly toward the Hero copy`);
-    assert.equal(initial.heroImagePreloadPresent, false, `${viewport.name}: inline Hero image must not duplicate its bytes in a preload`);
+    assert.equal(initial.heroImagePreloadPresent, true, `${viewport.name}: external Hero image must match its preload`);
     assert.equal(initial.heroAvifSourcePresent, false, `${viewport.name}: unexpected AVIF source remains in Hero markup`);
     assert.equal(initial.heroMarkupImageReferencePresent, true, `${viewport.name}: Hero does not use the approved local portrait`);
     assert.equal(initial.heroImageDisclosurePresent, true, `${viewport.name}: AI-generated portrait disclosure is missing`);
