@@ -1,0 +1,447 @@
+name: RUWA Browser QA
+
+on:
+  workflow_dispatch:
+  # This portfolio page is validated through its open PR. Using PR events only
+  # avoids duplicate push/PR jobs contending for the same browser-QA concurrency slot.
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches:
+      - main
+    paths:
+      - "whitening-2026.html"
+      - "index.html"
+      - "whitening-preview.html"
+      - "preview/ruwa/index.html"
+      - "README.md"
+      - "package.json"
+      - "WHITENING-2026-DESIGN-SYSTEM.md"
+      - "portfolio/ruwa-dental-whitening/**"
+      - "assets/**"
+      - "tests/**"
+      - ".github/workflows/whitening-2026-browser-qa.yml"
+      - ".github/workflows/pages.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruwa-browser-qa-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  design-browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the staged landing page
+        uses: actions/checkout@v7
+
+      - name: Verify the approved compressed RUWA Hero image asset
+        shell: bash
+        run: |
+          expected="170e1f3df855525aa96f75eface14dd0b7c1c674"
+          actual="$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)"
+          echo "Approved Hero image blob: $actual"
+          if [ "$actual" != "$expected" ]; then
+            echo "The approved compressed Hero image asset does not match the expected blob."
+            echo "Expected: $expected"
+            echo "Actual:   $actual"
+            exit 1
+          fi
+          echo "The approved compressed Hero image asset is present in the branch."
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Verify RUWA page, aliases, contact channels, and documentation stay consistent
+        run: npm run test:ruwa:consistency
+
+      - name: Install the repository's existing test tools
+        run: npm install --no-fund
+
+      - name: Audit installed dependencies
+        run: npm audit --audit-level=high
+
+      - name: Install Chromium for Playwright browser checks
+        run: npx playwright install --with-deps chromium
+
+      - name: Start compression-enabled current and baseline preview servers
+        env:
+          BASELINE_SHA: 0af67201025eb679b26030a5ed7e4cbc638be514
+        run: |
+          cat > /tmp/ruwa-gzip-server.py <<'PY'
+          import gzip
+          import io
+          import os
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+
+          class GzipStaticHandler(SimpleHTTPRequestHandler):
+              compressed_extensions = {".html", ".css", ".js", ".svg", ".xml", ".json"}
+
+              def send_head(self):
+                  path = self.translate_path(self.path)
+                  accepts_gzip = "gzip" in self.headers.get("Accept-Encoding", "")
+                  if accepts_gzip and os.path.isfile(path) and Path(path).suffix.lower() in self.compressed_extensions:
+                      payload = gzip.compress(Path(path).read_bytes(), compresslevel=9, mtime=0)
+                      self.send_response(200)
+                      self.send_header("Content-Type", self.guess_type(path))
+                      self.send_header("Content-Encoding", "gzip")
+                      self.send_header("Vary", "Accept-Encoding")
+                      self.send_header("Content-Length", str(len(payload)))
+                      self.end_headers()
+                      return io.BytesIO(payload)
+                  return super().send_head()
+
+          root = os.environ.get("RUWA_STATIC_ROOT", os.getcwd())
+          port = int(os.environ.get("RUWA_SERVER_PORT", "4173"))
+          os.chdir(root)
+          ThreadingHTTPServer(("127.0.0.1", port), GzipStaticHandler).serve_forever()
+          PY
+
+          RUWA_STATIC_ROOT="$GITHUB_WORKSPACE" RUWA_SERVER_PORT=4173 python3 /tmp/ruwa-gzip-server.py > /tmp/ruwa-http.log 2>&1 &
+          echo $! > /tmp/ruwa-gzip-server.pid
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/whitening-2026.html -o /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/ruwa-http.log
+            exit 1
+          fi
+          headers="$(curl --fail --silent --head -H "Accept-Encoding: gzip" http://127.0.0.1:4173/whitening-2026.html)"
+          printf '%s\n' "$headers"
+          printf '%s\n' "$headers" | tr -d '\r' | grep -qi "Content-Encoding: gzip" || {
+            echo "The current local preview server did not return gzip-encoded HTML."
+            cat /tmp/ruwa-http.log
+            exit 1
+          }
+
+          git fetch --no-tags --depth=1 origin "$BASELINE_SHA"
+          mkdir -p /tmp/ruwa-baseline
+          git archive "$BASELINE_SHA" | tar -x -C /tmp/ruwa-baseline
+          RUWA_STATIC_ROOT=/tmp/ruwa-baseline RUWA_SERVER_PORT=4174 python3 /tmp/ruwa-gzip-server.py > /tmp/ruwa-baseline-http.log 2>&1 &
+          echo $! > /tmp/ruwa-baseline-server.pid
+          baseline_ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4174/whitening-2026.html -o /dev/null; then
+              baseline_ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$baseline_ready" -ne 1 ]; then
+            cat /tmp/ruwa-baseline-http.log
+            exit 1
+          fi
+          baseline_headers="$(curl --fail --silent --head -H "Accept-Encoding: gzip" http://127.0.0.1:4174/whitening-2026.html)"
+          printf '%s\n' "$baseline_headers" | tr -d '\r' | grep -qi "Content-Encoding: gzip" || {
+            echo "The baseline local preview server did not return gzip-encoded HTML."
+            cat /tmp/ruwa-baseline-http.log
+            exit 1
+          }
+
+      - name: Capture and audit every RUWA content section across desktop, tablet and mobile
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-full-page-visual-audit.mjs
+
+      - name: Verify complete RUWA Hero visibility above the fold at eight viewport sizes
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-hero-fold-qa.mjs
+
+      - name: Verify progressive menu reveal, complete glow removal and accessibility
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-2026-menu-orbit-qa.mjs
+
+      - name: Verify responsive card, icon, image, glass-panel and FAQ hover interactions
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-2026-hover-qa.mjs
+
+      - name: Verify native scrolling, GSAP reveals, ScrollTrigger and reduced-motion behavior
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-2026-scroll-motion-qa.mjs
+
+      - name: Run browser checks at mobile, tablet and desktop sizes
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-2026-browser-qa.mjs
+
+      - name: Verify floating WhatsApp collision avoidance and contact-dialog accessibility
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whatsapp-collision-qa.mjs
+
+      - name: Profile mobile JavaScript CPU hotspots without changing the page
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-performance-profile.mjs
+
+      - name: Diagnose mobile LCP image paint timing and long tasks
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-lcp-diagnostics.mjs
+
+      - name: Measure cold mobile LCP under 4x CPU and cellular network throttling
+        env:
+          BASE_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: node tests/whitening-lcp-throttled-diagnostics.mjs
+
+      - name: Run three repeatable mobile Lighthouse samples for baseline and updated builds
+        env:
+          BASELINE_URL: http://127.0.0.1:4174/whitening-2026.html
+          UPDATED_URL: http://127.0.0.1:4173/whitening-2026.html
+        run: |
+          mkdir -p artifacts/whitening-2026/lighthouse
+          CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome | head -n 1)"
+          if [ -z "$CHROME_PATH" ] || [ ! -x "$CHROME_PATH" ]; then
+            echo "Playwright Chromium executable could not be resolved for Lighthouse."
+            exit 1
+          fi
+          export CHROME_PATH
+          npx --yes lighthouse@13.6.0 --version
+          # Use real DevTools throttling to match the independently verified Chrome
+          # mobile conditions: 150ms RTT, 1.6Mbps down, 750Kbps up and 4x CPU.
+          # Keep the earlier Lighthouse simulated-throttling dataset separate.
+          LH_MOBILE_ARGS=(
+            --form-factor=mobile
+            --throttling-method=devtools
+            --throttling.rttMs=150
+            --throttling.throughputKbps=1638.4
+            --throttling.uploadThroughputKbps=768
+            --throttling.cpuSlowdownMultiplier=4
+            --screenEmulation.mobile=true
+            --screenEmulation.width=412
+            --screenEmulation.height=823
+            --screenEmulation.deviceScaleFactor=1.75
+          )
+          for run in 1 2 3; do
+            npx --yes lighthouse@13.6.0 "$BASELINE_URL" "${LH_MOBILE_ARGS[@]}" --only-categories=performance --output=json --output-path="artifacts/whitening-2026/lighthouse/baseline-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+            npx --yes lighthouse@13.6.0 "$UPDATED_URL" "${LH_MOBILE_ARGS[@]}" --only-categories=performance --output=json --output-path="artifacts/whitening-2026/lighthouse/updated-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          done
+          npx --yes lighthouse@13.6.0 "$BASELINE_URL" --preset=desktop --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/baseline-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          npx --yes lighthouse@13.6.0 "$UPDATED_URL" --preset=desktop --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/updated-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          node tests/ruwa-lighthouse-summary.mjs artifacts/whitening-2026/lighthouse/baseline-mobile-1.json artifacts/whitening-2026/lighthouse/updated-mobile-1.json artifacts/whitening-2026/lighthouse/baseline-desktop.json artifacts/whitening-2026/lighthouse/updated-desktop.json
+          node --input-type=module <<'NODE'
+          import { readFile, appendFile } from "node:fs/promises";
+          const groups = ["baseline", "updated"];
+          const report = {};
+          for (const group of groups) {
+            report[group] = [];
+            for (let run = 1; run <= 3; run++) {
+              const json = JSON.parse(await readFile(`artifacts/whitening-2026/lighthouse/${group}-mobile-${run}.json`, "utf8"));
+              report[group].push({
+                run,
+                lcpMs: json.audits["largest-contentful-paint"].numericValue,
+                fcpMs: json.audits["first-contentful-paint"].numericValue,
+                tbtMs: json.audits["total-blocking-time"].numericValue,
+                cls: json.audits["cumulative-layout-shift"].numericValue,
+                performance: Math.round(json.categories.performance.score * 100),
+                lighthouseVersion: json.lighthouseVersion,
+                formFactor: json.configSettings.formFactor,
+                throttlingMethod: json.configSettings.throttlingMethod,
+                throttling: json.configSettings.throttling,
+                screenEmulation: json.configSettings.screenEmulation,
+                coldCache: json.configSettings.disableStorageReset === false
+              });
+            }
+          }
+          const median = values => [...values].sort((a,b)=>a-b)[1];
+          const lines = [
+            "## RUWA mobile Lighthouse — three cold samples per build (DevTools: 150ms RTT, 1.6Mbps down, 750Kbps up, 4x CPU)",
+            "",
+            "| Build | Run 1 LCP | Run 2 LCP | Run 3 LCP | Median LCP | Median Performance |",
+            "|---|---:|---:|---:|---:|---:|",
+            ...groups.map(group => {
+              const rows = report[group];
+              const lcp = rows.map(row=>row.lcpMs);
+              const score = median(rows.map(row=>row.performance));
+              return `| ${group} | ${(lcp[0]/1000).toFixed(2)} s | ${(lcp[1]/1000).toFixed(2)} s | ${(lcp[2]/1000).toFixed(2)} s | ${(median(lcp)/1000).toFixed(2)} s | ${score}/100 |`;
+            })
+          ].join("\n");
+          console.log(lines);
+          await appendFile(process.env.GITHUB_STEP_SUMMARY, "\n"+lines+"\n\n```json\n"+JSON.stringify(report,null,2)+"\n```\n");
+          NODE
+
+      - name: Verify the immutable public RUWA preview in desktop Chromium
+        env:
+          PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
+        run: node tests/whitening-2026-public-preview-qa.mjs
+
+      - name: Capture three real Chrome performance traces from the immutable public mobile preview
+        env:
+          PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
+        run: |
+          mkdir -p artifacts/whitening-2026/traces
+          node --input-type=module <<'NODE'
+          import { chromium } from "playwright";
+          import { createHash } from "node:crypto";
+          import { mkdir, writeFile } from "node:fs/promises";
+          const url = process.env.PUBLIC_PREVIEW_URL;
+          const browser = await chromium.launch({ headless: true });
+          const summary = [];
+          try {
+            for (let run = 1; run <= 3; run++) {
+              const context = await browser.newContext({
+                viewport: { width: 390, height: 844 },
+                deviceScaleFactor: 1,
+                isMobile: true,
+                hasTouch: true
+              });
+              // Match the already-passing public-preview QA: rawcdn.githack requires this
+              // documented confirmation cookie before serving HTML instead of its notice page.
+              await context.addCookies([{
+                name: "__Http-phish",
+                value: "1",
+                domain: "rawcdn.githack.com",
+                path: "/",
+                httpOnly: true,
+                secure: true,
+                sameSite: "Lax"
+              }]);
+              await context.addInitScript(() => {
+                window.__ruwaLcpEntries = [];
+                try {
+                  const observer = new PerformanceObserver(list => {
+                    for (const entry of list.getEntries()) {
+                      const element = entry.element;
+                      window.__ruwaLcpEntries.push({
+                        startTime: entry.startTime,
+                        renderTime: entry.renderTime,
+                        loadTime: entry.loadTime,
+                        size: entry.size,
+                        url: entry.url || "",
+                        elementTag: element?.tagName || "",
+                        elementClass: typeof element?.className === "string" ? element.className : ""
+                      });
+                    }
+                  });
+                  observer.observe({ type: "largest-contentful-paint", buffered: true });
+                  window.__ruwaLcpObserver = observer;
+                } catch (error) {
+                  window.__ruwaLcpObserverError = String(error);
+                }
+              });
+              const page = await context.newPage();
+              const heroRequestUrls = [];
+              const heroResponsePromises = [];
+              page.on("request", request => {
+                if (request.url().includes("/assets/ruwa-hero-90-768.webp") && !request.redirectedFrom()) heroRequestUrls.push(request.url());
+              });
+              page.on("response", response => {
+                if (response.ok() && response.url().includes("/assets/ruwa-hero-90-768.webp")) {
+                  heroResponsePromises.push((async () => {
+                    const body = await response.body();
+                    return {
+                      status: response.status(),
+                      contentType: response.headers()["content-type"] || "",
+                      bytes: body.length,
+                      sha256: createHash("sha256").update(body).digest("hex")
+                    };
+                  })());
+                }
+              });
+              const cdp = await context.newCDPSession(page);
+              await cdp.send("Network.enable");
+              await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+              await cdp.send("Network.emulateNetworkConditions", {
+                offline: false, latency: 150,
+                downloadThroughput: 1.6 * 1024 * 1024 / 8,
+                uploadThroughput: 750 * 1024 / 8,
+                connectionType: "cellular3g"
+              });
+              await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+              const traceEvents = [];
+              cdp.on("Tracing.dataCollected", event => traceEvents.push(...event.value));
+              const traceComplete = new Promise(resolve => cdp.once("Tracing.tracingComplete", resolve));
+              await cdp.send("Tracing.start", {
+                transferMode: "ReportEvents",
+                categories: "devtools.timeline,v8.execute,blink.user_timing,loading,disabled-by-default-devtools.timeline"
+              });
+              const response = await page.goto(url, { waitUntil: "load", timeout: 90000 });
+              if (!response || !response.ok()) throw new Error(`Public preview HTTP failure on trace run ${run}: ${response?.status()}`);
+              await page.waitForTimeout(2500);
+              const pageResponse = {
+                status: response.status(),
+                url: response.url()
+              };
+              const metrics = await page.evaluate(() => ({
+                title: document.title,
+                hasRuwaContent: document.body.innerText.includes("تبييض الأسنان"),
+                lcp: window.__ruwaLcpEntries?.at(-1) ?? null,
+                lcpObserverError: window.__ruwaLcpObserverError || null,
+                fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
+                heroImage: (() => {
+                  const img = document.querySelector(".hero-portrait");
+                  const resource = img ? performance.getEntriesByName(new URL(img.currentSrc || img.src).href).at(-1) : null;
+                  const preload = [...document.querySelectorAll('link[rel="preload"][as="image"]')]
+                    .find(link => link.href === (img?.currentSrc || img?.src || ""));
+                  return {
+                    loaded: Boolean(img?.complete && img.naturalWidth),
+                    naturalWidth: img?.naturalWidth ?? 0,
+                    currentSrc: img?.currentSrc || "",
+                    imageSrc: img?.getAttribute("src") || "",
+                    preloadUrl: preload?.href || "",
+                    transferSize: resource?.transferSize ?? null,
+                    requestStart: resource?.requestStart ?? null,
+                    responseEnd: resource?.responseEnd ?? null
+                  };
+                })()
+              }));
+              const heroResponse = (await Promise.all(heroResponsePromises)).at(-1) || { status: 0, contentType: "", bytes: 0, sha256: "" };
+              metrics.pageResponse = pageResponse;
+              metrics.heroResponse = heroResponse;
+              metrics.heroRequestUrls = heroRequestUrls;
+              await cdp.send("Tracing.end");
+              await traceComplete;
+              const tracePath = `artifacts/whitening-2026/traces/public-mobile-run-${run}.json`;
+              await writeFile(tracePath, JSON.stringify({ traceEvents, metadata: { url, run, viewport: "390x844", cpuThrottle: "4x", network: "150ms RTT / 1.6Mbps down / 750Kbps up", metrics } }));
+              if (metrics.pageResponse.status !== 200 || !metrics.title.includes("RUWA") || !metrics.hasRuwaContent) {
+                throw new Error(`Public preview content verification failed in run ${run}: ${JSON.stringify(metrics.pageResponse)} / ${metrics.title}`);
+              }
+              if (metrics.heroRequestUrls.length !== 1) {
+                throw new Error(`The external Hero image must trigger exactly one image request in run ${run}: ${JSON.stringify(metrics.heroRequestUrls)}`);
+              }
+              if (metrics.heroResponse.status !== 200 ||
+                  !metrics.heroResponse.contentType.includes("image/webp") ||
+                  metrics.heroResponse.bytes !== 23890 ||
+                  metrics.heroResponse.sha256 !== "92cd65e6dc729283dd0fdc5242525af1afbd7e6011518bd5a334b1212f4f094a") {
+                throw new Error(`Approved external Hero byte/hash verification failed in run ${run}: ${JSON.stringify(metrics.heroResponse)}`);
+              }
+              if (!metrics.heroImage.loaded ||
+                  !metrics.heroImage.currentSrc.endsWith("/assets/ruwa-hero-90-768.webp") ||
+                  metrics.heroImage.imageSrc !== "assets/ruwa-hero-90-768.webp" ||
+                  !metrics.heroImage.preloadUrl.endsWith("/assets/ruwa-hero-90-768.webp") ||
+                  metrics.lcp === null || metrics.lcp.elementTag !== "IMG") {
+                throw new Error(`Public preview hero asset, preload match, or buffered LCP verification failed in run ${run}: ${JSON.stringify(metrics)}`);
+              }
+              summary.push({ run, tracePath, traceEvents: traceEvents.length, lcpMs: metrics.lcp.startTime, ...metrics });
+              await context.close();
+            }
+          } finally {
+            await browser.close();
+          }
+          console.log(JSON.stringify({ publicPreview: url, runs: summary }, null, 2));
+          await writeFile("artifacts/whitening-2026/traces/public-mobile-summary.json", JSON.stringify({ publicPreview: url, runs: summary }, null, 2));
+          await import("node:fs/promises").then(({ appendFile }) => appendFile(process.env.GITHUB_STEP_SUMMARY, "\n## Public mobile Chrome trace captures\n\n```json\n"+JSON.stringify(summary,null,2)+"\n```\n"));
+          NODE
+
+      - name: Publish design-phase browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ruwa-text-first-hero-browser-qa
+          path: artifacts/whitening-2026/
+          if-no-files-found: warn
+          retention-days: 14
