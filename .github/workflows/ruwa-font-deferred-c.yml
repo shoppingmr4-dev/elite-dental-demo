@@ -1,0 +1,248 @@
+name: RUWA Isolated Font Deferred Loading Experiment C
+
+on:
+  push:
+    branches:
+      - experiment/font-contention-ab-2026-12-06
+    paths:
+      - .github/workflows/ruwa-font-deferred-c.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruwa-font-contention-ab-2026-12-06
+  cancel-in-progress: false
+
+jobs:
+  isolated-font-deferred-c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out the isolated experiment commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prove the experiment is based on the protected RUWA commit
+        shell: bash
+        run: |
+          expected_base="5fc586099fb2d5652db64f7494ea577ca7e88f8a"
+          expected_hero_blob="170e1f3df855525aa96f75eface14dd0b7c1c674"
+          merge_base="$(git merge-base "$expected_base" HEAD)"
+          actual_hero_blob="$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)"
+          changed_files="$(git diff --name-only "$expected_base" HEAD)"
+          printf 'Protected base ancestor: %s\nHero Git blob: %s\nChanged files since protected base:\n%s\n' "$merge_base" "$actual_hero_blob" "$changed_files"
+          test "$merge_base" = "$expected_base"
+          test "$actual_hero_blob" = "$expected_hero_blob"
+          test "$changed_files" = ".github/workflows/ruwa-font-deferred-c.yml"
+
+      - name: Install isolated Playwright tooling outside the repository
+        shell: bash
+        run: |
+          mkdir -p /tmp/ruwa-font-ab
+          cd /tmp/ruwa-font-ab
+          npm init -y
+          npm install --no-audit --no-fund playwright@latest @puppeteer/browsers@latest
+          npx @puppeteer/browsers install chrome@156.0.8078.47
+          CHROME_BIN="$(find /tmp/ruwa-font-ab/chrome -type f -name chrome | head -n 1)"
+          test -n "$CHROME_BIN" && test -x "$CHROME_BIN"
+          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
+          CHROME_BIN="$CHROME_BIN" node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:["--no-sandbox"]}); console.log("Chromium:",b.version()); const v=b.version(); await b.close(); if(!v.startsWith("156.0.8078.47")) process.exit(23)})().catch(e=>{console.error(e);process.exit(1)})'
+
+      - name: Prepare a compression-enabled local preview server
+        shell: bash
+        run: |
+          cat > /tmp/ruwa-font-ab/server.py <<'PY'
+          import gzip, io, os
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          class Handler(SimpleHTTPRequestHandler):
+              compressed = {".html", ".css", ".js", ".svg", ".xml", ".json"}
+              def send_head(self):
+                  path = self.translate_path(self.path)
+                  if "gzip" in self.headers.get("Accept-Encoding", "") and os.path.isfile(path) and Path(path).suffix.lower() in self.compressed:
+                      payload = gzip.compress(Path(path).read_bytes(), compresslevel=9, mtime=0)
+                      self.send_response(200)
+                      self.send_header("Content-Type", self.guess_type(path))
+                      self.send_header("Content-Encoding", "gzip")
+                      self.send_header("Vary", "Accept-Encoding")
+                      self.send_header("Content-Length", str(len(payload)))
+                      self.end_headers()
+                      return io.BytesIO(payload)
+                  return super().send_head()
+          os.chdir(os.environ["RUWA_STATIC_ROOT"])
+          ThreadingHTTPServer(("127.0.0.1", 4173), Handler).serve_forever()
+          PY
+          RUWA_STATIC_ROOT="$GITHUB_WORKSPACE" python3 /tmp/ruwa-font-ab/server.py > /tmp/ruwa-font-ab/server.log 2>&1 &
+          echo $! > /tmp/ruwa-font-ab/server.pid
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/whitening-2026.html -o /dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = "1"
+          curl --fail --silent --head -H "Accept-Encoding: gzip" http://127.0.0.1:4173/whitening-2026.html | tr -d '\r' | grep -qi "Content-Encoding: gzip"
+
+      - name: Run three baseline and three font-blocked Chromium 156 samples
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifacts/font-contention"
+          cat > /tmp/ruwa-font-ab/run.cjs <<'JS'
+          const fs = require("node:fs/promises");
+          const crypto = require("node:crypto");
+          const { chromium } = require("/tmp/ruwa-font-ab/node_modules/playwright");
+          const base = "http://127.0.0.1:4173/whitening-2026.html";
+          const out = process.env.GITHUB_WORKSPACE + "/artifacts/font-contention";
+          const isFont = u => /\.(woff2?|ttf|otf)(?:[?#]|$)/i.test(u);
+          const median = a => [...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];
+          (async () => {
+            const browser = await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:["--no-sandbox","--disable-dev-shm-usage"]});
+            const version = browser.version();
+            if (Number(version.split(".")[0]) !== 156) throw new Error("Expected Chromium 156; received " + version);
+            const results = [];
+            const heroHashes = new Set();
+            for (let n=1; n<=3; n++) {
+              for (const mode of ["A","C"]) {
+                const label = mode + n;
+                const harPath = out + "/" + label + ".har";
+                const tracePath = out + "/" + label + "-trace.json";
+                const context = await browser.newContext({
+                  viewport:{width:390,height:844}, deviceScaleFactor:1, isMobile:true, hasTouch:true,
+                  recordHar:{path:harPath,mode:"full",content:"embed"}
+                });
+                await context.addInitScript(() => {
+                  window.__ruwaLcp = [];
+                  try {
+                    const o = new PerformanceObserver(list => {
+                      for (const e of list.getEntries()) window.__ruwaLcp.push({
+                        startTime:e.startTime, renderTime:e.renderTime, loadTime:e.loadTime,
+                        size:e.size, url:e.url || "", tag:e.element?.tagName || "",
+                        className:typeof e.element?.className==="string"?e.element.className:""
+                      });
+                    });
+                    o.observe({type:"largest-contentful-paint",buffered:true});
+                  } catch(e) { window.__ruwaLcpError=String(e); }
+                });
+                const page = await context.newPage();
+                const requests = [], failures = [], blockedFonts = [], heroResponses = [];
+                page.on("request", r => requests.push({url:r.url(),type:r.resourceType(),method:r.method()}));
+                page.on("requestfailed", r => failures.push({url:r.url(),type:r.resourceType(),error:r.failure()?.errorText || ""}));
+                page.on("response", r => {
+                  if (r.url().includes("/assets/ruwa-hero-90-768.webp") && r.ok())
+                    heroResponses.push((async()=>{const b=await r.body();return {status:r.status(),bytes:b.length,sha256:crypto.createHash("sha256").update(b).digest("hex")}})());
+                });
+                const cdp = await context.newCDPSession(page);
+                await cdp.send("Network.enable");
+                await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
+                await cdp.send("Network.emulateNetworkConditions",{
+                  offline:false,latency:150,downloadThroughput:1.6*1024*1024/8,
+                  uploadThroughput:750*1024/8,connectionType:"cellular3g"
+                });
+                await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
+                const pausedFontRequests = new Map();
+                let heroDecoded = false;
+                const fontEvents = [];
+                if (mode==="C") {
+                  await cdp.send("Fetch.enable",{patterns:[
+                    {urlPattern:"*.woff2*",requestStage:"Request"},
+                    {urlPattern:"*.woff*",requestStage:"Request"},
+                    {urlPattern:"*.ttf*",requestStage:"Request"},
+                    {urlPattern:"*.otf*",requestStage:"Request"}
+                  ]});
+                  cdp.on("Fetch.requestPaused",async e=>{
+                    if (!isFont(e.request.url)) { await cdp.send("Fetch.continueRequest",{requestId:e.requestId}); return; }
+                    fontEvents.push({url:e.request.url,pausedAt:Date.now(),resourceType:e.resourceType});
+                    if (heroDecoded) await cdp.send("Fetch.continueRequest",{requestId:e.requestId});
+                    else pausedFontRequests.set(e.requestId,{url:e.request.url,pausedAt:Date.now()});
+                  });
+                }
+                const traceEvents = [];
+                cdp.on("Tracing.dataCollected",e=>traceEvents.push(...e.value));
+                const traceDone = new Promise(resolve=>cdp.once("Tracing.tracingComplete",resolve));
+                await cdp.send("Tracing.start",{
+                  transferMode:"ReportEvents",
+                  categories:"devtools.timeline,v8.execute,blink.user_timing,loading,disabled-by-default-devtools.timeline"
+                });
+                const response = await page.goto(base,{waitUntil:"domcontentloaded",timeout:90000});
+                if (!response || !response.ok()) throw new Error(label + " document response failed: " + (response&&response.status()));
+                if (mode==="C") {
+                  await page.waitForFunction(() => { const img=document.querySelector(".hero-portrait"); return !!img && img.complete && img.naturalWidth>0; },null,{timeout:60000});
+                  await page.evaluate(async()=>{const img=document.querySelector(".hero-portrait");if(img&&img.decode)await img.decode();});
+                  heroDecoded=true;
+                  for (const [requestId] of [...pausedFontRequests.entries()]) { await cdp.send("Fetch.continueRequest",{requestId}); pausedFontRequests.delete(requestId); }
+                  await page.evaluate(async()=>{await document.fonts.ready;});
+                  await page.waitForFunction(() => document.fonts.status==="loaded",null,{timeout:60000});
+                }
+                await page.waitForTimeout(2500);
+                const metrics = await page.evaluate(() => {
+                  const img=document.querySelector(".hero-portrait");
+                  const src=img?(img.currentSrc||img.src):"";
+                  const resource=src?performance.getEntriesByName(src).slice(-1)[0]:null;
+                  const rect=img?img.getBoundingClientRect():null;
+                  return {
+                    title:document.title,
+                    hasRuwaContent:document.body.innerText.includes("تبييض الأسنان"),
+                    fcp:performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
+                    lcp:window.__ruwaLcp?.slice(-1)[0] ?? null,
+                    lcpObserverError:window.__ruwaLcpError || null,
+                    hero:img?{
+                      src,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,
+                      renderedWidth:rect?.width,renderedHeight:rect?.height,
+                      loaded:img.complete&&img.naturalWidth>0,
+                      resource:resource?{startTime:resource.startTime,responseEnd:resource.responseEnd,
+                        duration:resource.duration,transferSize:resource.transferSize}:null
+                    }:null,
+                    fontStatus:document.fonts.status,
+                    ibmPlexAvailable:document.fonts.check('16px "IBM Plex Sans Arabic"'),
+                    loadedFonts:[...document.fonts].map(f=>({family:f.family,weight:f.weight,status:f.status}))
+                  };
+                });
+                await cdp.send("Tracing.end");
+                await traceDone;
+                await fs.writeFile(tracePath,JSON.stringify({traceEvents,metadata:{chromium:version,mode:mode,run:n}},null,2));
+                const hero = (await Promise.all(heroResponses))[0] || null;
+                if (hero?.sha256) heroHashes.add(hero.sha256);
+                await context.close();
+                const nonFontFailures=failures.filter(f=>!isFont(f.url));
+                const pendingFontCount=pausedFontRequests.size;
+                const item={run:n,mode,chromium:version,documentStatus:response.status(),metrics,
+                  heroResponse:hero,requests,failures,blockedFonts,fontEvents,pendingFontCount,nonFontFailures,
+                  har:label+".har",trace:label+"-trace.json"};
+                await fs.writeFile(out+"/"+label+".json",JSON.stringify(item,null,2));
+                results.push(item);
+                console.log(JSON.stringify({run:label,lcpMs:metrics.lcp?.startTime,fcpMs:metrics.fcp,
+                  blockedFonts:blockedFonts.length,hero:hero,chromium:version}));
+                if (!metrics.hasRuwaContent || !metrics.hero?.loaded || metrics.hero.naturalWidth!==768 || metrics.hero.naturalHeight!==1152)
+                  throw new Error(label+" failed page or hero integrity checks");
+                if (mode==="A" && blockedFonts.length!==0) throw new Error(label+" baseline unexpectedly blocked fonts");
+                if (mode==="C" && (fontEvents.length===0 || pendingFontCount!==0 || !metrics.ibmPlexAvailable || metrics.fontStatus!=="loaded")) throw new Error(label+" font deferral/release/font validation failed");
+                if (nonFontFailures.length) throw new Error(label+" had non-font request failures: "+JSON.stringify(nonFontFailures));
+              }
+            }
+            await browser.close();
+            if (heroHashes.size!==1) throw new Error("Hero response bytes differed between A/C runs: "+JSON.stringify([...heroHashes]));
+            const report={commit:"5fc586099fb2d5652db64f7494ea577ca7e88f8a",chromium:results[0].chromium,
+              conditions:{viewport:"390x844",deviceScaleFactor:1,cpuSlowdown:4,latencyMs:150,
+                downloadMbps:1.6,uploadKbps:750,cacheDisabled:true},
+              heroSha256:[...heroHashes],runs:results,
+              summary:{A:{lcpMedianMs:median(results.filter(x=>x.mode==="A").map(x=>x.metrics.lcp?.startTime||0)),
+                fcpMedianMs:median(results.filter(x=>x.mode==="A").map(x=>x.metrics.fcp||0))},
+                C:{lcpMedianMs:median(results.filter(x=>x.mode==="C").map(x=>x.metrics.lcp?.startTime||0)),
+                fcpMedianMs:median(results.filter(x=>x.mode==="C").map(x=>x.metrics.fcp||0))}}};
+            report.summary.deltaLcpMs=report.summary.C.lcpMedianMs-report.summary.A.lcpMedianMs;
+            report.summary.deltaLcpPercent=Number((report.summary.deltaLcpMs/report.summary.A.lcpMedianMs*100).toFixed(2));
+            await fs.writeFile(out+"/summary.json",JSON.stringify(report,null,2));
+            console.log("FINAL SUMMARY",JSON.stringify(report.summary));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/ruwa-font-ab/run.cjs
+
+      - name: Upload all six measurements, HAR logs and Chromium traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruwa-font-contention-ab-chromium-156
+          path: artifacts/font-contention/
+          if-no-files-found: warn
+          retention-days: 14
