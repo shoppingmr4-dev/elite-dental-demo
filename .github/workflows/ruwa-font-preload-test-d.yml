@@ -60,7 +60,7 @@ jobs:
           git show "${BASELINE_SHA}:whitening-2026.html" > /tmp/baseline.html
           git show "${TEST_D_SHA}:whitening-2026.html" > /tmp/test-d.html
           for hint in Qw3CZRtWPQCuHme67tEYUIx3Kh0PHR9N6Ys43PW5fslBEg0.woff2 Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YOG-eCRXMRrKATtYV0.woff2; do
-            preload="rel=\\"preload\\" href=\\"assets/fonts/$hint\\" as=\\"font\\""
+            preload='rel="preload" href="assets/fonts/'"$hint"'" as="font"'
             grep -Fq "$preload" /tmp/baseline.html
             if grep -Fq "$preload" /tmp/test-d.html; then
               echo "Expected removed font preload link still present: $hint"
