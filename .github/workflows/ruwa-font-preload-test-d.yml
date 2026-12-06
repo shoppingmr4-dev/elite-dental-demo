@@ -1,0 +1,238 @@
+name: RUWA Font Preload Test D — Isolated A/B
+
+on:
+  push:
+    branches:
+      - experiment/font-preload-removal-d-2026-12-06
+    paths:
+      - ".github/workflows/ruwa-font-preload-test-d.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruwa-font-preload-test-d
+  cancel-in-progress: false
+
+jobs:
+  test-d-ab:
+    name: Controlled mobile A/B performance experiment
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASELINE_SHA: 5fc586099fb2d5652db64f7494ea577ca7e88f8a
+      TEST_D_SHA: c5572b439defa9adc68932e9203db2076929054d
+      EXPECTED_HERO_BLOB: 170e1f3df855525aa96f75eface14dd0b7c1c674
+    steps:
+      - name: Checkout the triggering Test D branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Enforce branch and immutable commit boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF_NAME}" = "experiment/font-preload-removal-d-2026-12-06"
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+          git cat-file -e "${BASELINE_SHA}^{commit}"
+          git cat-file -e "${TEST_D_SHA}^{commit}"
+          mkdir -p artifacts/ruwa-test-d/{lighthouse,traces,network,screenshots}
+          {
+            echo "trigger_branch=${GITHUB_REF_NAME}"
+            echo "trigger_sha=${GITHUB_SHA}"
+            echo "baseline_sha=${BASELINE_SHA}"
+            echo "test_d_sha=${TEST_D_SHA}"
+            echo "workflow_run_id=${GITHUB_RUN_ID}"
+          } > artifacts/ruwa-test-d/metadata.txt
+          git diff --stat "${BASELINE_SHA}" "${TEST_D_SHA}" | tee artifacts/ruwa-test-d/source-diff-stat.txt
+          git diff --numstat "${BASELINE_SHA}" "${TEST_D_SHA}" > artifacts/ruwa-test-d/source-diff-numstat.txt
+          changed="$(git diff --name-only "${BASELINE_SHA}" "${TEST_D_SHA}")"
+          test "$changed" = "whitening-2026.html"
+          test "$(git diff --numstat "${BASELINE_SHA}" "${TEST_D_SHA}" | awk '{print $1 \" \" $2}')" = "0 2"
+          test "$(git rev-parse "${BASELINE_SHA}:assets/ruwa-hero-90-768.webp")" = "${EXPECTED_HERO_BLOB}"
+          test "$(git rev-parse "${TEST_D_SHA}:assets/ruwa-hero-90-768.webp")" = "${EXPECTED_HERO_BLOB}"
+          for sha in "${BASELINE_SHA}" "${TEST_D_SHA}"; do
+            test "$(git rev-parse "$sha:assets/fonts/local-fonts.css")" = "$(git rev-parse "${BASELINE_SHA}:assets/fonts/local-fonts.css")"
+          done
+          git show "${BASELINE_SHA}:whitening-2026.html" > /tmp/baseline.html
+          git show "${TEST_D_SHA}:whitening-2026.html" > /tmp/test-d.html
+          for hint in Qw3CZRtWPQCuHme67tEYUIx3Kh0PHR9N6Ys43PW5fslBEg0.woff2 Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YOG-eCRXMRrKATtYV0.woff2; do
+            grep -Fq "$hint" /tmp/baseline.html
+            if grep -Fq "$hint" /tmp/test-d.html; then
+              echo "Expected removed preload hint still present: $hint"
+              exit 1
+            fi
+          done
+          test "$(grep -c '<link rel="preload"[^>]*as="font"' /tmp/baseline.html || true)" -ge 2
+          if grep -Eq '<link rel="preload"[^>]*as="font"' /tmp/test-d.html; then
+            echo "Unexpected font preload remains in Test D."
+            exit 1
+          fi
+          echo "Source, font stylesheet, and Hero image integrity checks passed." | tee artifacts/ruwa-test-d/source-integrity.txt
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install browser and Lighthouse tools without changing repository manifests
+        run: |
+          npm install --no-save --no-package-lock playwright@1.64.1 lighthouse@13.6.0
+          npx playwright install --with-deps chromium
+
+      - name: Prepare isolated baseline and Test D preview roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          git worktree add --detach /tmp/ruwa-baseline "${BASELINE_SHA}"
+          git worktree add --detach /tmp/ruwa-test-d "${TEST_D_SHA}"
+          cat > /tmp/ruwa-server.py <<'PY'
+          import gzip, io, os
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          class Handler(SimpleHTTPRequestHandler):
+              def send_head(self):
+                  path = self.translate_path(self.path)
+                  if "gzip" in self.headers.get("Accept-Encoding", "") and os.path.isfile(path) and Path(path).suffix.lower() in {".html", ".css", ".js", ".svg", ".json"}:
+                      body = gzip.compress(Path(path).read_bytes(), compresslevel=9, mtime=0)
+                      self.send_response(200)
+                      self.send_header("Content-Type", self.guess_type(path))
+                      self.send_header("Content-Encoding", "gzip")
+                      self.send_header("Vary", "Accept-Encoding")
+                      self.send_header("Content-Length", str(len(body)))
+                      self.end_headers()
+                      return io.BytesIO(body)
+                  return super().send_head()
+          os.chdir(os.environ["ROOT"])
+          ThreadingHTTPServer(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()
+          PY
+          ROOT=/tmp/ruwa-baseline PORT=4174 python3 /tmp/ruwa-server.py > /tmp/ruwa-a.log 2>&1 &
+          echo $! > /tmp/ruwa-a.pid
+          ROOT=/tmp/ruwa-test-d PORT=4175 python3 /tmp/ruwa-server.py > /tmp/ruwa-b.log 2>&1 &
+          echo $! > /tmp/ruwa-b.pid
+          for port in 4174 4175; do
+            for attempt in $(seq 1 30); do
+              curl -fsS "http://127.0.0.1:$port/whitening-2026.html" -o /dev/null && break
+              sleep 1
+            done
+            curl -fsSI -H "Accept-Encoding: gzip" "http://127.0.0.1:$port/whitening-2026.html" | tr -d '\r' | grep -qi "Content-Encoding: gzip"
+          done
+          echo "Both independent local preview servers return gzip HTML." | tee artifacts/ruwa-test-d/server-integrity.txt
+
+      - name: Capture browser network, fonts, LCP, screenshots and Chrome traces
+        shell: bash
+        run: |
+          cat > /tmp/ruwa-browser-evidence.mjs <<'NODE'
+          import { chromium } from "playwright";
+          import { mkdir, writeFile } from "node:fs/promises";
+          const browser = await chromium.launch({headless:true});
+          const targets = [{name:"baseline",url:"http://127.0.0.1:4174/whitening-2026.html"},{name:"test-d",url:"http://127.0.0.1:4175/whitening-2026.html"}];
+          for (const target of targets) {
+            const context = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+            const page = await context.newPage();
+            const cdp = await context.newCDPSession(page);
+            const requests=[];
+            cdp.on("Network.requestWillBeSent", e=>requests.push({type:"request",url:e.request.url,resourceType:e.type,ts:e.timestamp,wallTime:e.wallTime,initiator:e.initiator?.type}));
+            cdp.on("Network.responseReceived", e=>requests.push({type:"response",url:e.response.url,status:e.response.status,mimeType:e.response.mimeType,fromDiskCache:e.response.fromDiskCache,ts:e.timestamp}));
+            await cdp.send("Network.enable");
+            await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
+            await cdp.send("Network.emulateNetworkConditions",{offline:false,latency:150,downloadThroughput:1638.4*1024/8,uploadThroughput:768*1024/8,connectionType:"cellular3g"});
+            await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
+            await cdp.send("Tracing.start",{categories:"devtools.timeline,v8.execute,blink.user_timing,loading,disabled-by-default-devtools.timeline",options:"record-as-much-as-possible"});
+            await page.goto(target.url,{waitUntil:"load",timeout:60000});
+            await page.evaluate(()=>document.fonts.ready);
+            await page.waitForTimeout(1500);
+            const metrics=await page.evaluate(()=>{
+              const lcp=performance.getEntriesByType("largest-contentful-paint").map(e=>({startTime:e.startTime,size:e.size,url:e.url,tag:e.element?.tagName,className:typeof e.element?.className==="string"?e.element.className:""}));
+              const resources=performance.getEntriesByType("resource").map(e=>({name:e.name,startTime:e.startTime,responseEnd:e.responseEnd,duration:e.duration,transferSize:e.transferSize,encodedBodySize:e.encodedBodySize,initiatorType:e.initiatorType}));
+              const img=document.querySelector(".hero-portrait");
+              return {viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},lcp,hero:{src:img?.currentSrc,complete:img?.complete,naturalWidth:img?.naturalWidth,naturalHeight:img?.naturalHeight},fontsStatus:document.fonts.status,fonts:[...document.fonts].map(f=>({family:f.family,weight:f.weight,status:f.status})),resources,nav:performance.getEntriesByType("navigation").map(n=>({responseEnd:n.responseEnd,domContentLoaded:n.domContentLoadedEventEnd,loadEventEnd:n.loadEventEnd}))};
+            });
+            await page.screenshot({path:`artifacts/ruwa-test-d/screenshots/${target.name}-mobile.png`,fullPage:true});
+            const tracePromise=new Promise(resolve=>cdp.once("Tracing.tracingComplete",resolve));
+            await cdp.send("Tracing.end");
+            const trace=await tracePromise;
+            const chunks=[];
+            for await (const chunk of trace.stream ? (async function*(){let done=false;while(!done){const r=await cdp.send("IO.read",{handle:trace.stream});chunks.push(r.data);done=r.eof;}})() : []) {}
+            await writeFile(`artifacts/ruwa-test-d/traces/${target.name}-chrome-trace.json`,chunks.join(""));
+            const fontRequests=requests.filter(r=>/\.woff2?(\?|$)/i.test(r.url||""));
+            const heroRequests=requests.filter(r=>(r.url||"").includes("ruwa-hero-90-768.webp"));
+            await writeFile(`artifacts/ruwa-test-d/network/${target.name}-network.json`,JSON.stringify({requests,fonts:fontRequests,hero:heroRequests,metrics},null,2));
+            if(!metrics.hero?.complete||!metrics.hero?.naturalWidth) throw new Error(target.name+" hero image failed");
+            if(metrics.fontsStatus!=="loaded") throw new Error(target.name+" document.fonts did not reach loaded state");
+            if(heroRequests.filter(r=>r.type==="request").length!==1) throw new Error(target.name+" hero image request count was not exactly one");
+            await context.close();
+          }
+          await browser.close();
+          NODE
+          node /tmp/ruwa-browser-evidence.mjs
+
+      - name: Run six alternating cold-cache mobile Lighthouse samples
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME_PATH="$(node --input-type=module -e 'import {chromium} from "playwright"; console.log(chromium.executablePath())')"
+          export CHROME_PATH
+          order=("baseline:1" "test-d:1" "test-d:2" "baseline:2" "baseline:3" "test-d:3")
+          for item in "${order[@]}"; do
+            build="${item%%:*}"
+            run="${item##*:}"
+            if [ "$build" = "baseline" ]; then url="http://127.0.0.1:4174/whitening-2026.html"; else url="http://127.0.0.1:4175/whitening-2026.html"; fi
+            npx --no-install lighthouse "$url" \
+              --form-factor=mobile \
+              --throttling-method=devtools \
+              --throttling.rttMs=150 \
+              --throttling.throughputKbps=1638.4 \
+              --throttling.uploadThroughputKbps=768 \
+              --throttling.cpuSlowdownMultiplier=4 \
+              --screenEmulation.mobile=true \
+              --screenEmulation.width=390 \
+              --screenEmulation.height=844 \
+              --screenEmulation.deviceScaleFactor=1 \
+              --only-categories=performance \
+              --output=json \
+              --output-path="artifacts/ruwa-test-d/lighthouse/$build-mobile-$run.json" \
+              --save-assets \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --quiet
+          done
+
+      - name: Calculate medians and produce forensic report
+        if: always()
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,writeFile,appendFile} from "node:fs/promises";
+          const groups=["baseline","test-d"], metrics=["largest-contentful-paint","first-contentful-paint","total-blocking-time","cumulative-layout-shift"];
+          const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:null};
+          const out={baseline:[], "test-d":[]};
+          for(const g of groups) for(let i=1;i<=3;i++){
+            try{const r=JSON.parse(await readFile(`artifacts/ruwa-test-d/lighthouse/${g}-mobile-${i}.json`,"utf8"));
+              out[g].push({run:i,lcp:r.audits[metrics[0]]?.numericValue,fcp:r.audits[metrics[1]]?.numericValue,tbt:r.audits[metrics[2]]?.numericValue,cls:r.audits[metrics[3]]?.numericValue,score:r.categories.performance.score*100,lighthouseVersion:r.lighthouseVersion,throttlingMethod:r.configSettings.throttlingMethod,screen:r.configSettings.screenEmulation,networkRequests:r.audits["network-requests"]?.details?.items?.map(x=>({url:x.url,resourceType:x.resourceType,networkEndTime:x.networkEndTime,transferSize:x.transferSize}))??[]});
+            }catch(e){out[g].push({run:i,error:String(e)})}
+          }
+          const summary={};
+          for(const g of groups){const rows=out[g].filter(x=>Number.isFinite(x.lcp));summary[g]={runs:out[g],medians:Object.fromEntries(["lcp","fcp","tbt","cls","score"].map(k=>[k,median(rows.map(x=>x[k]).filter(Number.isFinite))]))};}
+          const a=summary.baseline.medians.lcp,b=summary["test-d"].medians.lcp;
+          const diff=Number.isFinite(a)&&Number.isFinite(b)?{milliseconds:b-a,percent:(b-a)/a*100}:null;
+          const report={commits:{baseline:process.env.BASELINE_SHA,testD:process.env.TEST_D_SHA},summary,lcpDifferenceTestDMinusBaseline:diff,limitations:["PerformanceObserver entries and Lighthouse network audit provide page-level timing evidence; no claim of pixel-perfect visual equivalence is made from screenshots alone.","Lighthouse DevTools throttling is used consistently for all six runs; simulated throttling is not mixed in."]};
+          await writeFile("artifacts/ruwa-test-d/experiment-report.json",JSON.stringify(report,null,2));
+          const md=["# RUWA Test D — controlled mobile A/B","",`Baseline: ${process.env.BASELINE_SHA}`,`Test D: ${process.env.TEST_D_SHA}`,"","| Build | LCP runs (ms) | Median LCP (ms) | Median FCP (ms) | Median TBT (ms) | Median CLS | Median score |","|---|---:|---:|---:|---:|---:|---:|",...groups.map(g=>{const s=summary[g];return `| ${g} | ${s.runs.map(x=>Number.isFinite(x.lcp)?Math.round(x.lcp):"FAILED").join(", ")} | ${s.medians.lcp??"n/a"} | ${s.medians.fcp??"n/a"} | ${s.medians.tbt??"n/a"} | ${s.medians.cls??"n/a"} | ${s.medians.score??"n/a"} |`}),"",`LCP difference (Test D − baseline): ${diff?diff.milliseconds.toFixed(1)+" ms ("+diff.percent.toFixed(2)+"%)":"not available"}`,"","## Integrity and methodology","- Separate worktrees and gzip-enabled local servers.","- Mobile viewport 390×844, DPR 1.","- DevTools throttling: 150 ms RTT, 1.6 Mbps down, 750 Kbps up, 4× CPU.","- Six cold-cache Lighthouse runs in alternating A/B order.","- Hero image blob checked against the protected expected Git blob.","- Font stylesheet remains byte-for-byte unchanged.","","## Raw evidence","See Lighthouse JSON, network records, Chrome traces, screenshots, and metadata in this artifact.",""].join("\n");
+          await writeFile("artifacts/ruwa-test-d/EXPERIMENT-REPORT.md",md);
+          await appendFile(process.env.GITHUB_STEP_SUMMARY,md+"\n");
+          console.log(md);
+          if(groups.some(g=>summary[g].runs.filter(x=>Number.isFinite(x.lcp)).length!==3)) process.exitCode=1;
+          NODE
+
+      - name: Upload all Test D evidence, including failed-run diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruwa-font-preload-test-d-evidence
+          path: artifacts/ruwa-test-d/
+          if-no-files-found: error
+          retention-days: 30
