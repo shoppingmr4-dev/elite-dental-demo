@@ -45,7 +45,7 @@ jobs:
           npm init -y
           npm install --no-audit --no-fund playwright@latest @puppeteer/browsers@latest
           npx @puppeteer/browsers install chrome@156.0.8078.47
-          CHROME_BIN="$(find "$HOME/.cache/puppeteer" -type f -name chrome | head -n 1)"
+          CHROME_BIN="$(find /tmp/ruwa-font-ab/chrome -type f -name chrome | head -n 1)"
           test -n "$CHROME_BIN" && test -x "$CHROME_BIN"
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
           CHROME_BIN="$CHROME_BIN" node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:["--no-sandbox"]}); console.log("Chromium:",b.version()); const v=b.version(); await b.close(); if(!v.startsWith("156.0.8078.47")) process.exit(23)})().catch(e=>{console.error(e);process.exit(1)})'
