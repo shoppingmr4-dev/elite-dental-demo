@@ -43,9 +43,12 @@ jobs:
           mkdir -p /tmp/ruwa-font-ab
           cd /tmp/ruwa-font-ab
           npm init -y
-          npm install --no-audit --no-fund playwright@latest
-          npx playwright install chromium
-          node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch({headless:true,args:["--no-sandbox"]}); console.log("Chromium:",b.version()); const major=Number(b.version().split(".")[0]); await b.close(); if(major!==156) process.exit(23)})().catch(e=>{console.error(e);process.exit(1)})'
+          npm install --no-audit --no-fund playwright@latest @puppeteer/browsers@latest
+          npx @puppeteer/browsers install chrome@156.0.8078.47
+          CHROME_BIN="$(find "$HOME/.cache/puppeteer" -type f -name chrome | head -n 1)"
+          test -n "$CHROME_BIN" && test -x "$CHROME_BIN"
+          echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
+          CHROME_BIN="$CHROME_BIN" node -e 'const {chromium}=require("playwright"); (async()=>{const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:["--no-sandbox"]}); console.log("Chromium:",b.version()); const v=b.version(); await b.close(); if(!v.startsWith("156.0.8078.47")) process.exit(23)})().catch(e=>{console.error(e);process.exit(1)})'
 
       - name: Prepare a compression-enabled local preview server
         shell: bash
@@ -94,7 +97,7 @@ jobs:
           const isFont = u => /\.(woff2?|ttf|otf)(?:[?#]|$)/i.test(u);
           const median = a => [...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];
           (async () => {
-            const browser = await chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
+            const browser = await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:["--no-sandbox","--disable-dev-shm-usage"]});
             const version = browser.version();
             if (Number(version.split(".")[0]) !== 156) throw new Error("Expected Chromium 156; received " + version);
             const results = [];
