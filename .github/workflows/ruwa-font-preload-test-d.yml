@@ -51,7 +51,7 @@ jobs:
           git diff --numstat "${BASELINE_SHA}" "${TEST_D_SHA}" > artifacts/ruwa-test-d/source-diff-numstat.txt
           changed="$(git diff --name-only "${BASELINE_SHA}" "${TEST_D_SHA}")"
           test "$changed" = "whitening-2026.html"
-          test "$(git diff --numstat "${BASELINE_SHA}" "${TEST_D_SHA}" | awk '{print $1 \" \" $2}')" = "0 2"
+          test "$(git diff --numstat "${BASELINE_SHA}" "${TEST_D_SHA}" | awk '{print $1 " " $2}')" = "0 2"
           test "$(git rev-parse "${BASELINE_SHA}:assets/ruwa-hero-90-768.webp")" = "${EXPECTED_HERO_BLOB}"
           test "$(git rev-parse "${TEST_D_SHA}:assets/ruwa-hero-90-768.webp")" = "${EXPECTED_HERO_BLOB}"
           for sha in "${BASELINE_SHA}" "${TEST_D_SHA}"; do
