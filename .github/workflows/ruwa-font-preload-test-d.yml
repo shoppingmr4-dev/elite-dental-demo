@@ -142,7 +142,7 @@ jobs:
             await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
             await cdp.send("Network.emulateNetworkConditions",{offline:false,latency:150,downloadThroughput:1600000/8,uploadThroughput:750000/8,connectionType:"cellular3g"});
             await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
-            await cdp.send("Tracing.start",{categories:"devtools.timeline,v8.execute,blink.user_timing,loading,disabled-by-default-devtools.timeline",options:"record-as-much-as-possible"});
+            await cdp.send("Tracing.start",{transferMode:"ReturnAsStream",categories:"devtools.timeline,v8.execute,blink.user_timing,loading,disabled-by-default-devtools.timeline",options:"record-as-much-as-possible"});
             await page.goto(target.url,{waitUntil:"load",timeout:60000});
             await page.evaluate(()=>document.fonts.ready);
             await page.waitForTimeout(1500);
@@ -166,6 +166,8 @@ jobs:
             await writeFile(`artifacts/ruwa-test-d/traces/${target.name}-chrome-trace.json`,traceText);
             const fontRequests=requests.filter(r=>/\.woff2?(\?|$)/i.test(r.url||""));
             const heroRequests=requests.filter(r=>(r.url||"").includes("ruwa-hero-90-768.webp"));
+            const fontFailures=requests.filter(r=>r.type==="response"&&/\\.woff2?(\\?|$)/i.test(r.url||"")&&r.status>=400);
+            if(fontFailures.length) throw new Error(target.name+" font request failures: "+JSON.stringify(fontFailures));
             await writeFile(`artifacts/ruwa-test-d/network/${target.name}-network.json`,JSON.stringify({requests,fonts:fontRequests,hero:heroRequests,metrics},null,2));
             if(!metrics.hero?.complete||!metrics.hero?.naturalWidth) throw new Error(target.name+" hero image failed");
             if(metrics.fontsStatus!=="loaded") throw new Error(target.name+" document.fonts did not reach loaded state");
