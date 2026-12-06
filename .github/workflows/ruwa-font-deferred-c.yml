@@ -35,7 +35,8 @@ jobs:
           printf 'Protected base ancestor: %s\nHero Git blob: %s\nChanged files since protected base:\n%s\n' "$merge_base" "$actual_hero_blob" "$changed_files"
           test "$merge_base" = "$expected_base"
           test "$actual_hero_blob" = "$expected_hero_blob"
-          test "$changed_files" = ".github/workflows/ruwa-font-deferred-c.yml"
+          expected_changed_files="$(printf '%s\\n' '.github/workflows/ruwa-font-contention-ab.yml' '.github/workflows/ruwa-font-deferred-c.yml')"
+          test "$changed_files" = "$expected_changed_files"
 
       - name: Install isolated Playwright tooling outside the repository
         shell: bash
