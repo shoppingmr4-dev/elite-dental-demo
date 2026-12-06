@@ -60,9 +60,10 @@ jobs:
           git show "${BASELINE_SHA}:whitening-2026.html" > /tmp/baseline.html
           git show "${TEST_D_SHA}:whitening-2026.html" > /tmp/test-d.html
           for hint in Qw3CZRtWPQCuHme67tEYUIx3Kh0PHR9N6Ys43PW5fslBEg0.woff2 Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YOG-eCRXMRrKATtYV0.woff2; do
-            grep -Fq "$hint" /tmp/baseline.html
-            if grep -Fq "$hint" /tmp/test-d.html; then
-              echo "Expected removed preload hint still present: $hint"
+            preload="rel=\\"preload\\" href=\\"assets/fonts/$hint\\" as=\\"font\\""
+            grep -Fq "$preload" /tmp/baseline.html
+            if grep -Fq "$preload" /tmp/test-d.html; then
+              echo "Expected removed font preload link still present: $hint"
               exit 1
             fi
           done
@@ -139,7 +140,7 @@ jobs:
             cdp.on("Network.responseReceived", e=>requests.push({type:"response",url:e.response.url,status:e.response.status,mimeType:e.response.mimeType,fromDiskCache:e.response.fromDiskCache,ts:e.timestamp}));
             await cdp.send("Network.enable");
             await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
-            await cdp.send("Network.emulateNetworkConditions",{offline:false,latency:150,downloadThroughput:1638.4*1024/8,uploadThroughput:768*1024/8,connectionType:"cellular3g"});
+            await cdp.send("Network.emulateNetworkConditions",{offline:false,latency:150,downloadThroughput:1600000/8,uploadThroughput:750000/8,connectionType:"cellular3g"});
             await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
             await cdp.send("Tracing.start",{categories:"devtools.timeline,v8.execute,blink.user_timing,loading,disabled-by-default-devtools.timeline",options:"record-as-much-as-possible"});
             await page.goto(target.url,{waitUntil:"load",timeout:60000});
@@ -156,8 +157,13 @@ jobs:
             await cdp.send("Tracing.end");
             const trace=await tracePromise;
             const chunks=[];
-            for await (const chunk of trace.stream ? (async function*(){let done=false;while(!done){const r=await cdp.send("IO.read",{handle:trace.stream});chunks.push(r.data);done=r.eof;}})() : []) {}
-            await writeFile(`artifacts/ruwa-test-d/traces/${target.name}-chrome-trace.json`,chunks.join(""));
+            if(!trace.stream) throw new Error(target.name+" Chrome trace stream missing");
+            let traceDone=false;
+            while(!traceDone){const part=await cdp.send("IO.read",{handle:trace.stream});chunks.push(part.data||"");traceDone=part.eof;}
+            await cdp.send("IO.close",{handle:trace.stream});
+            const traceText=chunks.join("");
+            if(!traceText) throw new Error(target.name+" Chrome trace was empty");
+            await writeFile(`artifacts/ruwa-test-d/traces/${target.name}-chrome-trace.json`,traceText);
             const fontRequests=requests.filter(r=>/\.woff2?(\?|$)/i.test(r.url||""));
             const heroRequests=requests.filter(r=>(r.url||"").includes("ruwa-hero-90-768.webp"));
             await writeFile(`artifacts/ruwa-test-d/network/${target.name}-network.json`,JSON.stringify({requests,fonts:fontRequests,hero:heroRequests,metrics},null,2));
@@ -185,8 +191,8 @@ jobs:
               --form-factor=mobile \
               --throttling-method=devtools \
               --throttling.rttMs=150 \
-              --throttling.throughputKbps=1638.4 \
-              --throttling.uploadThroughputKbps=768 \
+              --throttling.throughputKbps=1600 \
+              --throttling.uploadThroughputKbps=750 \
               --throttling.cpuSlowdownMultiplier=4 \
               --screenEmulation.mobile=true \
               --screenEmulation.width=390 \
