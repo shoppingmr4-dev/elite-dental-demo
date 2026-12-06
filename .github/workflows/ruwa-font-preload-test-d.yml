@@ -126,7 +126,7 @@ jobs:
       - name: Capture browser network, fonts, LCP, screenshots and Chrome traces
         shell: bash
         run: |
-          cat > /tmp/ruwa-browser-evidence.mjs <<'NODE'
+          cat > ruwa-browser-evidence.mjs <<'NODE'
           import { chromium } from "playwright";
           import { mkdir, writeFile } from "node:fs/promises";
           const browser = await chromium.launch({headless:true});
@@ -176,7 +176,7 @@ jobs:
           }
           await browser.close();
           NODE
-          node /tmp/ruwa-browser-evidence.mjs
+          node ruwa-browser-evidence.mjs
 
       - name: Run six alternating cold-cache mobile Lighthouse samples
         shell: bash
