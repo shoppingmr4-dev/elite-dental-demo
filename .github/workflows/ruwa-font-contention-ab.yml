@@ -29,11 +29,11 @@ jobs:
         run: |
           expected_base="5fc586099fb2d5652db64f7494ea577ca7e88f8a"
           expected_hero_blob="170e1f3df855525aa96f75eface14dd0b7c1c674"
-          actual_parent="$(git rev-parse HEAD^)"
+          merge_base="$(git merge-base "$expected_base" HEAD)"
           actual_hero_blob="$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)"
-          changed_files="$(git diff-tree --no-commit-id --name-only -r HEAD)"
-          printf 'Experiment parent: %s\nHero Git blob: %s\nChanged files:\n%s\n' "$actual_parent" "$actual_hero_blob" "$changed_files"
-          test "$actual_parent" = "$expected_base"
+          changed_files="$(git diff --name-only "$expected_base" HEAD)"
+          printf 'Protected base ancestor: %s\nHero Git blob: %s\nChanged files since protected base:\n%s\n' "$merge_base" "$actual_hero_blob" "$changed_files"
+          test "$merge_base" = "$expected_base"
           test "$actual_hero_blob" = "$expected_hero_blob"
           test "$changed_files" = ".github/workflows/ruwa-font-contention-ab.yml"
 
