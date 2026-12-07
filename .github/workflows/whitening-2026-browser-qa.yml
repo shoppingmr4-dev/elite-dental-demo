@@ -8,6 +8,7 @@ on:
     types: [opened, synchronize, reopened, edited]
     branches:
       - main
+      - feature/elite-whitening-world-class-2026
     paths:
       - "whitening-2026.html"
       - "index.html"
@@ -443,5 +444,15 @@ jobs:
         with:
           name: ruwa-text-first-hero-browser-qa
           path: artifacts/whitening-2026/
+          if-no-files-found: warn
+          retention-days: 14
+
+
+      - name: Upload RUWA hero delivery A/B forensic report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ruwa-hero-delivery-ab-forensic-report
+          path: artifacts/ruwa-hero-delivery-ab-forensic-report/
           if-no-files-found: warn
           retention-days: 14
