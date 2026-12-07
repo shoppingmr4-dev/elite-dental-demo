@@ -108,3 +108,7 @@ try {
 } finally {
   await browser.close();
 }
+
+
+// Temporary isolated RUWA hero-delivery A/B experiment.
+await import('./ruwa-hero-delivery-ab.mjs');
