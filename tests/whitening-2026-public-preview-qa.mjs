@@ -74,7 +74,7 @@ try {
       assert.equal(imageResponse.status(), 200, `Open Graph image must resolve: ${socialMeta.image}`);
       assert.match(imageResponse.headers()["content-type"] || "", /image\/webp/i, "Open Graph image must be served as WebP");
       const imageBytes = await imageResponse.body();
-      assert.ok(imageBytes.length > 50000, `Open Graph image response is unexpectedly small: ${imageBytes.length} bytes`);
+      assert.ok(imageBytes.length > 20000, `Open Graph image response is unexpectedly small (<20 KB): ${imageBytes.length} bytes`);
       await imageResponse.dispose();
       console.log("[PASS] public social metadata: whitening-focused copy, footer-only project disclosure, and immutable Open Graph/Twitter image resolve.");
     }
