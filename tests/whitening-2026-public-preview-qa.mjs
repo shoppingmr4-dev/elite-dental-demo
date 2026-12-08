@@ -59,6 +59,41 @@ try {
       assert.match(socialMeta.pageDescription, /تبييض الأسنان وخياراته، وأسباب تغيّر اللون/, "Search description must explain the whitening content without a demo label");
       assert.ok(socialMeta.imageAlt.includes("صورة توضيحية لطبيب أسنان"), "Open Graph image alt must accurately describe the portrait");
       const footerDisclosure=await page.locator(".footer-notes").innerText();
+      const phoneContrast = await page.locator(".appointment-phone-inline-label").evaluate(element => {
+        const rgb = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number).map(channel => {
+          const normalized = channel / 255;
+          return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+        });
+        const luminance = value => {
+          const channels = rgb(value);
+          return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+        };
+        const foreground = getComputedStyle(element).color;
+        const background = getComputedStyle(element.parentElement.querySelector("input")).backgroundColor;
+        const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+        return {
+          foreground,
+          background,
+          ratio: (values[0] + 0.05) / (values[1] + 0.05),
+          placeholder: getComputedStyle(element.parentElement.querySelector("input"), "::placeholder").color
+        };
+      });
+      assert.ok(phoneContrast.ratio >= 4.5,
+        `Phone inline label must meet WCAG AA 4.5:1 contrast: ${JSON.stringify(phoneContrast)}`);
+      assert.equal(phoneContrast.foreground, "rgb(106, 119, 125)",
+        `Phone inline label must use the approved minimal contrast correction: ${JSON.stringify(phoneContrast)}`);
+      assert.equal(phoneContrast.placeholder, phoneContrast.foreground,
+        `Phone placeholder and inline label must retain consistent contrast: ${JSON.stringify(phoneContrast)}`);
+      const footerLogoLink = page.locator("a.footer-brand-link");
+      const footerLogoVisibleText = (await footerLogoLink.innerText()).replace(/\\s+/g, " ").trim();
+      const footerLogoAccessibleName = await footerLogoLink.getAttribute("aria-label");
+      assert.ok(footerLogoVisibleText.includes("Ruwa") && footerLogoVisibleText.includes("رُواء لطب الأسنان"),
+        `Footer logo visible text changed unexpectedly: ${footerLogoVisibleText}`);
+      assert.ok(footerLogoAccessibleName.includes("Ruwa") && footerLogoAccessibleName.includes("رُواء لطب الأسنان"),
+        `Footer logo accessible name must include all visible brand text: ${footerLogoAccessibleName}`);
+      assert.equal(await page.getByRole("link", {
+        name: "Ruwa رُواء لطب الأسنان — العودة إلى أعلى الصفحة"
+      }).count(), 1, "Footer logo must expose the complete visible brand text in its accessible link name");
       assert.ok(footerDisclosure.includes("رُواء نموذج تصميمي ضمن معرض أعمال أبيكس ستوديو") && footerDisclosure.includes("لا يمثّل عيادة قائمة"), "Fictional-project disclosure must appear in the footer");
       assert.ok(footerDisclosure.includes("صور الأطباء في قسم «فريق رُواء الطبي» مولّدة بالذكاء الاصطناعي لأغراض العرض") && footerDisclosure.includes("لا تمثّل أشخاصًا حقيقيين"), "AI-generated-image disclosure must appear in the footer");
       const preFooterCopy=await page.locator("body").evaluate(el=>{
