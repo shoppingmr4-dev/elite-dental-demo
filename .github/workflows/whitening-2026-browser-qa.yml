@@ -227,11 +227,11 @@ jobs:
             --screenEmulation.deviceScaleFactor=1.75
           )
           for run in 1 2 3; do
-            npx --yes lighthouse@13.6.0 "$BASELINE_URL" "${LH_MOBILE_ARGS[@]}" --only-categories=performance --output=json --output-path="artifacts/whitening-2026/lighthouse/baseline-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
-            npx --yes lighthouse@13.6.0 "$UPDATED_URL" "${LH_MOBILE_ARGS[@]}" --only-categories=performance --output=json --output-path="artifacts/whitening-2026/lighthouse/updated-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+            npx --yes lighthouse@13.6.0 "$BASELINE_URL" "${LH_MOBILE_ARGS[@]}" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="artifacts/whitening-2026/lighthouse/baseline-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+            npx --yes lighthouse@13.6.0 "$UPDATED_URL" "${LH_MOBILE_ARGS[@]}" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="artifacts/whitening-2026/lighthouse/updated-mobile-$run.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
           done
-          npx --yes lighthouse@13.6.0 "$BASELINE_URL" --preset=desktop --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/baseline-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
-          npx --yes lighthouse@13.6.0 "$UPDATED_URL" --preset=desktop --only-categories=performance --output=json --output-path=artifacts/whitening-2026/lighthouse/updated-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          npx --yes lighthouse@13.6.0 "$BASELINE_URL" --preset=desktop --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/whitening-2026/lighthouse/baseline-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          npx --yes lighthouse@13.6.0 "$UPDATED_URL" --preset=desktop --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=artifacts/whitening-2026/lighthouse/updated-desktop.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
           node tests/ruwa-lighthouse-summary.mjs artifacts/whitening-2026/lighthouse/baseline-mobile-1.json artifacts/whitening-2026/lighthouse/updated-mobile-1.json artifacts/whitening-2026/lighthouse/baseline-desktop.json artifacts/whitening-2026/lighthouse/updated-desktop.json
           node --input-type=module <<'NODE'
           import { readFile, appendFile } from "node:fs/promises";
