@@ -60,7 +60,7 @@ try {
       assert.ok(socialMeta.imageAlt.includes("صورة توضيحية لطبيب أسنان"), "Open Graph image alt must accurately describe the portrait");
       const footerDisclosure=await page.locator(".footer-notes").innerText();
       const phoneContrast = await page.locator(".appointment-phone-inline-label").evaluate(element => {
-        const rgb = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number).map(channel => {
+        const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number).map(channel => {
           const normalized = channel / 255;
           return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
         });
@@ -85,7 +85,7 @@ try {
       assert.equal(phoneContrast.placeholder, phoneContrast.foreground,
         `Phone placeholder and inline label must retain consistent contrast: ${JSON.stringify(phoneContrast)}`);
       const footerLogoLink = page.locator("a.footer-brand-link");
-      const footerLogoVisibleText = (await footerLogoLink.innerText()).replace(/\\s+/g, " ").trim();
+      const footerLogoVisibleText = (await footerLogoLink.innerText()).replace(/\s+/g, " ").trim();
       const footerLogoAccessibleName = await footerLogoLink.getAttribute("aria-label");
       assert.ok(footerLogoVisibleText.includes("Ruwa") && footerLogoVisibleText.includes("رُواء لطب الأسنان"),
         `Footer logo visible text changed unexpectedly: ${footerLogoVisibleText}`);
