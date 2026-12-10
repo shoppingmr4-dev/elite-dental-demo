@@ -29,7 +29,14 @@ async function runOne(version, index) {
   await cdp.send("Network.emulateNetworkConditions", {offline:false, latency:150, downloadThroughput:200*1024, uploadThroughput:96*1024, connectionType:"cellular3g"});
   await cdp.send("Emulation.setCPUThrottlingRate", {rate:4});
   const paused = [];
-  cdp.on("Fetch.requestPaused", e => paused.push(e));
+  let holdFonts = true;
+  cdp.on("Fetch.requestPaused", async e => {
+    if (holdFonts) paused.push(e);
+    else {
+      try { await cdp.send("Fetch.continueRequest", {requestId:e.requestId}); }
+      catch (error) { console.error("Late font continue failed", error.message); }
+    }
+  });
   await cdp.send("Fetch.enable", {patterns:[
     {urlPattern:"*Qw3C*.woff2",requestStage:"Request"},
     {urlPattern:"*Qw3N*.woff2",requestStage:"Request"}
@@ -79,8 +86,12 @@ async function runOne(version, index) {
   const fallback=await snapshot("fallback-held");
   if(paused.length===0) throw new Error("IBM Plex font requests were not intercepted; fallback stage is invalid.");
   const heldFontRequestCount=paused.length;
+  holdFonts = false;
   for(const req of paused.splice(0)) await cdp.send("Fetch.continueRequest",{requestId:req.requestId});
-  await page.evaluate(()=>document.fonts.ready);
+  await Promise.race([
+    page.evaluate(()=>document.fonts.ready),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error("document.fonts.ready exceeded 15 seconds after releasing all IBM Plex requests")),15000))
+  ]);
   await page.waitForTimeout(1200);
   const settled=await snapshot("settled");
   await fs.writeFile(path.join(out,tag+"-network.json"),JSON.stringify(net,null,2));
@@ -93,8 +104,10 @@ async function runOne(version, index) {
 try {
   for(let i=1;i<=6;i++){
     const first=i%2===1?"baseline":"candidate";
+    console.log(`Starting pair ${i}/6: ${first} then ${first==="baseline"?"candidate":"baseline"}`);
     await runOne(first,i);
     await runOne(first==="baseline"?"candidate":"baseline",i);
+    console.log(`Completed pair ${i}/6`);
   }
 } finally { await browser.close(); }
 
