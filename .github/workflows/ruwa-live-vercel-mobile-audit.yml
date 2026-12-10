@@ -367,7 +367,7 @@ jobs:
               const bv = rows.filter(r=>r.variant==="B").map(r=>r[k]);
               return "| "+k+" | "+av.map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.A[k])+" | "+bv.map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.B[k])+" |";
             })
-          ].join("\\n");
+          ].join("\n");
           const validation = {
             valid: failures.length === 0,
             failures,
@@ -430,7 +430,6 @@ jobs:
           retention-days: 30
 
       - name: Enforce evidence validation gates after artifact upload
-        if: success()
         run: |
           node --input-type=module <<'NODE'
           import { readFile } from 'node:fs/promises';
