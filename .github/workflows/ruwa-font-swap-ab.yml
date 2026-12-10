@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout isolated experiment branch
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
         timeout-minutes: 3
 
       - name: Verify immutable baseline and protected Hero image
