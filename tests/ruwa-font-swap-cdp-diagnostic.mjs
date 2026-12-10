@@ -12,7 +12,13 @@ await cdp.send("Network.enable");
 await cdp.send("Network.emulateNetworkConditions",{offline:false,latency:150,downloadThroughput:204800,uploadThroughput:98304,connectionType:"cellular3g"});
 await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
 await cdp.send("CSS.enable");
-await cdp.send("Network.setBlockedURLs",{urls:["*Qw3C*.woff2","*Qw3N*.woff2"]});
+const pausedFontRequests=[];
+let holdFontRequests=true;
+cdp.on("Fetch.requestPaused",async request=>{
+ if(holdFontRequests){pausedFontRequests.push(request);return;}
+ try{await cdp.send("Fetch.continueRequest",{requestId:request.requestId});}catch(e){evidence.console.push({type:"fetch-continue-error",text:String(e)});}
+});
+await cdp.send("Fetch.enable",{patterns:[{urlPattern:"*Qw3C*.woff2",requestStage:"Request"},{urlPattern:"*Qw3N*.woff2",requestStage:"Request"}]});
 for(const event of ["requestWillBeSent","responseReceived","loadingFinished","loadingFailed"]) cdp.on("Network."+event,p=>evidence.network.push({event,at:Date.now(),...p}));
 page.on("console",m=>evidence.console.push({type:m.type(),text:m.text()}));
 page.on("pageerror",e=>evidence.console.push({type:"pageerror",text:String(e)}));
@@ -27,8 +33,14 @@ async function capture(label){
 }
 await capture("01-initial-html-domcontentloaded");
 await page.waitForLoadState("load");
-await capture("02-fallback-fonts-blocked");
-await cdp.send("Network.setBlockedURLs",{urls:[]});
+await page.waitForTimeout(300);
+await capture("02-fallback-fonts-held-pending");
+if(pausedFontRequests.length===0) throw new Error("No IBM Plex font requests were intercepted; fallback stage is not proven.");
+holdFontRequests=false;
+for(const request of pausedFontRequests.splice(0)){
+ await cdp.send("Fetch.continueRequest",{requestId:request.requestId});
+}
+
 await page.evaluate(()=>document.fonts.load('400 16px "IBM Plex Sans Arabic"'));
 await capture("03-after-ibm-400");
 await page.evaluate(()=>document.fonts.load('700 16px "IBM Plex Sans Arabic"'));
@@ -40,5 +52,5 @@ await fs.writeFile(out+"/network-events.json",JSON.stringify(evidence.network,nu
 await fs.writeFile(out+"/browser-events.json",JSON.stringify({stages:evidence.stages.map(s=>({label:s.label,fontEvents:s.metrics.fontEvents,layoutShifts:s.metrics.layoutShifts})),console:evidence.console},null,2));
 await fs.writeFile(out+"/all-evidence.json",JSON.stringify(evidence,null,2));
 const rows=evidence.stages.map(s=>{const e=s.metrics.elements[".hero h1"];const fs=s.platformFonts.h1?.fonts||[];return "| "+s.label+" | "+s.metrics.fontStatus+" | "+(e?e.rect.width.toFixed(2)+" × "+e.rect.height.toFixed(2):"n/a")+" | "+(e?.lineRects.length??"n/a")+" | "+(fs.map(f=>f.familyName+" "+f.postScriptName+" ("+f.glyphCount+" glyphs)").join("; ")||"not reported")+" |"});
-const report=["# RUWA browser-level font swap diagnostic","","- Target base commit: 1b6c567f39d4465632b02d59d13cea5763d31150","- Viewport 412×823; DPR 1.75; CPU 4×; RTT 150ms; down 1.6Mbps; up 768Kbps.","- IBM Plex Arabic font requests blocked for fallback captures, then unblocked and explicitly loaded at 400 and 700.","- No Lighthouse, source CSS edits, font/image modifications, merge, or deployment.","","| Stage | Font status | H1 box | H1 line rects | Actual platform fonts via CDP |","|---|---|---:|---:|---|",...rows,"","Raw JSON, screenshots, Network events, FontFaceSet events, and layout-shift records are in this artifact. No root cause is asserted without interpreting the stage evidence."].join("\n");
+const report=["# RUWA browser-level font swap diagnostic","","- Target base commit: 1b6c567f39d4465632b02d59d13cea5763d31150","- Viewport 412×823; DPR 1.75; CPU 4×; RTT 150ms; down 1.6Mbps; up 768Kbps.","- IBM Plex Arabic font requests were held pending by CDP Fetch during fallback captures, then continued and explicitly loaded at 400 and 700.","- No Lighthouse, source CSS edits, font/image modifications, merge, or deployment.","","| Stage | Font status | H1 box | H1 line rects | Actual platform fonts via CDP |","|---|---|---:|---:|---|",...rows,"","Raw JSON, screenshots, Network events, FontFaceSet events, and layout-shift records are in this artifact. No root cause is asserted without interpreting the stage evidence."].join("\n");
 await fs.writeFile(out+"/evidence-report.md",report);console.log(report);await browser.close();
