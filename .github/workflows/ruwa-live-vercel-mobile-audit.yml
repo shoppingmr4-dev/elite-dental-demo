@@ -413,8 +413,7 @@ jobs:
           `),
             "",
             "Raw Lighthouse .devtoolslog.json files and CDP Fetch event JSON files are included in this artifact."
-          ].join("\
-");
+          ].join("\n");
           await writeFile(root + "/comparison-summary.md", summary);
           await writeFile(root + "/all-six-runs.json", JSON.stringify({ rows, medians, validation }, null, 2));
           await writeFile(root + "/validation.json", JSON.stringify(validation, null, 2));
