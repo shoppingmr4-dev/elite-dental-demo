@@ -367,8 +367,7 @@ jobs:
               const bv = rows.filter(r=>r.variant==="B").map(r=>r[k]);
               return "| "+k+" | "+av.map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.A[k])+" | "+bv.map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.B[k])+" |";
             })
-          ].join("\
-");
+          ].join("\\n");
           const validation = {
             valid: failures.length === 0,
             failures,
