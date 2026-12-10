@@ -160,7 +160,7 @@ body.dialog-open{overflow:hidden}
  object-fit:contain;object-position:center bottom;transform:rotate(1deg);transform-origin:50% 94%
 }
 .hero-portrait-caption{
- position:relative;z-index:2;max-width:min(100%,360px);margin:0;
+ position:relative;z-index:2;width:100%;max-width:min(100%,360px);box-sizing:border-box;text-align:center;margin:0;
  padding:7px 12px;border:1px solid rgba(20,45,56,.10);border-radius:999px;
  background:var(--canvas);color:var(--muted);
  font-family:var(--body);font-size:11px;font-weight:500;line-height:1.65;
@@ -517,7 +517,7 @@ body.dialog-open{overflow:hidden}
  /* Render mobile hero content immediately; entrance opacity animations can postpone the first meaningful paint. */
  .hero-copy{animation:none}
  .hero-grid{grid-template-columns:1fr;gap:20px}
- .hero-copy{max-width:650px;margin-inline:auto;padding:0;text-align:center}
+ .hero-copy{width:100%;min-width:0;max-width:650px;margin-inline:auto;padding:0;text-align:center}
  .eyebrow{justify-content:center}
  .hero h1{max-width:590px;margin:23px auto 16px;font-size:clamp(38px,9.5vw,57px);line-height:1.36}
  .hero-lead{margin-inline:auto;font-size:14px}
