@@ -7,6 +7,7 @@ const browser=await chromium.launch({headless:true,args:["--no-sandbox","--disab
 const context=await browser.newContext({viewport:{width:412,height:823},deviceScaleFactor:1.75,isMobile:true,hasTouch:true});
 const page=await context.newPage();
 const cdp=await page.context().newCDPSession(page);
+await cdp.send("DOM.enable");
 await cdp.send("Network.enable");
 await cdp.send("Network.emulateNetworkConditions",{offline:false,latency:150,downloadThroughput:204800,uploadThroughput:98304,connectionType:"cellular3g"});
 await cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
