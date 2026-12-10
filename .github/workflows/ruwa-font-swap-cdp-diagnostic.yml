@@ -63,8 +63,8 @@ jobs:
       - name: Write exact outcome summary
         if: always()
         env:
-          CDP_OUTCOME: ${ steps.cdp.outcome }}
-          JOB_STATUS: ${ job.status }}
+          CDP_OUTCOME: ${{ steps.cdp.outcome }}
+          JOB_STATUS: ${{ job.status }}
         run: |
           {
             echo "## RUWA CDP diagnostic outcome"
