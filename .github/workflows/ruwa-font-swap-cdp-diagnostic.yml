@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ruwa-font-cdp-readonly
+  group: ruwa-font-cdp-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
   diagnostic:
