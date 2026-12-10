@@ -114,10 +114,10 @@ jobs:
                 const fetchEvents = [];
                 if (variant === "B") {
                   cdp.on("Fetch.requestPaused", async event => {
-                    const isFont = event.resourceType === "Font" || /\\.woff2(?:[?#]|$)/i.test(event.request.url);
+                    const isFont = event.resourceType === "Font" || /\.woff2(?:[?#]|$)/i.test(event.request.url);
                     const record = {
                       url: event.request.url, resourceType: event.resourceType,
-                      requestId: event.requestId, action: isFont ? "blocked" : "continued"
+                      requestId: event.requestId, action: isFont ? "blocked" : "continued",\n                      errorReason: isFont ? "BlockedByClient" : null
                     };
                     fetchEvents.push(record);
                     try {
@@ -147,8 +147,8 @@ jobs:
                     priority: e.request.initialPriority ?? null
                   };
                   requests.set(e.requestId, item);
-                  if (/ruwa-hero-90-768\\.webp/.test(e.request.url)) hero.push(item);
-                  if (e.type === "Font") fonts.push(item);
+                  if (/ruwa-hero-90-768\.webp/.test(e.request.url)) hero.push(item);
+                  if (e.type === "Font" || /\.woff2(?:[?#]|$)/i.test(e.request.url)) fonts.push(item);
                   if (e.type === "Stylesheet") stylesheets.push(item);
                 });
                 cdp.on("Network.responseReceived", e => {
@@ -226,7 +226,7 @@ jobs:
                   },
                   page: pageData, heroResponse, heroSha256: heroHash,
                   heroRequests: hero, fontRequests: fonts, stylesheetRequests: stylesheets,
-                  localFontCss: stylesheets.filter(x => /local-fonts\\.css(?:[?#]|$)/i.test(x.url)),
+                  localFontCss: stylesheets.filter(x => /local-fonts\.css(?:[?#]|$)/i.test(x.url)),
                   blockedFontRequests: fetchEvents.filter(x => x.action === "blocked"),
                   fetchEvents
                 }, null, 2));
@@ -250,7 +250,7 @@ jobs:
             return a.length ? a[Math.floor(a.length/2)] : null;
           };
           const readJson = async p => JSON.parse(await readFile(p, "utf8"));
-          const isWoff2 = url => /\\.woff2(?:[?#]|$)/i.test(url || "");
+          const isWoff2 = url => /\.woff2(?:[?#]|$)/i.test(url || "");
           for (const variant of ["A", "B"]) {
             for (let run = 1; run <= 3; run++) {
               const stem = `${variant}-${run}`;
@@ -292,7 +292,7 @@ jobs:
               const rawRequests = [...events.values()].filter(x => x.url);
               const rawFonts = rawRequests.filter(x => x.type === "Font" || isWoff2(x.url));
               const rawCss = rawRequests.filter(x => x.type === "Stylesheet");
-              const rawLocalCss = rawCss.filter(x => /local-fonts\\.css(?:[?#]|$)/i.test(x.url));
+              const rawLocalCss = rawCss.filter(x => /local-fonts\.css(?:[?#]|$)/i.test(x.url));
               const rawFontBlocked = rawFonts.filter(x => x.outcome === "failed" && x.failure?.blockedReason === "inspector");
               const rawFontFinished = rawFonts.filter(x => x.outcome === "finished");
               const rawCssInspectorBlocked = rawCss.filter(x => x.failure?.blockedReason === "inspector");
@@ -312,10 +312,10 @@ jobs:
               } else {
                 if (!diagFonts.length || diagBlocked.length !== diagFonts.length) failures.push(`${stem}: CDP Fetch did not block every font request (${diagBlocked.length}/${diagFonts.length})`);
                 if (diagBlocked.some(x => !(x.resourceType === "Font" || isWoff2(x.url)))) failures.push(`${stem}: CDP Fetch blocked a non-font, non-WOFF2 request`);
-                if ((d.fetchEvents || []).some(x => x.action === "blocked" && /\\.css(?:[?#]|$)/i.test(x.url))) failures.push(`${stem}: CDP Fetch blocked a CSS request`);
+                if ((d.fetchEvents || []).some(x => x.action === "blocked" && /\.css(?:[?#]|$)/i.test(x.url))) failures.push(`${stem}: CDP Fetch blocked a CSS request`);
               }
               const diagLocalCss = d.localFontCss || [];
-              if (diagLocalCss.length !== 1 || diagLocalCss.some(x => !x.status || x.status < 200 || x.status >= 400)) failures.push(`${stem}: diagnostic local-fonts.css did not return a successful HTTP response`);
+              if (diagLocalCss.length !== 1 || diagLocalCss.some(x => !x.status || x.status < 200 || x.status >= 400)) failures.push(`${stem}: diagnostic local-fonts.css did not return a successful HTTP response`);\n              if (variant === "B" && diagLocalCss.some(x => !(d.fetchEvents || []).some(e => e.url === x.url && e.action === "continued"))) failures.push(`${stem}: CDP Fetch did not explicitly continue local-fonts.css`);
               const a = report.audits || {};
               const num = id => a[id]?.numericValue ?? null;
               const detail = id => a[id]?.details?.items ?? [];
@@ -331,7 +331,7 @@ jobs:
                 lcpBreakdown: detail("lcp-breakdown-insight").length ? detail("lcp-breakdown-insight") : detail("lcp-phase-breakdown"),
                 lcpDiscovery: detail("lcp-discovery-insight"),
                 lighthouseRawFontRequests: rawFonts,
-                lighthouseRawLocalFontCss: rawLocalCss,
+                lighthouseRawLocalFontCss: rawLocalCss,\n                lighthouseRawStylesheetRequests: rawCss,
                 cdpFontRequests: diagFonts,
                 cdpBlockedFontRequests: diagBlocked,
                 cdpFetchEvents: d.fetchEvents,
@@ -377,7 +377,7 @@ jobs:
               allBFontsBlocked: rows.filter(r=>r.variant==="B").every(r=>r.lighthouseRawFontRequests.length > 0 && r.lighthouseRawFontRequests.every(x=>x.outcome==="failed" && x.failure?.blockedReason==="inspector")),
               zeroBFontTransfers: rows.filter(r=>r.variant==="B").every(r=>r.lighthouseRawFontRequests.every(x=>x.outcome!=="finished")),
               localFontCssAllSix: rows.every(r=>r.lighthouseRawLocalFontCss.length===1 && r.lighthouseRawLocalFontCss[0].outcome==="finished" && r.localFontCss.length===1 && r.localFontCss[0].status>=200 && r.localFontCss[0].status<400),
-              noBStylesheetBlocked: rows.filter(r=>r.variant==="B").every(r=>r.lighthouseRawFontRequests.length>0 && r.lighthouseRawFontRequests.every(x=>x.type!=="Stylesheet") && r.lighthouseRawFontRequests.every(x=>x.outcome==="failed" ? x.failure?.blockedReason==="inspector" : true)) 
+              noBStylesheetBlocked: rows.filter(r=>r.variant==="B").every(r=>r.lighthouseRawStylesheetRequests.every(x=>!(x.outcome==="failed" && x.failure?.blockedReason==="inspector"))) 
             }
           };
           const summary = [
