@@ -30,6 +30,9 @@ async function capture(label){
  const platformFonts={};const d=await cdp.send("DOM.getDocument");for(const pair of [[".hero-copy","heroCopy"],[".hero h1","h1"],[".hero-lead","heroLead"]]){const q=await cdp.send("DOM.querySelector",{nodeId:d.root.nodeId,selector:pair[0]});if(q.nodeId){try{platformFonts[pair[1]]=await cdp.send("CSS.getPlatformFontsForNode",{nodeId:q.nodeId})}catch(e){platformFonts[pair[1]]={error:String(e)}}}}
  const item={label:label,capturedAt:new Date().toISOString(),metrics:metrics,platformFonts:platformFonts};evidence.stages.push(item);
  await fs.writeFile(out+"/"+label+".json",JSON.stringify(item,null,2));await page.screenshot({path:out+"/"+label+".png"});
+ await fs.writeFile(out+"/network-events.json",JSON.stringify(evidence.network,null,2));
+ await fs.writeFile(out+"/browser-events.json",JSON.stringify({stages:evidence.stages.map(s=>({label:s.label,fontEvents:s.metrics.fontEvents,layoutShifts:s.metrics.layoutShifts})),console:evidence.console},null,2));
+ await fs.writeFile(out+"/all-evidence.json",JSON.stringify(evidence,null,2));
 }
 await capture("01-initial-html-domcontentloaded");
 await page.waitForLoadState("load");
@@ -41,9 +44,15 @@ for(const request of pausedFontRequests.splice(0)){
  await cdp.send("Fetch.continueRequest",{requestId:request.requestId});
 }
 
-await page.evaluate(()=>document.fonts.load('400 16px "IBM Plex Sans Arabic"'));
+await Promise.race([
+ page.evaluate(()=>document.fonts.load('400 16px "IBM Plex Sans Arabic"')),
+ new Promise((_,reject)=>setTimeout(()=>reject(new Error("Timed out waiting for IBM Plex Arabic 400 font load")),12000))
+]);
 await capture("03-after-ibm-400");
-await page.evaluate(()=>document.fonts.load('700 16px "IBM Plex Sans Arabic"'));
+await Promise.race([
+ page.evaluate(()=>document.fonts.load('700 16px "IBM Plex Sans Arabic"')),
+ new Promise((_,reject)=>setTimeout(()=>reject(new Error("Timed out waiting for IBM Plex Arabic 700 font load")),12000))
+]);
 await capture("04-after-ibm-700");
 await page.evaluate(()=>document.fonts.ready);
 await page.waitForTimeout(500);
