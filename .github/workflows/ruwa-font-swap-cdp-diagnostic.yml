@@ -1,0 +1,46 @@
+name: RUWA Read-only Font Swap CDP Diagnostic
+on:
+  push:
+    branches:
+      - diagnostic/ruwa-font-swap-cdp-readonly
+permissions:
+  contents: read
+concurrency:
+  group: ruwa-font-cdp-readonly
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: \${{ github.sha }}
+      - name: Assert exact protected base
+        run: |
+          test "$(git rev-parse HEAD^)" = "1b6c567f39d4465632b02d59d13cea5763d31150"
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm install --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Start local read-only server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/ruwa-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:4173/whitening-2026.html -o /dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/ruwa-http.log
+          exit 1
+      - name: Run browser CDP diagnostic only
+        run: node tests/ruwa-font-swap-cdp-diagnostic.mjs
+      - name: Upload complete evidence package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruwa-font-swap-cdp-evidence-\${{ github.run_id }}
+          path: artifacts/ruwa-font-swap-cdp/
+          if-no-files-found: error
+          retention-days: 14
