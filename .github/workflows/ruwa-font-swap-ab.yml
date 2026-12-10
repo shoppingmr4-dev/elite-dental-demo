@@ -1,0 +1,114 @@
+name: RUWA Permanent Font Swap CLS A-B
+
+on:
+  push:
+    branches:
+      - experiment/ruwa-permanent-font-metrics-fix
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruwa-font-metrics-ab-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  font-swap-ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout isolated experiment branch
+        uses: actions/checkout@v7
+        timeout-minutes: 3
+
+      - name: Verify immutable baseline and protected Hero image
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=1b6c567f39d4465632b02d59d13cea5763d31150
+          EXPECTED_HERO=170e1f3df855525aa96f75eface14dd0b7c1c674
+          test "$(git rev-parse HEAD^)" = "$BASE" || {
+            echo "The experiment commit must be directly based on the required baseline."
+            echo "HEAD^=$(git rev-parse HEAD^)"
+            exit 1
+          }
+          actual="$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)"
+          echo "Protected Hero blob: $actual"
+          test "$actual" = "$EXPECTED_HERO"
+          git diff --name-only "$BASE"...HEAD | tee /tmp/changed-files.txt
+          if grep -Ev '^(whitening-2026\.html|tests/ruwa-font-swap-ab\.mjs|\.github/workflows/ruwa-font-swap-ab\.yml)$' /tmp/changed-files.txt; then
+            echo "Unexpected file modified on experiment branch."
+            exit 1
+          fi
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+        timeout-minutes: 3
+
+      - name: Install existing Playwright dependency
+        run: npm install --no-fund
+        timeout-minutes: 5
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        timeout-minutes: 8
+
+      - name: Prepare immutable baseline and two local preview servers
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=1b6c567f39d4465632b02d59d13cea5763d31150
+          git fetch --no-tags --depth=1 origin "$BASE"
+          mkdir -p /tmp/ruwa-baseline
+          git archive "$BASE" | tar -x -C /tmp/ruwa-baseline
+          python3 -m http.server 4173 --directory /tmp/ruwa-baseline > /tmp/ruwa-baseline.log 2>&1 &
+          echo $! > /tmp/ruwa-baseline.pid
+          python3 -m http.server 4174 --directory "$GITHUB_WORKSPACE" > /tmp/ruwa-candidate.log 2>&1 &
+          echo $! > /tmp/ruwa-candidate.pid
+          for port in 4173 4174; do
+            ready=0
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent "http://127.0.0.1:$port/whitening-2026.html" -o /dev/null; then ready=1; break; fi
+              sleep 1
+            done
+            test "$ready" = 1 || { cat /tmp/ruwa-baseline.log /tmp/ruwa-candidate.log; exit 1; }
+          done
+
+      - name: Run six alternating cold-cache Chromium CDP comparisons per version
+        id: browser_ab
+        timeout-minutes: 15
+        env:
+          BASELINE_URL: http://127.0.0.1:4173/whitening-2026.html
+          CANDIDATE_URL: http://127.0.0.1:4174/whitening-2026.html
+          ARTIFACT_DIR: artifacts/font-swap-ab
+        run: node tests/ruwa-font-swap-ab.mjs
+
+      - name: Write exact run outcome and failure context
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## RUWA font-swap A/B diagnostic"
+            echo "- Run: $GITHUB_RUN_ID"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Browser comparison step outcome: ${{ steps.browser_ab.outcome }}"
+            echo "- Required base: 1b6c567f39d4465632b02d59d13cea5763d31150"
+            echo "- Hero image blob: $(git rev-parse HEAD:assets/ruwa-hero-90-768.webp 2>/dev/null || echo unavailable)"
+            echo "- No Lighthouse, merge, deployment, or production-branch modification."
+          } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p artifacts/font-swap-ab
+          printf 'run_id=%s\ncommit=%s\ncomparison_step=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "${{ steps.browser_ab.outcome }}" > artifacts/font-swap-ab/run-status.txt
+
+      - name: Upload complete raw evidence even after failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruwa-font-swap-ab-evidence-${{ github.run_id }}
+          path: artifacts/font-swap-ab/
+          if-no-files-found: warn
+          retention-days: 14
