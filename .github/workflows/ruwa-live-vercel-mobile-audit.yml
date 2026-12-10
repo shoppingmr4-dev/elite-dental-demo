@@ -43,7 +43,7 @@ jobs:
           TARGET_URL: https://ruwa-lighthouse-public-test-6q1twwf68-shoppingmr4-3920.vercel.app/whitening-2026.html
         run: |
           set -euo pipefail
-          mkdir -p artifacts/ruwa-font-ab/lighthouse
+          mkdir -p artifacts/ruwa-woff2-ab/lighthouse
           export CHROME_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
           test -x "$CHROME_PATH"
           npx lighthouse --version
@@ -51,9 +51,9 @@ jobs:
             for run in 1 2 3; do
               args=()
               if [ "$variant" = "B" ]; then
-                # CDP Network.setBlockedURLs accepts URL wildcard patterns, not regular expressions.
-                # The previous regex-style pattern did not match font URLs, so B still downloaded fonts.
-                args+=(--blocked-url-patterns='*assets/fonts*')
+                # Lighthouse's raw DevTools log must show only WOFF2 font requests blocked.
+                # The narrower wildcard must not match local-fonts.css or any other CSS.
+                args+=(--blocked-url-patterns='*.woff2*')
               fi
               echo "Starting variant $variant run $run"
               npx lighthouse "$TARGET_URL" \
@@ -68,7 +68,7 @@ jobs:
                 --screenEmulation.height=823 \
                 --screenEmulation.deviceScaleFactor=1.75 \
                 --output=json \
-                --output-path="artifacts/ruwa-font-ab/lighthouse/$variant-$run.json" \
+                --output-path="artifacts/ruwa-woff2-ab/lighthouse/$variant-$run.json" \
                 --save-assets \
                 --max-wait-for-fcp=30000 \
                 --max-wait-for-load=45000 \
@@ -77,17 +77,17 @@ jobs:
             done
           done
 
-      - name: Capture CDP request timings, headers, font blocking, and Hero image hashes
+      - name: Capture CDP Fetch evidence, CSS delivery, request timings, and Hero hashes
         env:
           TARGET_URL: https://ruwa-lighthouse-public-test-6q1twwf68-shoppingmr4-3920.vercel.app/whitening-2026.html
         run: |
-          mkdir -p artifacts/ruwa-font-ab/diagnostics
+          mkdir -p artifacts/ruwa-woff2-ab/diagnostics
           node --input-type=module <<'NODE'
           import { chromium } from "playwright";
           import { mkdir, writeFile } from "node:fs/promises";
           import { createHash } from "node:crypto";
           const target = process.env.TARGET_URL;
-          const out = "artifacts/ruwa-font-ab/diagnostics";
+          const out = "artifacts/ruwa-woff2-ab/diagnostics";
           await mkdir(out, { recursive: true });
           const browser = await chromium.launch({ headless: true });
           try {
@@ -111,39 +111,45 @@ jobs:
                 await cdp.send("Emulation.setDeviceMetricsOverride", {
                   width: 412, height: 823, deviceScaleFactor: 1.75, mobile: true
                 });
-                const paused = [];
+                const fetchEvents = [];
                 if (variant === "B") {
                   cdp.on("Fetch.requestPaused", async event => {
-                    paused.push({ url: event.request.url, resourceType: event.resourceType });
+                    const isFont = event.resourceType === "Font" || /\\.woff2(?:[?#]|$)/i.test(event.request.url);
+                    const record = {
+                      url: event.request.url, resourceType: event.resourceType,
+                      requestId: event.requestId, action: isFont ? "blocked" : "continued"
+                    };
+                    fetchEvents.push(record);
                     try {
-                      await cdp.send("Fetch.failRequest", {
-                        requestId: event.requestId, errorReason: "BlockedByClient"
-                      });
-                    } catch {}
+                      if (isFont) {
+                        await cdp.send("Fetch.failRequest", {
+                          requestId: event.requestId, errorReason: "BlockedByClient"
+                        });
+                      } else {
+                        await cdp.send("Fetch.continueRequest", { requestId: event.requestId });
+                      }
+                    } catch (error) {
+                      record.protocolError = String(error);
+                    }
                   });
                   await cdp.send("Fetch.enable", {
-                    patterns: [{ urlPattern: "*", resourceStage: "Request" }]
-                  });
-                  // Fetch interception is filtered by the protocol's resource type in the handler below.
-                  // Non-font requests are continued; only Font requests are failed.
-                  cdp.removeAllListeners("Fetch.requestPaused");
-                  cdp.on("Fetch.requestPaused", async event => {
-                    if (event.resourceType === "Font") {
-                      paused.push({ url: event.request.url, resourceType: event.resourceType });
-                      try { await cdp.send("Fetch.failRequest", { requestId: event.requestId, errorReason: "BlockedByClient" }); } catch {}
-                    } else {
-                      try { await cdp.send("Fetch.continueRequest", { requestId: event.requestId }); } catch {}
-                    }
+                    patterns: [{ urlPattern: "*", requestStage: "Request" }]
                   });
                 }
                 const requests = new Map();
                 const hero = [];
                 const fonts = [];
+                const stylesheets = [];
                 cdp.on("Network.requestWillBeSent", e => {
-                  const item = { url: e.request.url, requestId: e.requestId, type: e.type, startTimestamp: e.timestamp, wallTime: e.wallTime, priority: e.request.initialPriority ?? null };
+                  const item = {
+                    url: e.request.url, requestId: e.requestId, type: e.type,
+                    startTimestamp: e.timestamp, wallTime: e.wallTime,
+                    priority: e.request.initialPriority ?? null
+                  };
                   requests.set(e.requestId, item);
-                  if (/ruwa-hero-90-768\.webp/.test(e.request.url)) hero.push(item);
+                  if (/ruwa-hero-90-768\\.webp/.test(e.request.url)) hero.push(item);
                   if (e.type === "Font") fonts.push(item);
+                  if (e.type === "Stylesheet") stylesheets.push(item);
                 });
                 cdp.on("Network.responseReceived", e => {
                   const item = requests.get(e.requestId);
@@ -159,11 +165,17 @@ jobs:
                 });
                 cdp.on("Network.loadingFinished", e => {
                   const item = requests.get(e.requestId);
-                  if (item) { item.finishTimestamp = e.timestamp; item.encodedDataLength = e.encodedDataLength; }
+                  if (item) {
+                    item.finishTimestamp = e.timestamp;
+                    item.encodedDataLength = e.encodedDataLength;
+                    item.outcome = "finished";
+                  }
                 });
                 cdp.on("Network.loadingFailed", e => {
                   const item = requests.get(e.requestId);
-                  if (item) item.loadingFailure = { errorText: e.errorText, canceled: e.canceled };
+                  if (item) item.loadingFailure = {
+                    errorText: e.errorText, canceled: e.canceled, blockedReason: e.blockedReason
+                  };
                 });
                 const response = await page.goto(target, { waitUntil: "load", timeout: 90000 });
                 if (!response || !response.ok()) throw new Error("HTTP failure " + variant + run);
@@ -194,39 +206,116 @@ jobs:
                   title: document.title,
                   hero: (() => {
                     const img = document.querySelector(".hero-portrait");
-                    return img ? { src: img.src, currentSrc: img.currentSrc, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, fetchPriority: img.fetchPriority, loading: img.loading } : null;
+                    return img ? {
+                      src: img.src, currentSrc: img.currentSrc,
+                      naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight,
+                      fetchPriority: img.fetchPriority, loading: img.loading
+                    } : null;
                   })(),
                   fontsStatus: document.fonts.status,
-                  fontFaces: [...document.fonts].map(f => ({ family: f.family, weight: f.weight, status: f.status }))
+                  fontFaces: [...document.fonts].map(f => ({
+                    family: f.family, weight: f.weight, status: f.status
+                  }))
                 }));
                 await writeFile(`${out}/${variant}-${run}.json`, JSON.stringify({
                   variant, run, target, httpStatus: response.status(),
                   cacheDisabled: true,
-                  network: { rttMs: 150, downloadKbps: 1638.4, uploadKbps: 768, cpuSlowdown: 4, viewport: "412x823", dpr: 1.75 },
+                  network: {
+                    rttMs: 150, downloadKbps: 1638.4, uploadKbps: 768,
+                    cpuSlowdown: 4, viewport: "412x823", dpr: 1.75
+                  },
                   page: pageData, heroResponse, heroSha256: heroHash,
-                  heroRequests: hero, fontRequests: fonts, blockedFontRequests: paused
+                  heroRequests: hero, fontRequests: fonts, stylesheetRequests: stylesheets,
+                  localFontCss: stylesheets.filter(x => /local-fonts\\.css(?:[?#]|$)/i.test(x.url)),
+                  blockedFontRequests: fetchEvents.filter(x => x.action === "blocked"),
+                  fetchEvents
                 }, null, 2));
                 await context.close();
-                console.log(`Saved CDP evidence ${variant}-${run}`);
+                console.log(`Saved CDP Fetch evidence ${variant}-${run}`);
               }
             }
           } finally { await browser.close(); }
           NODE
 
-      - name: Build six-run comparison and medians
+      - name: Build six-run comparison, raw-log validation, and medians
         run: |
           node --input-type=module <<'NODE'
-          import { readFile, writeFile } from "node:fs/promises";
-          const root = "artifacts/ruwa-font-ab";
+          import { readFile, writeFile, readdir } from "node:fs/promises";
+          import { join } from "node:path";
+          const root = "artifacts/ruwa-woff2-ab";
           const rows = [];
+          const failures = [];
           const median = xs => {
             const a = xs.filter(x => Number.isFinite(x)).sort((x,y)=>x-y);
             return a.length ? a[Math.floor(a.length/2)] : null;
           };
+          const readJson = async p => JSON.parse(await readFile(p, "utf8"));
+          const isWoff2 = url => /\\.woff2(?:[?#]|$)/i.test(url || "");
           for (const variant of ["A", "B"]) {
             for (let run = 1; run <= 3; run++) {
-              const report = JSON.parse(await readFile(`${root}/lighthouse/${variant}-${run}.json`, "utf8"));
-              const d = JSON.parse(await readFile(`${root}/diagnostics/${variant}-${run}.json`, "utf8"));
+              const stem = `${variant}-${run}`;
+              const reportPath = join(root, "lighthouse", `${stem}.json`);
+              const diagPath = join(root, "diagnostics", `${stem}.json`);
+              const report = await readJson(reportPath);
+              const d = await readJson(diagPath);
+              const rawCandidates = (await readdir(join(root, "lighthouse"))).filter(n => n.startsWith(stem + "-") && n.endsWith(".devtoolslog.json"));
+              if (rawCandidates.length !== 1) failures.push(`${stem}: expected exactly one raw Lighthouse DevTools log; found ${rawCandidates.length}`);
+              const raw = rawCandidates.length === 1 ? await readJson(join(root, "lighthouse", rawCandidates[0])) : [];
+              const events = new Map();
+              for (const e of raw) {
+                const p = e.params || {};
+                if (!p.requestId) continue;
+                const item = events.get(p.requestId) || { requestId: p.requestId };
+                if (e.method === "Network.requestWillBeSent") {
+                  item.url = p.request?.url; item.type = p.type;
+                  item.startTimestamp = p.timestamp;
+                  item.priority = p.request?.initialPriority ?? null;
+                } else if (e.method === "Network.responseReceived") {
+                  item.url ||= p.response?.url; item.type ||= p.type;
+                  item.responseTimestamp = p.timestamp;
+                  item.status = p.response?.status;
+                  item.protocol = p.response?.protocol;
+                  item.responseHeaders = p.response?.headers;
+                } else if (e.method === "Network.loadingFinished") {
+                  item.finishTimestamp = p.timestamp;
+                  item.encodedDataLength = p.encodedDataLength;
+                  item.outcome = "finished";
+                } else if (e.method === "Network.loadingFailed") {
+                  item.failure = {
+                    errorText: p.errorText, blockedReason: p.blockedReason,
+                    canceled: p.canceled, type: p.type
+                  };
+                  item.outcome = "failed";
+                }
+                events.set(p.requestId, item);
+              }
+              const rawRequests = [...events.values()].filter(x => x.url);
+              const rawFonts = rawRequests.filter(x => x.type === "Font" || isWoff2(x.url));
+              const rawCss = rawRequests.filter(x => x.type === "Stylesheet");
+              const rawLocalCss = rawCss.filter(x => /local-fonts\\.css(?:[?#]|$)/i.test(x.url));
+              const rawFontBlocked = rawFonts.filter(x => x.outcome === "failed" && x.failure?.blockedReason === "inspector");
+              const rawFontFinished = rawFonts.filter(x => x.outcome === "finished");
+              const rawCssInspectorBlocked = rawCss.filter(x => x.failure?.blockedReason === "inspector");
+              if (variant === "A") {
+                if (!rawFonts.length || rawFontFinished.length !== rawFonts.length) failures.push(`${stem}: Lighthouse raw log does not show every font request completed successfully (${rawFontFinished.length}/${rawFonts.length})`);
+              } else {
+                if (!rawFonts.length || rawFontBlocked.length !== rawFonts.length) failures.push(`${stem}: Lighthouse raw log does not show every font request explicitly blocked (${rawFontBlocked.length}/${rawFonts.length})`);
+                if (rawFontFinished.length !== 0) failures.push(`${stem}: Lighthouse raw log shows ${rawFontFinished.length} successful font transfers in B`);
+                if (rawCssInspectorBlocked.length) failures.push(`${stem}: Lighthouse raw log shows CSS blocked by Inspector: ${rawCssInspectorBlocked.map(x=>x.url).join(", ")}`);
+              }
+              if (rawLocalCss.length !== 1 || rawLocalCss.some(x => x.outcome !== "finished")) failures.push(`${stem}: local-fonts.css did not finish successfully in raw Lighthouse evidence`);
+              const diagFonts = d.fontRequests || [];
+              const diagBlocked = d.blockedFontRequests || [];
+              if (variant === "A") {
+                const done = diagFonts.filter(x => x.outcome === "finished");
+                if (!diagFonts.length || done.length !== diagFonts.length) failures.push(`${stem}: CDP diagnostic A font completion mismatch (${done.length}/${diagFonts.length})`);
+              } else {
+                if (!diagFonts.length || diagBlocked.length !== diagFonts.length) failures.push(`${stem}: CDP Fetch did not block every font request (${diagBlocked.length}/${diagFonts.length})`);
+                if (diagBlocked.some(x => !(x.resourceType === "Font" || isWoff2(x.url)))) failures.push(`${stem}: CDP Fetch blocked a non-font, non-WOFF2 request`);
+                if ((d.fetchEvents || []).some(x => x.action === "blocked" && /\\.css(?:[?#]|$)/i.test(x.url))) failures.push(`${stem}: CDP Fetch blocked a CSS request`);
+              }
+              const diagLocalCss = d.localFontCss || [];
+              if (diagLocalCss.length !== 1 || diagLocalCss.some(x => !x.status || x.status < 200 || x.status >= 400)) failures.push(`${stem}: diagnostic local-fonts.css did not return a successful HTTP response`);
               const a = report.audits || {};
               const num = id => a[id]?.numericValue ?? null;
               const detail = id => a[id]?.details?.items ?? [];
@@ -241,9 +330,14 @@ jobs:
                 lcpElement: detail("largest-contentful-paint-element"),
                 lcpBreakdown: detail("lcp-breakdown-insight").length ? detail("lcp-breakdown-insight") : detail("lcp-phase-breakdown"),
                 lcpDiscovery: detail("lcp-discovery-insight"),
+                lighthouseRawFontRequests: rawFonts,
+                lighthouseRawLocalFontCss: rawLocalCss,
+                cdpFontRequests: diagFonts,
+                cdpBlockedFontRequests: diagBlocked,
+                cdpFetchEvents: d.fetchEvents,
+                localFontCss: diagLocalCss,
                 heroRequests: d.heroRequests,
-                fontRequests: d.fontRequests,
-                blockedFontRequests: d.blockedFontRequests,
+                heroResponse: d.heroResponse,
                 heroSha256: d.heroSha256,
                 heroUrl: d.page?.hero?.currentSrc,
                 lighthouseVersion: report.lighthouseVersion,
@@ -251,52 +345,95 @@ jobs:
               });
             }
           }
+          const heroUrls = [...new Set(rows.map(r => r.heroUrl))];
+          const heroHashes = [...new Set(rows.map(r => r.heroSha256))];
+          const heroBytes = [...new Set(rows.map(r => r.heroResponse?.byteLength))];
+          if (rows.length !== 6) failures.push(`Expected six runs; found ${rows.length}`);
+          if (heroUrls.length !== 1 || !heroUrls[0]) failures.push("Hero currentSrc is not identical across all six runs");
+          if (heroHashes.length !== 1 || !heroHashes[0]) failures.push("Hero SHA-256 is not identical across all six runs");
+          if (heroBytes.length !== 1 || heroBytes[0] !== 23890) failures.push(`Hero response byte lengths must all equal 23890; observed: ${heroBytes.join(", ")}`);
           const metrics = ["performance","lcpMs","fcpMs","tbtMs","cls","speedIndexMs"];
           const medians = {};
-          for (const v of ["A","B"]) {
-            medians[v] = Object.fromEntries(metrics.map(k => [k, median(rows.filter(r=>r.variant===v).map(r=>r[k]))]));
-          }
+          for (const v of ["A","B"]) medians[v] = Object.fromEntries(metrics.map(k => [k, median(rows.filter(r=>r.variant===v).map(r=>r[k]))]));
           const fmt = (k,v) => v == null ? "N/A" : k==="performance" ? v.toFixed(1) : k==="cls" ? v.toFixed(4) : v.toFixed(1)+" ms";
           const table = [
             "| Metric | A1 | A2 | A3 | A median | B1 | B2 | B3 | B median |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
             ...metrics.map(k => {
-              const vals = ["A","B"].map(v => rows.filter(r=>r.variant===v).map(r=>r[k]));
-              return "| "+k+" | "+vals[0].map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.A[k])+" | "+vals[1].map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.B[k])+" |";
+              const av = rows.filter(r=>r.variant==="A").map(r=>r[k]);
+              const bv = rows.filter(r=>r.variant==="B").map(r=>r[k]);
+              return "| "+k+" | "+av.map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.A[k])+" | "+bv.map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.B[k])+" |";
             })
-          ].join("\n");
+          ].join("\\n");
+          const validation = {
+            valid: failures.length === 0,
+            failures,
+            gates: {
+              sixRuns: rows.length === 6,
+              heroUrl: heroUrls.length === 1,
+              heroBytes: heroBytes.length === 1 && heroBytes[0] === 23890,
+              heroSha256: heroHashes.length === 1,
+              allAFontsFinished: rows.filter(r=>r.variant==="A").every(r=>r.lighthouseRawFontRequests.length > 0 && r.lighthouseRawFontRequests.every(x=>x.outcome==="finished")),
+              allBFontsBlocked: rows.filter(r=>r.variant==="B").every(r=>r.lighthouseRawFontRequests.length > 0 && r.lighthouseRawFontRequests.every(x=>x.outcome==="failed" && x.failure?.blockedReason==="inspector")),
+              zeroBFontTransfers: rows.filter(r=>r.variant==="B").every(r=>r.lighthouseRawFontRequests.every(x=>x.outcome!=="finished")),
+              localFontCssAllSix: rows.every(r=>r.lighthouseRawLocalFontCss.length===1 && r.lighthouseRawLocalFontCss[0].outcome==="finished" && r.localFontCss.length===1 && r.localFontCss[0].status>=200 && r.localFontCss[0].status<400),
+              noBStylesheetBlocked: rows.filter(r=>r.variant==="B").every(r=>r.lighthouseRawFontRequests.length>0 && r.lighthouseRawFontRequests.every(x=>x.type!=="Stylesheet") && r.lighthouseRawFontRequests.every(x=>x.outcome==="failed" ? x.failure?.blockedReason==="inspector" : true)) 
+            }
+          };
           const summary = [
-            "# RUWA — Controlled Font Contention A/B Audit",
+            "# RUWA — WOFF2-only Font Contention A/B Audit",
             "",
             "Target: https://ruwa-lighthouse-public-test-6q1twwf68-shoppingmr4-3920.vercel.app/whitening-2026.html",
-            "A = all resources enabled; B = font requests blocked in Lighthouse through Chrome DevTools Protocol URL wildcard patterns and in diagnostics through CDP Fetch interception.",
-            "CDP Network.setBlockedURLs patterns are URL wildcards, not regular expressions. B blocks the shared font directory with *assets/fonts*. The raw Lighthouse DevTools logs showed that extension-based patterns did not match every captured font URL.",
-            "Configuration: mobile 412×823, DPR 1.75, 4× CPU, 150 ms RTT, 1,638.4 Kbps download, 768 Kbps upload; fresh Lighthouse Chrome process per run; browser cache disabled for CDP diagnostics.",
+            "A = normal baseline. B = Lighthouse blocks the narrow *.woff2* URL pattern; independent CDP Fetch diagnostics block only requests with resourceType Font or a .woff2 URL. CSS is explicitly continued by the Fetch handler.",
+            "Configuration: mobile 412×823, DPR 1.75, 4× CPU, 150 ms RTT, 1,638.4 Kbps download, 768 Kbps upload; independent Lighthouse processes; CDP browser cache disabled.",
+            "",
+            "## Validation",
+            "",
+            `Overall valid: ${validation.valid}`,
+            ...Object.entries(validation.gates).map(([k,v])=>`- ${k}: ${v}`),
+            ...(failures.length ? ["", "### Exact failures", ...failures.map(x=>"- "+x)] : []),
             "",
             "## Six Lighthouse runs and medians",
             "",
             table,
             "",
-            "## Request-level evidence",
+            "## Per-run raw evidence",
+            ...rows.map(r => `### ${r.variant}${r.run}
+          - Hero URL: ${r.heroUrl}
+          - Hero response bytes: ${r.heroResponse?.byteLength}
+          - Hero SHA-256: ${r.heroSha256}
+          - Lighthouse raw font requests: ${r.lighthouseRawFontRequests.length}; finished: ${r.lighthouseRawFontRequests.filter(x=>x.outcome==="finished").length}; explicitly blocked: ${r.lighthouseRawFontRequests.filter(x=>x.outcome==="failed"&&x.failure?.blockedReason==="inspector").length}
+          - Lighthouse local-fonts.css: ${JSON.stringify(r.lighthouseRawLocalFontCss)}
+          - CDP Font requests: ${r.cdpFontRequests.length}; blocked by Fetch: ${r.cdpBlockedFontRequests.length}
+          - LCP breakdown: ${JSON.stringify(r.lcpBreakdown)}
+          - Raw request records: ${JSON.stringify(r.lighthouseRawFontRequests)}
+          `),
             "",
-            ...rows.map(r => `### ${r.variant}${r.run}\n- Hero URL: ${r.heroUrl}\n- Hero SHA-256: ${r.heroSha256}\n- Hero request: ${JSON.stringify(r.heroRequests)}\n- Font requests observed: ${r.fontRequests.length}\n- Font requests blocked: ${r.blockedFontRequests.length}\n- LCP phase payload: ${JSON.stringify(r.lcpBreakdown)}\n`),
-            "## Interpretation guardrails",
-            "- Compare A and B medians, but also inspect run-to-run spread and each individual result.",
-            "- A repeatable improvement in Hero request start/transfer and LCP supports font-network contention; a Lighthouse score change alone does not prove it.",
-            "- Verify the Hero URL and SHA-256 match across all six diagnostics. If they do not, treat the comparison as invalid.",
-            "- CDP diagnostics include request timestamps, priority, response headers, protocol, completion timing, encoded bytes, and font scheduling. Raw JSON is retained.",
-            "- No website source or asset files are modified by this workflow.",
-            "- This audit does not measure representative INP interactions."
-          ].join("\n");
+            "Raw Lighthouse .devtoolslog.json files and CDP Fetch event JSON files are included in this artifact."
+          ].join("\\n");
           await writeFile(root + "/comparison-summary.md", summary);
-          await writeFile(root + "/all-six-runs.json", JSON.stringify({ rows, medians }, null, 2));
+          await writeFile(root + "/all-six-runs.json", JSON.stringify({ rows, medians, validation }, null, 2));
+          await writeFile(root + "/validation.json", JSON.stringify(validation, null, 2));
           console.log(summary);
           NODE
 
       - name: Upload all six reports and raw CDP evidence
         uses: actions/upload-artifact@v4
         with:
-          name: ruwa-font-contention-ab-six-runs
-          path: artifacts/ruwa-font-ab/
+          name: ruwa-woff2-only-ab-six-runs
+          path: artifacts/ruwa-woff2-ab/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Enforce evidence validation gates after artifact upload
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const v = JSON.parse(await readFile('artifacts/ruwa-woff2-ab/validation.json', 'utf8'));
+          if (!v.valid) {
+            console.error('INVALID A/B EVIDENCE:', v.failures);
+            process.exit(1);
+          }
+          console.log('All WOFF2-only validation gates passed.');
+          NODE
