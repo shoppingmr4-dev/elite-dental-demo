@@ -23,6 +23,8 @@ async function runOne(version, index) {
   cdp.on("Network.loadingFailed", e => net.push({type:"failed",time:e.timestamp,requestId:e.requestId,errorText:e.errorText}));
   cdp.on("Network.loadingFinished", e => net.push({type:"finished",time:e.timestamp,requestId:e.requestId,encodedDataLength:e.encodedDataLength}));
   await cdp.send("Network.enable");
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
   await cdp.send("Network.setCacheDisabled", {cacheDisabled:true});
   await cdp.send("Network.emulateNetworkConditions", {offline:false, latency:150, downloadThroughput:200*1024, uploadThroughput:96*1024, connectionType:"cellular3g"});
   await cdp.send("Emulation.setCPUThrottlingRate", {rate:4});
@@ -35,6 +37,8 @@ async function runOne(version, index) {
   await page.addInitScript(() => {
     window.__fontEvents=[];
     window.__layoutShifts=[];
+    window.__lcpEntries=[];
+    new PerformanceObserver(list=>{for(const e of list.getEntries())window.__lcpEntries.push({startTime:e.startTime,size:e.size,element:e.element?.tagName||null,id:e.element?.id||null,className:e.element?.className||null})}).observe({type:"largest-contentful-paint",buffered:true});
     document.addEventListener("DOMContentLoaded",()=>{});
     if(document.fonts){
       document.fonts.addEventListener("loading",e=>window.__fontEvents.push({type:"loading",time:performance.now(),faces:[...e.fontfaces].map(f=>({family:f.family,weight:f.weight,status:f.status}))}));
@@ -65,7 +69,7 @@ async function runOne(version, index) {
     }
     const browserMetrics=await page.evaluate(()=>({readyState:document.readyState,fontStatus:document.fonts.status,
       fontFaces:[...document.fonts].map(f=>({family:f.family,weight:f.weight,status:f.status})),
-      fontEvents:window.__fontEvents,layoutShifts:window.__layoutShifts,
+      fontEvents:window.__fontEvents,layoutShifts:window.__layoutShifts,lcpEntries:window.__lcpEntries,
       paint:Object.fromEntries(["first-contentful-paint","largest-contentful-paint"].map(n=>[n,performance.getEntriesByName(n).map(e=>({startTime:e.startTime,duration:e.duration,size:e.size,element:e.element?.tagName||null}))]))}));
     await fs.writeFile(path.join(out,tag+"-"+stage+".json"),JSON.stringify({version,index,stage,time:Date.now(),dom,platformFonts,browserMetrics},null,2));
     const shot=await cdp.send("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
@@ -74,12 +78,13 @@ async function runOne(version, index) {
   }
   const fallback=await snapshot("fallback-held");
   if(paused.length===0) throw new Error("IBM Plex font requests were not intercepted; fallback stage is invalid.");
+  const heldFontRequestCount=paused.length;
   for(const req of paused.splice(0)) await cdp.send("Fetch.continueRequest",{requestId:req.requestId});
   await page.evaluate(()=>document.fonts.ready);
   await page.waitForTimeout(1200);
   const settled=await snapshot("settled");
   await fs.writeFile(path.join(out,tag+"-network.json"),JSON.stringify(net,null,2));
-  const item={version,index,pausedFontRequests:paused.length,fallback,settled,networkEvents:net.length};
+  const item={version,index,heldFontRequestCount,fallback,settled,networkEvents:net.length};
   results.push(item);
   await context.close();
   return item;
