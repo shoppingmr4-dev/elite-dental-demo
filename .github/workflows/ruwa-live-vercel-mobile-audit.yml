@@ -1,0 +1,291 @@
+name: RUWA Live Vercel Mobile Performance Audit
+
+on:
+  push:
+    branches:
+      - audit/ruwa-live-vercel-mobile-audit
+    paths:
+      - ".github/workflows/ruwa-live-vercel-mobile-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruwa-live-vercel-mobile-audit
+  cancel-in-progress: false
+
+jobs:
+  live-vercel-mobile-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout isolated audit branch
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install audit tools without changing repository manifests
+        run: npm install --no-save --package-lock=false lighthouse@13.6.0 playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify live Vercel Preview URL
+        env:
+          TARGET_URL: https://ruwa-pr9-preview-ov74rwwj9-shoppingmr4-3920.vercel.app/whitening-2026.html
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --output /tmp/ruwa-preview.html \
+            --write-out 'HTTP %{http_code}\nFinal URL: %{url_effective}\nTTFB: %{time_starttransfer}s\nTotal: %{time_total}s\n' "$TARGET_URL"
+          grep -q 'RUWA' /tmp/ruwa-preview.html
+      - name: Run three cold-cache Lighthouse mobile audits against Vercel
+        env:
+          TARGET_URL: https://ruwa-pr9-preview-ov74rwwj9-shoppingmr4-3920.vercel.app/whitening-2026.html
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/ruwa-live-vercel/lighthouse
+          export CHROME_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          test -x "$CHROME_PATH"
+          npx lighthouse --version
+          for run in 1 2 3; do
+            npx lighthouse "$TARGET_URL" \
+              --form-factor=mobile \
+              --throttling-method=devtools \
+              --throttling.rttMs=150 \
+              --throttling.throughputKbps=1638.4 \
+              --throttling.uploadThroughputKbps=768 \
+              --throttling.cpuSlowdownMultiplier=4 \
+              --screenEmulation.mobile=true \
+              --screenEmulation.width=412 \
+              --screenEmulation.height=823 \
+              --screenEmulation.deviceScaleFactor=1.75 \
+              --output=json \
+              --output-path="artifacts/ruwa-live-vercel/lighthouse/mobile-$run.json" \
+              --save-assets \
+              --max-wait-for-fcp=30000 \
+              --max-wait-for-load=45000 \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --quiet
+          done
+      - name: Capture three Chrome traces and live resource diagnostics
+        env:
+          TARGET_URL: https://ruwa-pr9-preview-ov74rwwj9-shoppingmr4-3920.vercel.app/whitening-2026.html
+        run: |
+          mkdir -p artifacts/ruwa-live-vercel/traces
+          node --input-type=module <<'NODE'
+          import { chromium } from "playwright";
+          import { mkdir, writeFile } from "node:fs/promises";
+          const target = process.env.TARGET_URL;
+          const out = "artifacts/ruwa-live-vercel/traces";
+          await mkdir(out, { recursive: true });
+          const browser = await chromium.launch({ headless: true });
+          try {
+            for (let run = 1; run <= 3; run++) {
+              const context = await browser.newContext({
+                viewport: { width: 412, height: 823 },
+                deviceScaleFactor: 1.75, isMobile: true, hasTouch: true
+              });
+              const page = await context.newPage();
+              const cdp = await context.newCDPSession(page);
+              await cdp.send("Network.enable");
+              await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+              await cdp.send("Network.emulateNetworkConditions", {
+                offline: false, latency: 150,
+                downloadThroughput: 1638.4 * 1024 / 8,
+                uploadThroughput: 768 * 1024 / 8,
+                connectionType: "cellular3g"
+              });
+              await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+              await cdp.send("Emulation.setDeviceMetricsOverride", {
+                width: 412, height: 823, deviceScaleFactor: 1.75, mobile: true
+              });
+              await page.addInitScript(() => {
+                window.__ruwaLcp = [];
+                const selectorFor = element => {
+                  if (!element) return null;
+                  const parts = [];
+                  for (let node = element; node && node.nodeType === 1 && parts.length < 6; node = node.parentElement) {
+                    let part = node.tagName.toLowerCase();
+                    if (node.id) { part += "#" + node.id; parts.unshift(part); break; }
+                    if (typeof node.className === "string" && node.className.trim()) {
+                      part += "." + node.className.trim().split(/\s+/).slice(0, 3).join(".");
+                    }
+                    parts.unshift(part);
+                  }
+                  return parts.join(" > ");
+                };
+                try {
+                  new PerformanceObserver(list => {
+                    for (const entry of list.getEntries()) {
+                      const el = entry.element;
+                      window.__ruwaLcp.push({
+                        startTime: entry.startTime, renderTime: entry.renderTime,
+                        loadTime: entry.loadTime, size: entry.size,
+                        url: entry.url || (el?.currentSrc || el?.src || ""),
+                        tag: el?.tagName || "",
+                        className: typeof el?.className === "string" ? el.className : "",
+                        selector: selectorFor(el)
+                      });
+                    }
+                  }).observe({ type: "largest-contentful-paint", buffered: true });
+                } catch (error) { window.__ruwaLcpError = String(error); }
+              });
+              const traceEvents = [];
+              cdp.on("Tracing.dataCollected", event => traceEvents.push(...event.value));
+              const traceComplete = new Promise(resolve => cdp.once("Tracing.tracingComplete", resolve));
+              await cdp.send("Tracing.start", {
+                transferMode: "ReportEvents",
+                categories: "devtools.timeline,v8.execute,blink.user_timing,loading,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.frame"
+              });
+              const response = await page.goto(target, { waitUntil: "load", timeout: 90000 });
+              if (!response || !response.ok()) throw new Error("Vercel HTTP failure on trace " + run);
+              await page.waitForTimeout(3000);
+              const diagnostics = await page.evaluate(() => {
+                const hero = document.querySelector(".hero-portrait");
+                return {
+                  title: document.title, documentUrl: location.href,
+                  lcp: window.__ruwaLcp?.at(-1) ?? null,
+                  lcpObserverError: window.__ruwaLcpError ?? null,
+                  fcpMs: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null,
+                  hero: hero ? {
+                    src: hero.src, currentSrc: hero.currentSrc, loading: hero.loading,
+                    fetchPriority: hero.fetchPriority, naturalWidth: hero.naturalWidth,
+                    naturalHeight: hero.naturalHeight
+                  } : null,
+                  fonts: {
+                    status: document.fonts.status,
+                    faces: [...document.fonts].map(face => ({
+                      family: face.family, weight: face.weight, style: face.style, status: face.status
+                    }))
+                  },
+                  resources: performance.getEntriesByType("resource").map(entry => ({
+                    name: entry.name, initiatorType: entry.initiatorType,
+                    startTime: entry.startTime, duration: entry.duration,
+                    transferSize: entry.transferSize, encodedBodySize: entry.encodedBodySize,
+                    decodedBodySize: entry.decodedBodySize, responseEnd: entry.responseEnd
+                  }))
+                };
+              });
+              await cdp.send("Tracing.end");
+              await traceComplete;
+              await writeFile(out + "/chrome-trace-" + run + ".json", JSON.stringify({ traceEvents }));
+              await writeFile(out + "/diagnostics-" + run + ".json", JSON.stringify({
+                run, target, httpStatus: response.status(), finalUrl: response.url(),
+                cacheDisabled: true,
+                network: { rttMs: 150, downloadKbps: 1638.4, uploadKbps: 768, cpuSlowdown: 4 },
+                ...diagnostics
+              }, null, 2));
+              await context.close();
+              console.log("Saved Chrome trace and diagnostics for run " + run);
+            }
+          } finally { await browser.close(); }
+          NODE
+      - name: Calculate medians and create Markdown summary
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile, appendFile } from "node:fs/promises";
+          const dir = "artifacts/ruwa-live-vercel";
+          const runs = [];
+          const auditIds = [
+            "render-blocking-resources", "font-display", "uses-rel-preload",
+            "unused-css-rules", "mainthread-work-breakdown", "bootup-time",
+            "long-tasks", "network-requests", "resource-summary",
+            "lcp-discovery-insight", "lcp-breakdown-insight",
+            "largest-contentful-paint-element"
+          ];
+          for (let run = 1; run <= 3; run++) {
+            const report = JSON.parse(await readFile(dir + "/lighthouse/mobile-" + run + ".json", "utf8"));
+            const audits = report.audits || {};
+            const metric = id => audits[id]?.numericValue ?? null;
+            const items = id => audits[id]?.details?.items ?? [];
+            runs.push({
+              run,
+              performance: report.categories?.performance?.score == null ? null : report.categories.performance.score * 100,
+              lcpMs: metric("largest-contentful-paint"),
+              fcpMs: metric("first-contentful-paint"),
+              tbtMs: metric("total-blocking-time"),
+              cls: metric("cumulative-layout-shift"),
+              speedIndexMs: metric("speed-index"),
+              inpMs: metric("interaction-to-next-paint"),
+              lcpElement: items("largest-contentful-paint-element"),
+              lcpDiscovery: items("lcp-discovery-insight"),
+              lcpBreakdown: items("lcp-breakdown-insight").length ? items("lcp-breakdown-insight") : items("lcp-phase-breakdown"),
+              auditEvidence: Object.fromEntries(auditIds.map(id => [id, audits[id] ? {
+                score: audits[id].score, displayValue: audits[id].displayValue,
+                explanation: audits[id].explanation, details: audits[id].details
+              } : null])),
+              lighthouseVersion: report.lighthouseVersion,
+              finalDisplayedUrl: report.finalDisplayedUrl,
+              fetchTime: report.fetchTime,
+              throttling: report.configSettings?.throttling,
+              formFactor: report.configSettings?.formFactor
+            });
+          }
+          const median = values => {
+            const valid = values.filter(v => typeof v === "number" && Number.isFinite(v)).sort((a,b)=>a-b);
+            return valid.length ? valid[Math.floor(valid.length / 2)] : null;
+          };
+          const keys = ["performance", "lcpMs", "fcpMs", "tbtMs", "cls", "speedIndexMs", "inpMs"];
+          const medians = Object.fromEntries(keys.map(key => [key, median(runs.map(run => run[key]))]));
+          const fmt = (key, value) => value == null ? "N/A" :
+            key === "performance" ? value.toFixed(1) + "/100" :
+            key === "cls" ? value.toFixed(4) : value.toFixed(1) + " ms";
+          const table = [
+            "| Metric | Run 1 | Run 2 | Run 3 | Median |",
+            "|---|---:|---:|---:|---:|",
+            ...keys.map(key => "| " + key + " | " + fmt(key,runs[0][key]) + " | " +
+              fmt(key,runs[1][key]) + " | " + fmt(key,runs[2][key]) + " | " + fmt(key,medians[key]) + " |")
+          ].join("\n");
+          const diagnostics = [];
+          for (let run = 1; run <= 3; run++) {
+            diagnostics.push(JSON.parse(await readFile(dir + "/traces/diagnostics-" + run + ".json", "utf8")));
+          }
+          const lcpUrls = diagnostics.map(item => item.lcp?.url || item.hero?.currentSrc || null);
+          const lcpSelectors = diagnostics.map(item => item.lcp?.selector || null);
+          const phaseSummary = runs.map(run => ({
+            run: run.run, breakdown: run.lcpBreakdown,
+            element: run.lcpElement, discovery: run.lcpDiscovery
+          }));
+          const historical = [
+            "Historical comparison only — previous local-server Lighthouse dataset, not the live Vercel target:",
+            "- Updated local build median: Performance 99/100; LCP 1,668.2 ms; FCP 954.9 ms; TBT 99.3 ms; CLS 0.0069; Speed Index 1,165 ms.",
+            "- Previous local baseline median: Performance 92/100; LCP 3,055.9 ms; FCP 1,047.1 ms; TBT 165.4 ms; CLS 0.0259; Speed Index 1,547 ms.",
+            "- These are different environments and are not a controlled before/after comparison."
+          ].join("\n");
+          const summary = [
+            "# RUWA — Live Vercel Mobile Performance Audit", "",
+            "Target: https://ruwa-pr9-preview-ov74rwwj9-shoppingmr4-3920.vercel.app/whitening-2026.html",
+            "Generated: " + new Date().toISOString(),
+            "Environment: GitHub-hosted ubuntu-latest; Lighthouse mobile; fresh browser process per run.",
+            "Throttle: 150 ms RTT, 1,638.4 Kbps download, 768 Kbps upload, 4× CPU; viewport 412×823; DPR 1.75.",
+            "Cold cache: Lighthouse storage reset is enabled by default; each Lighthouse run launches a fresh Chrome process. Trace runs explicitly disable browser cache.",
+            "", "## Lighthouse results — three live Vercel runs", "", table, "",
+            "INP: a navigation-only Lighthouse run does not create a representative user interaction; N/A means it was not measured.",
+            "", "## LCP DOM element and image URL",
+            "- Chrome PerformanceObserver selectors: " + JSON.stringify(lcpSelectors),
+            "- Observed LCP image URLs: " + JSON.stringify(lcpUrls),
+            "- Full per-run LCP element, discovery, and phase audit evidence is in lcp-evidence.json and the raw Lighthouse reports.",
+            "", "## LCP phase breakdown",
+            "Raw insight payloads are included in lcp-evidence.json. Missing phases are not inferred.",
+            "", "## Browser and resource evidence",
+            "- diagnostics-N.json includes the LCP candidate, Hero currentSrc, FCP, font-face status, and Resource Timing entries (transfer/encoded/decoded sizes and timings).",
+            "- chrome-trace-N.json contains raw Chrome trace events for main-thread work, script execution, style/layout, and paint.",
+            "- Lighthouse JSON includes render-blocking, font, preload, CSS, JavaScript, network-request, resource-summary, and LCP-discovery audits.",
+            "", "## Historical local-server comparison", "", historical,
+            "", "## Safeguards",
+            "- All Lighthouse navigations target the exact live Vercel Preview URL, not localhost or rawcdn.githack.",
+            "- HTTP success is not a performance pass. No pass is declared by this workflow.",
+            "- INP is not claimed without interaction or valid field data.",
+            "- Median is calculated from the three independent live Lighthouse runs."
+          ].join("\n");
+          await writeFile(dir + "/summary.md", summary);
+          await writeFile(dir + "/lcp-evidence.json", JSON.stringify({ runs, medians, phaseSummary, lcpUrls, lcpSelectors }, null, 2));
+          await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+          console.log(summary);
+          NODE
+      - name: Upload raw reports, Chrome traces, diagnostics, and Markdown summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruwa-live-vercel-mobile-audit
+          path: artifacts/ruwa-live-vercel/
+          if-no-files-found: error
+          retention-days: 30
