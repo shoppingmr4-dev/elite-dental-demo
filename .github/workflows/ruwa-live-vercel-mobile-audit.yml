@@ -53,7 +53,7 @@ jobs:
               if [ "$variant" = "B" ]; then
                 # CDP Network.setBlockedURLs accepts URL wildcard patterns, not regular expressions.
                 # The previous regex-style pattern did not match font URLs, so B still downloaded fonts.
-                args+=(--blocked-url-patterns='*woff*,*ttf*,*otf*')
+                args+=(--blocked-url-patterns='*assets/fonts*')
               fi
               echo "Starting variant $variant run $run"
               npx lighthouse "$TARGET_URL" \
@@ -270,7 +270,7 @@ jobs:
             "",
             "Target: https://ruwa-lighthouse-public-test-6q1twwf68-shoppingmr4-3920.vercel.app/whitening-2026.html",
             "A = all resources enabled; B = font requests blocked in Lighthouse through Chrome DevTools Protocol URL wildcard patterns and in diagnostics through CDP Fetch interception.",
-            "CDP Network.setBlockedURLs patterns are URL wildcards, not regular expressions. B uses *woff*,*ttf*,*otf*; the previous regex-style expression did not match font URLs.",
+            "CDP Network.setBlockedURLs patterns are URL wildcards, not regular expressions. B blocks the shared font directory with *assets/fonts*. The raw Lighthouse DevTools logs showed that extension-based patterns did not match every captured font URL.",
             "Configuration: mobile 412×823, DPR 1.75, 4× CPU, 150 ms RTT, 1,638.4 Kbps download, 768 Kbps upload; fresh Lighthouse Chrome process per run; browser cache disabled for CDP diagnostics.",
             "",
             "## Six Lighthouse runs and medians",
