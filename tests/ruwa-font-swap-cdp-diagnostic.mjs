@@ -35,8 +35,8 @@ async function capture(label){
  await fs.writeFile(out+"/all-evidence.json",JSON.stringify(evidence,null,2));
 }
 await capture("01-initial-html-domcontentloaded");
-await page.waitForLoadState("load");
-await page.waitForTimeout(300);
+await page.waitForFunction(() => [...document.styleSheets].some(sheet => sheet.href?.includes("local-fonts.css")), null, {timeout:10000});
+for(let i=0;i<60 && pausedFontRequests.length===0;i++) await page.waitForTimeout(100);
 await capture("02-fallback-fonts-held-pending");
 if(pausedFontRequests.length===0) throw new Error("No IBM Plex font requests were intercepted; fallback stage is not proven.");
 holdFontRequests=false;
