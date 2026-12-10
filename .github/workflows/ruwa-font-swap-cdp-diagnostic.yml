@@ -23,8 +23,10 @@ jobs:
         timeout-minutes: 1
         run: |
           set -eux
-          test "$(git rev-parse HEAD^)" = "1b6c567f39d4465632b02d59d13cea5763d31150"
+          test "$(git merge-base HEAD 1b6c567f39d4465632b02d59d13cea5763d31150)" = "1b6c567f39d4465632b02d59d13cea5763d31150"
+          test "$(git rev-parse 1b6c567f39d4465632b02d59d13cea5763d31150:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
           test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          git diff --exit-code 1b6c567f39d4465632b02d59d13cea5763d31150...HEAD -- . ":!.github/workflows/ruwa-font-swap-cdp-diagnostic.yml" ":!tests/ruwa-font-swap-cdp-diagnostic.mjs"
           echo "Protected base and Hero image blob verified."
       - name: Set up Node
         uses: actions/setup-node@v4
