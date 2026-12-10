@@ -29,17 +29,18 @@ jobs:
         run: npm install --no-save --package-lock=false lighthouse@13.6.0 playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Verify live Vercel Preview URL
+      - name: Verify live public Vercel audit deployment
         env:
-          TARGET_URL: https://ruwa-pr9-preview-ov74rwwj9-shoppingmr4-3920.vercel.app/whitening-2026.html
+          TARGET_URL: https://ruwa-lighthouse-public-test-6q1twwf68-shoppingmr4-3920.vercel.app/whitening-2026.html
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location --output /tmp/ruwa-preview.html \
-            --write-out 'HTTP %{http_code}\nFinal URL: %{url_effective}\nTTFB: %{time_starttransfer}s\nTotal: %{time_total}s\n' "$TARGET_URL"
+            --write-out 'HTTP %{http_code}\\nFinal URL: %{url_effective}\\nTTFB: %{time_starttransfer}s\\nTotal: %{time_total}s\\n' "$TARGET_URL"
           grep -q 'RUWA' /tmp/ruwa-preview.html
-      - name: Run three cold-cache Lighthouse mobile audits against Vercel
+          ! grep -qiE 'vercel.com/login|sso-api' /tmp/ruwa-preview.html
+      - name: Run three cold-cache Lighthouse mobile audits against public Vercel
         env:
-          TARGET_URL: https://ruwa-pr9-preview-ov74rwwj9-shoppingmr4-3920.vercel.app/whitening-2026.html
+          TARGET_URL: https://ruwa-lighthouse-public-test-6q1twwf68-shoppingmr4-3920.vercel.app/whitening-2026.html
         run: |
           set -euo pipefail
           mkdir -p artifacts/ruwa-live-vercel/lighthouse
@@ -68,7 +69,7 @@ jobs:
           done
       - name: Capture three Chrome traces and live resource diagnostics
         env:
-          TARGET_URL: https://ruwa-pr9-preview-ov74rwwj9-shoppingmr4-3920.vercel.app/whitening-2026.html
+          TARGET_URL: https://ruwa-lighthouse-public-test-6q1twwf68-shoppingmr4-3920.vercel.app/whitening-2026.html
         run: |
           mkdir -p artifacts/ruwa-live-vercel/traces
           node --input-type=module <<'NODE'
@@ -107,7 +108,7 @@ jobs:
                     let part = node.tagName.toLowerCase();
                     if (node.id) { part += "#" + node.id; parts.unshift(part); break; }
                     if (typeof node.className === "string" && node.className.trim()) {
-                      part += "." + node.className.trim().split(/\s+/).slice(0, 3).join(".");
+                      part += "." + node.className.trim().split(/\\s+/).slice(0, 3).join(".");
                     }
                     parts.unshift(part);
                   }
@@ -234,7 +235,7 @@ jobs:
             "|---|---:|---:|---:|---:|",
             ...keys.map(key => "| " + key + " | " + fmt(key,runs[0][key]) + " | " +
               fmt(key,runs[1][key]) + " | " + fmt(key,runs[2][key]) + " | " + fmt(key,medians[key]) + " |")
-          ].join("\n");
+          ].join("\\n");
           const diagnostics = [];
           for (let run = 1; run <= 3; run++) {
             diagnostics.push(JSON.parse(await readFile(dir + "/traces/diagnostics-" + run + ".json", "utf8")));
@@ -250,10 +251,10 @@ jobs:
             "- Updated local build median: Performance 99/100; LCP 1,668.2 ms; FCP 954.9 ms; TBT 99.3 ms; CLS 0.0069; Speed Index 1,165 ms.",
             "- Previous local baseline median: Performance 92/100; LCP 3,055.9 ms; FCP 1,047.1 ms; TBT 165.4 ms; CLS 0.0259; Speed Index 1,547 ms.",
             "- These are different environments and are not a controlled before/after comparison."
-          ].join("\n");
+          ].join("\\n");
           const summary = [
             "# RUWA — Live Vercel Mobile Performance Audit", "",
-            "Target: https://ruwa-pr9-preview-ov74rwwj9-shoppingmr4-3920.vercel.app/whitening-2026.html",
+            "Target: https://ruwa-lighthouse-public-test-6q1twwf68-shoppingmr4-3920.vercel.app/whitening-2026.html",
             "Generated: " + new Date().toISOString(),
             "Environment: GitHub-hosted ubuntu-latest; Lighthouse mobile; fresh browser process per run.",
             "Throttle: 150 ms RTT, 1,638.4 Kbps download, 768 Kbps upload, 4× CPU; viewport 412×823; DPR 1.75.",
@@ -276,10 +277,10 @@ jobs:
             "- HTTP success is not a performance pass. No pass is declared by this workflow.",
             "- INP is not claimed without interaction or valid field data.",
             "- Median is calculated from the three independent live Lighthouse runs."
-          ].join("\n");
+          ].join("\\n");
           await writeFile(dir + "/summary.md", summary);
           await writeFile(dir + "/lcp-evidence.json", JSON.stringify({ runs, medians, phaseSummary, lcpUrls, lcpSelectors }, null, 2));
-          await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+          await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + "\\n");
           console.log(summary);
           NODE
       - name: Upload raw reports, Chrome traces, diagnostics, and Markdown summary
