@@ -117,7 +117,8 @@ jobs:
                     const isFont = event.resourceType === "Font" || /\.woff2(?:[?#]|$)/i.test(event.request.url);
                     const record = {
                       url: event.request.url, resourceType: event.resourceType,
-                      requestId: event.requestId, action: isFont ? "blocked" : "continued",\n                      errorReason: isFont ? "BlockedByClient" : null
+                      requestId: event.requestId, action: isFont ? "blocked" : "continued",
+                      errorReason: isFont ? "BlockedByClient" : null
                     };
                     fetchEvents.push(record);
                     try {
@@ -315,7 +316,8 @@ jobs:
                 if ((d.fetchEvents || []).some(x => x.action === "blocked" && /\.css(?:[?#]|$)/i.test(x.url))) failures.push(`${stem}: CDP Fetch blocked a CSS request`);
               }
               const diagLocalCss = d.localFontCss || [];
-              if (diagLocalCss.length !== 1 || diagLocalCss.some(x => !x.status || x.status < 200 || x.status >= 400)) failures.push(`${stem}: diagnostic local-fonts.css did not return a successful HTTP response`);\n              if (variant === "B" && diagLocalCss.some(x => !(d.fetchEvents || []).some(e => e.url === x.url && e.action === "continued"))) failures.push(`${stem}: CDP Fetch did not explicitly continue local-fonts.css`);
+              if (diagLocalCss.length !== 1 || diagLocalCss.some(x => !x.status || x.status < 200 || x.status >= 400)) failures.push(`${stem}: diagnostic local-fonts.css did not return a successful HTTP response`);
+              if (variant === "B" && diagLocalCss.some(x => !(d.fetchEvents || []).some(e => e.url === x.url && e.action === "continued"))) failures.push(`${stem}: CDP Fetch did not explicitly continue local-fonts.css`);
               const a = report.audits || {};
               const num = id => a[id]?.numericValue ?? null;
               const detail = id => a[id]?.details?.items ?? [];
@@ -331,7 +333,8 @@ jobs:
                 lcpBreakdown: detail("lcp-breakdown-insight").length ? detail("lcp-breakdown-insight") : detail("lcp-phase-breakdown"),
                 lcpDiscovery: detail("lcp-discovery-insight"),
                 lighthouseRawFontRequests: rawFonts,
-                lighthouseRawLocalFontCss: rawLocalCss,\n                lighthouseRawStylesheetRequests: rawCss,
+                lighthouseRawLocalFontCss: rawLocalCss,
+                lighthouseRawStylesheetRequests: rawCss,
                 cdpFontRequests: diagFonts,
                 cdpBlockedFontRequests: diagBlocked,
                 cdpFetchEvents: d.fetchEvents,
@@ -364,7 +367,8 @@ jobs:
               const bv = rows.filter(r=>r.variant==="B").map(r=>r[k]);
               return "| "+k+" | "+av.map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.A[k])+" | "+bv.map(x=>fmt(k,x)).join(" | ")+" | "+fmt(k,medians.B[k])+" |";
             })
-          ].join("\\n");
+          ].join("\
+");
           const validation = {
             valid: failures.length === 0,
             failures,
@@ -410,7 +414,8 @@ jobs:
           `),
             "",
             "Raw Lighthouse .devtoolslog.json files and CDP Fetch event JSON files are included in this artifact."
-          ].join("\\n");
+          ].join("\
+");
           await writeFile(root + "/comparison-summary.md", summary);
           await writeFile(root + "/all-six-runs.json", JSON.stringify({ rows, medians, validation }, null, 2));
           await writeFile(root + "/validation.json", JSON.stringify(validation, null, 2));
@@ -426,7 +431,7 @@ jobs:
           retention-days: 30
 
       - name: Enforce evidence validation gates after artifact upload
-        if: always()
+        if: success()
         run: |
           node --input-type=module <<'NODE'
           import { readFile } from 'node:fs/promises';
