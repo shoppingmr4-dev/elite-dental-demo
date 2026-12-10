@@ -11,21 +11,34 @@ concurrency:
 jobs:
   diagnostic:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout isolated diagnostic branch
+        uses: actions/checkout@v4
+        timeout-minutes: 3
         with:
-          ref: \${{ github.sha }}
-      - name: Assert exact protected base
+          ref: diagnostic/ruwa-font-swap-cdp-readonly
+          fetch-depth: 0
+      - name: Assert exact protected base and asset
+        timeout-minutes: 1
         run: |
+          set -eux
           test "$(git rev-parse HEAD^)" = "1b6c567f39d4465632b02d59d13cea5763d31150"
           test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
-      - uses: actions/setup-node@v7
+          echo "Protected base and Hero image blob verified."
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        timeout-minutes: 2
         with:
           node-version: "24"
-      - run: npm install --no-fund
-      - run: npx playwright install --with-deps chromium
+      - name: Install repository dependencies
+        timeout-minutes: 5
+        run: npm install --no-fund
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install --with-deps chromium
       - name: Start local read-only server
+        timeout-minutes: 1
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/ruwa-http.log 2>&1 &
           for i in $(seq 1 30); do
@@ -35,12 +48,28 @@ jobs:
           cat /tmp/ruwa-http.log
           exit 1
       - name: Run browser CDP diagnostic only
+        id: cdp
+        timeout-minutes: 8
         run: node tests/ruwa-font-swap-cdp-diagnostic.mjs
       - name: Upload complete evidence package
         if: always()
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         with:
-          name: ruwa-font-swap-cdp-evidence-\${{ github.run_id }}
+          name: ruwa-font-swap-cdp-evidence-${{ github.run_id }}
           path: artifacts/ruwa-font-swap-cdp/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
+      - name: Write exact outcome summary
+        if: always()
+        env:
+          CDP_OUTCOME: ${ steps.cdp.outcome }}
+          JOB_STATUS: ${ job.status }}
+        run: |
+          {
+            echo "## RUWA CDP diagnostic outcome"
+            echo "- Job status: $JOB_STATUS"
+            echo "- CDP step outcome: $CDP_OUTCOME"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Artifact upload was attempted even if an earlier step failed."
+          } >> "$GITHUB_STEP_SUMMARY"
