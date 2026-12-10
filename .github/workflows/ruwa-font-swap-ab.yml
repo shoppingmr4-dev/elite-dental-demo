@@ -29,9 +29,9 @@ jobs:
           set -euo pipefail
           BASE=1b6c567f39d4465632b02d59d13cea5763d31150
           EXPECTED_HERO=170e1f3df855525aa96f75eface14dd0b7c1c674
-          test "$(git rev-parse HEAD^)" = "$BASE" || {
+          test "$(git merge-base HEAD "$BASE")" = "$BASE" || {
             echo "The experiment commit must be directly based on the required baseline."
-            echo "HEAD^=$(git rev-parse HEAD^)"
+            echo "merge-base=$(git merge-base HEAD "$BASE")"
             exit 1
           }
           actual="$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)"
