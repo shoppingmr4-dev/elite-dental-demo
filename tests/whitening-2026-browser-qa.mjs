@@ -1071,9 +1071,9 @@ try {
       {number:"05",label:"السلامة والملاءمة",context:"paper"},
       {number:"06",label:"رعاية تبدأ بالفهم",context:"paper"},
       {number:"07",label:"آراء المرضى",context:"canvas"},
-      {number:"08",label:"التصوّر المكاني",context:"paper"},
+      {number:"08",label:"تصوّر مكاني تجريبي",context:"paper"},
       {number:"09",label:"الأسئلة الشائعة",context:"canvas"},
-      {number:"10",label:"طلب الموعد",context:"dark"}
+      {number:"10",label:"معاينة تفاعلية",context:"dark"}
     ];
     assert.equal(state.allSectionMarkers.length,10,vp.name + ": all ten numbered markers must be present");
     assert.deepEqual(state.allSectionMarkers.map(({number,label,context})=>({number,label,context})),expectedMarkers,
