@@ -112,7 +112,8 @@ for(const config of cases){
   const a=results.find(r=>r.variant==="A"&&r.case===config.name&&r.rep===rep);
   const b=results.find(r=>r.variant==="B"&&r.case===config.name&&r.rep===rep);
   const ar=a.metrics.caption,br=b.metrics.caption;
-  const mask=[{x:Math.min(ar.x,br.x)-2,y:Math.min(ar.y,br.y)-2,width:Math.max(ar.x+ar.width,br.x+br.width)-Math.min(ar.x,br.x)+4,height:Math.max(ar.y+ar.height,br.y+br.height)-Math.min(ar.y,br.y)+4}];
+  const heroTop=Math.min(a.metrics.hero.y,b.metrics.hero.y);
+  const mask=[{x:Math.min(ar.x,br.x)-2,y:Math.min(ar.y,br.y)-heroTop-2,width:Math.max(ar.x+ar.width,br.x+br.width)-Math.min(ar.x,br.x)+4,height:Math.max(ar.y+ar.height,br.y+br.height)-Math.min(ar.y,br.y)+4}];
   comparisons.push({case:config.name,rep,A:{caption:ar,hero:a.metrics.hero,copy:a.metrics.heroCopy,visual:a.metrics.heroVisual,image:a.metrics.image},B:{caption:br,hero:b.metrics.hero,copy:b.metrics.heroCopy,visual:b.metrics.heroVisual,image:b.metrics.image},pixelDiff:pngDiff(a.screenshot,b.screenshot,mask)});
  }
 }
