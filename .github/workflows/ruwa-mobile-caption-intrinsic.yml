@@ -1,0 +1,54 @@
+name: RUWA Mobile Intrinsic Caption Validation
+on:
+  push:
+    branches:
+      - experiment/ruwa-mobile-caption-intrinsic
+permissions:
+  contents: read
+jobs:
+  validate-intrinsic-caption:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Verify experiment scope and protected Hero asset
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          test "$(git hash-object assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          grep -F '.hero-portrait-caption{width:auto;max-width:min(100%,360px);box-sizing:border-box;text-align:center}' whitening-2026.html
+          git diff --exit-code HEAD -- assets/
+          mkdir -p /tmp/ruwa-site
+          cp -a . /tmp/ruwa-site/
+          python3 -m http.server 4175 --directory /tmp/ruwa-site >/tmp/ruwa-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4175/whitening-2026.html >/dev/null && break || sleep 1; done
+      - name: Run six cold-cache repetitions at 360px and 412px
+        run: node tests/ruwa-mobile-caption-intrinsic.mjs
+      - name: Verify protected asset and page after test
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          test "$(git hash-object assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          git diff --exit-code HEAD -- assets/
+      - name: Save run metadata
+        if: always()
+        run: |
+          mkdir -p artifacts/mobile-caption-intrinsic
+          printf 'run=%s\ncommit=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > artifacts/mobile-caption-intrinsic/run-status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ruwa-mobile-caption-intrinsic-evidence
+          path: artifacts/mobile-caption-intrinsic/
+          if-no-files-found: warn
+          retention-days: 14
