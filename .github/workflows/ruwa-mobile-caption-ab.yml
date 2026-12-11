@@ -36,24 +36,6 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
-          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525018d9ba48dbef799860ea93ec" && exit 1 || true
           test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
           test "$(git hash-object assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
           git diff --exit-code HEAD -- whitening-2026.html assets/
