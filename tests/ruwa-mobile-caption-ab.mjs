@@ -8,7 +8,7 @@ async function one(variant,width,rep){
  const context=await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  const page=await context.newPage(),cdp=await context.newCDPSession(page),failed=[];
  await page.addInitScript(()=>{window.__cls=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__cls.push({startTime:e.startTime,value:e.value,hadRecentInput:e.hadRecentInput,sources:(e.sources||[]).map(s=>({node:s.node?.nodeName,id:s.node?.id,className:typeof s.node?.className==="string"?s.node.className:null,previousRect:s.previousRect,currentRect:s.currentRect}))}))).observe({type:"layout-shift",buffered:true});});
- await cdp.send("Network.enable");await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
+ await cdp.send("Network.enable");await cdp.send("CSS.enable");await cdp.send("Network.setCacheDisabled",{cacheDisabled:true});
  cdp.on("Network.loadingFailed",e=>failed.push({requestId:e.requestId,errorText:e.errorText}));
  await page.goto("http://127.0.0.1:4175/whitening-2026.html",{waitUntil:"domcontentloaded",timeout:45000});
  await page.waitForSelector(".hero-portrait-caption",{timeout:15000});
