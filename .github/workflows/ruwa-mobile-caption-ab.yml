@@ -1,0 +1,71 @@
+name: RUWA Mobile Caption Design A-B
+on:
+  push:
+    branches:
+      - experiment/ruwa-mobile-caption-ab
+permissions:
+  contents: read
+jobs:
+  mobile-caption-ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Verify isolated source and protected Hero asset
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          test "$(git hash-object assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          git diff --exit-code HEAD -- whitening-2026.html assets/
+          mkdir -p /tmp/ruwa-site
+          cp -a . /tmp/ruwa-site/
+          python3 -m http.server 4175 --directory /tmp/ruwa-site >/tmp/ruwa-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4175/whitening-2026.html >/dev/null && break || sleep 1; done
+      - name: Run six repetitions per variant at 412px and 360px
+        run: node tests/ruwa-mobile-caption-ab.mjs
+      - name: Verify protected asset after all test groups
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525018d9ba48dbef799860ea93ec" && exit 1 || true
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          test "$(git hash-object assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          git diff --exit-code HEAD -- whitening-2026.html assets/
+      - name: Add run metadata
+        if: always()
+        run: |
+          mkdir -p artifacts/mobile-caption-ab
+          printf 'run=%s\ncommit=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > artifacts/mobile-caption-ab/run-status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ruwa-mobile-caption-ab-evidence
+          path: artifacts/mobile-caption-ab/
+          if-no-files-found: warn
+          retention-days: 14
