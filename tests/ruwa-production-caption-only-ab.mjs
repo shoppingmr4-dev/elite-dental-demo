@@ -125,7 +125,7 @@ for(const r of results){
  if(m.cls>0.01)errors.push(`${r.variant} ${r.case} run ${r.rep}: CLS ${m.cls}`);
  if(!m.imageComplete||m.imageNaturalWidth!==768||m.imageNaturalHeight!==1152||!m.imageSource.endsWith("/assets/ruwa-hero-90-768.webp"))errors.push(`${r.variant} ${r.case} run ${r.rep}: Hero image mismatch`);
  if(r.failedRequests.length)errors.push(`${r.variant} ${r.case} run ${r.rep}: failed requests ${r.failedRequests.length}`);
- if(!r.platformFonts.some(f=>f.family.includes("IBM Plex Sans Arabic")||f.postScriptName?.includes("IBMPlexSansArabic")))errors.push(`${r.variant} ${r.case} run ${r.rep}: IBM Plex Sans Arabic not confirmed by CDP`);
+ if(!r.platformFonts.some(f=>(f.familyName||f.family||"").includes("IBM Plex Sans Arabic")||f.postScriptName?.includes("IBMPlexSansArabic")))errors.push(`${r.variant} ${r.case} run ${r.rep}: IBM Plex Sans Arabic not confirmed by CDP`);
 }
 for(const c of comparisons){
  const mobile=c.case.startsWith("mobile");
@@ -155,7 +155,7 @@ for(const config of cases){
    overflow:group.filter(r=>r.metrics.viewport.overflow).length,
    clipping:group.filter(r=>r.metrics.clipping.parent||r.metrics.clipping.viewport).length,
    failedRequests:group.reduce((n,r)=>n+r.failedRequests.length,0),
-   fonts:[...new Set(group.flatMap(r=>r.platformFonts.map(f=>f.family)))]
+   fonts:[...new Set(group.flatMap(r=>r.platformFonts.map(f=>f.familyName||f.family||"")))]
   });
  }
 }
