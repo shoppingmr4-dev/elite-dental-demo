@@ -28,7 +28,7 @@ The Hero portrait at `assets/ruwa-hero-90-768.webp` is the approved AI-generated
 
 The team contains three distinct illustrative male dentist portraits. The footer discloses that the imagery is AI-generated and does not represent real doctors or clinic employees. No doctor identities, degrees, licences, experience, verified reviews, ratings, treatment outcomes, clinic addresses, opening hours, fees, phone numbers, or operational booking services are supplied.
 
-The Hero secondary action and header action lead directly to the appointment-request section. The page retains three WhatsApp demo controls (Hero, final section, and floating control); each opens the accessible contact-unavailable dialog because no real account is connected. The appointment form asks for name, mobile number, and service, validates the fields in the browser, then displays a demo-only confirmation. It does not transmit or store visitor data; do not enter real personal details in this preview. The floating WhatsApp control appears after the Hero WhatsApp button leaves the viewport.
+The Hero secondary action and header action lead directly to the appointment-request section. The page retains three WhatsApp demo controls (Hero, final section, and floating control); each opens the accessible contact-unavailable dialog because no real account is connected. The appointment interaction contains only a non-personal service selector. A visible notice before the selector tells visitors not to enter personal information and explains that no data is transmitted or stored and no appointment is created. The interaction displays a demo-only status. The floating WhatsApp control appears after the Hero WhatsApp button leaves the viewport.
 
 ## Page architecture
 
@@ -39,8 +39,8 @@ The Hero secondary action and header action lead directly to the appointment-req
 5. Suitability, safety, and realistic expectations — relevant health factors, possible effects, result variation, restoration limits, and aftercare.
 6. Dentist selection — three cards explaining professional licensing, relevant whitening experience, and clear treatment planning; the footer identifies the illustrative portraits as AI-generated.
 7. Patient reviews — three clearly labelled slots reserved for genuine, verified, permissioned patient feedback. No fabricated quotations, testimonials, star ratings, or review scores are displayed.
-8. Location-section preview — a local abstract Riyadh SVG with an explicit notice that it is not a real map or clinic location; the city-wide Google Maps search is not a clinic pin.
-9. Appointment request — a concise three-field demo form (name, mobile, service) with client-side validation, an explicit no-data-transmission notice, and a WhatsApp alternative.
+8. Location-section preview — a local abstract SVG inspired by Riyadh, explicitly labelled as visual inspiration only; there is no clinic, branch, address, map destination, or directions link.
+9. Appointment interaction — one non-personal service selector with a visible demo-only disclosure; it collects no personal details, sends no data, and creates no appointment.
 10. FAQ — nine focused native HTML details/summary entries covering session count, expected result variation, result longevity, sensitivity, restoration limits, enamel safety, stain types, unsafe DIY-whitening mixtures, and information to share with the dentist before whitening.
 
 The shared header, navigation, announcement strip, and footer support these sections; they are not additional numbered content sections.
@@ -68,7 +68,7 @@ npm run test:ruwa:consistency
 npx playwright install chromium
 ```
 
-The consistency gate verifies the ten-section order and numbering, the combined safety/expectations area, three AI-illustrative team portraits with professional-information placeholders, three patient-review slots without fabricated patient statements or decorative ratings, the appointment form fields and no-transmission behavior, nine focused FAQ entries, three WhatsApp controls, the responsive menu, ARIA targets, footer and metadata disclosures, root redirect, and both preview redirects.
+The consistency gate verifies the ten-section order and numbering, the combined safety/expectations area, three AI-illustrative team portraits with professional-information placeholders, three patient-review slots without fabricated patient statements or decorative ratings, the service-only demo interaction, point-of-use disclosure, and no-network/no-storage behavior, nine focused FAQ entries, three WhatsApp controls, the responsive menu, ARIA targets, footer and metadata disclosures, root redirect, and both preview redirects.
 
 The **RUWA Browser QA** GitHub Actions workflow runs the consistency gate, Playwright Chromium checks, full-page responsive captures, Hero fold checks, approved-Hero SHA validation, and immutable public-preview verification.
 

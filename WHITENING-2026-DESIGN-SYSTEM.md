@@ -51,8 +51,8 @@ Do not add decorative trust badges, ratings, clinic logos, or medical credential
 ## 4. Approved Hero portrait — protected
 
 - Asset: assets/ruwa-hero-90-768.webp
-- Approved Git blob SHA: 11209e185ca8d671f74e54eda8fdefb1d42382d2
-- File size: 105,004 bytes
+- Approved Git blob SHA: 170e1f3df855525aa96f75eface14dd0b7c1c674
+- File size: 23,890 bytes
 - Intrinsic size: 768 × 1152
 - HTML class: hero-portrait
 - Current presentation: contained image, bottom-centered focal position, eager loading, and high fetch priority.
@@ -82,8 +82,8 @@ Content sections in actual DOM order:
 | 05 | suitability | Suitability, safety, and realistic expectations | Combine health/timing factors with result variation, potential effects, restoration limits, and aftercare |
 | 06 | team | Dentist selection | Three cards explaining professional licensing, relevant whitening experience, and clear treatment planning; no invented doctor identities or credentials |
 | 07 | reviews | Patient reviews | Three clearly labelled slots reserved for genuine, verified and permissioned patient feedback; no invented testimonials, quotations, star icons, or scores |
-| 08 | visit | Location and access | A Riyadh-themed local visual with a city-wide Google Maps search; no precise branch address is invented |
-| 09 | consultation | Appointment request | A concise name/mobile/service form with visible demo-only disclosure, local validation, no network submission, and a WhatsApp alternative |
+| 08 | visit | Location and access | A Riyadh-inspired abstract visual explicitly labelled as inspiration only; no clinic, branch, address, map destination, or directions link exists |
+| 09 | consultation | Appointment request | A service-only demo interaction with a visible point-of-use disclosure; it collects no personal information and creates no appointment |
 | 10 | faq | Frequently asked questions | Answer nine focused questions about session count, expected result variation, result longevity, sensitivity, restorations, enamel safety, surface versus intrinsic discoloration, unsafe DIY whitening trends, and what to discuss with a dentist |
 
 The assessment content now lives inside the first two steps of the four-step treatment journey. Suitability and safety remain together with a nested realistic-expectations panel, preserving its four patient-information cards. The patient-reviews section contains three clearly labelled spaces for genuine patient experiences covering plan clarity, patient comfort, and aftercare. No quote or rating is invented or represented as an actual patient review; each published review must be verified and approved by its author. The location section introduces Riyadh and provides a city-wide Google Maps search without inventing a branch address. The footer is the only visible location for the fictional-portfolio disclosure and the AI-image disclosure. The dentist-selection section contains three cards about professional licensing, whitening experience, and treatment-plan clarity. It does not assign invented names, identities, licences, or credentials to the illustrated people; the footer discloses that the imagery is AI-generated.
@@ -104,9 +104,9 @@ The Hero and header retain their contact actions. The three top-of-page buttons 
 - Final section: WhatsApp and phone contact buttons route to the shared contact-unavailable dialog.
 - Floating control: one circular WhatsApp preview appears after the Hero WhatsApp button leaves the viewport.
 
-The central JavaScript configuration keeps WHATSAPP_NUMBER and PHONE_NUMBER empty. The Hero WhatsApp button, final-section WhatsApp button, and floating WhatsApp control open the accessible contact dialog, which states that no real WhatsApp account is connected. The Hero secondary CTA and header CTA lead to the appointment form. That form validates name, mobile number, and service in the browser, then displays a demonstration status; it has no action endpoint and does not transmit or store data. The floating control leaves the keyboard tab order while hidden. The dialog supports close controls, Escape, backdrop click, focus placement/restoration, and temporary background scroll lock.
+The central JavaScript configuration keeps WHATSAPP_NUMBER and PHONE_NUMBER empty. The Hero WhatsApp button, final-section WhatsApp button, and floating WhatsApp control open the accessible contact dialog, which states that no real WhatsApp account is connected. The Hero secondary CTA and header CTA lead to the appointment form. The service-only demo interaction displays a demonstration status; it has no personal-information fields or action endpoint and does not transmit or store data. The floating control leaves the keyboard tab order while hidden. The dialog supports close controls, Escape, backdrop click, focus placement/restoration, and temporary background scroll lock.
 
-The Hero secondary and header actions are internal links to the appointment form, not live contact channels. Three WhatsApp buttons route to the shared contact-unavailable dialog until a verified account is configured. Every aria-controls reference must resolve to an existing ID. The single HTML form is a front-end demonstration only: no lead endpoint, appointment inventory, booking confirmation, message-copy feature, data collection, or real clinic contact channel is connected. Do not describe the preview form as a completed booking or live conversion.
+The Hero secondary and header actions are internal links to the appointment form, not live contact channels. Three WhatsApp buttons route to the shared contact-unavailable dialog until a verified account is configured. Every aria-controls reference must resolve to an existing ID. The single HTML form is a service-only front-end demonstration: it contains no name, phone, or free-text personal-information fields; no lead endpoint, appointment inventory, booking confirmation, data collection, or real clinic contact channel is connected. A visible notice precedes the selector and states that no data is sent or stored and no appointment is created. Do not describe the preview form as a completed booking or live conversion.
 
 ## 8. Clinical and trust-content boundaries
 

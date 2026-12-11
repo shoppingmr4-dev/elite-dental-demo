@@ -58,16 +58,16 @@ The Hero, causes, treatment options, assessment journey, suitability, realistic 
 - WHATSAPP_NUMBER and PHONE_NUMBER remain intentionally empty.
 - The page includes one floating WhatsApp control that opens the local contact-unavailable dialog, which explicitly states that no real WhatsApp, phone, or booking channel is connected.
 - Contact dialog ID: contact-unavailable-dialog.
-- The page contains one front-end appointment-request demonstration form with name, mobile number, and service fields. It performs browser validation and shows a demo-only status; it has no backend, lead endpoint, appointment availability, booking confirmation, or data collection. Analytics/ad pixels are not present.
+- The page contains one service-only demonstration interaction. It collects no name, phone number, or other personal information; a visible notice appears before the selector and states that no data is transmitted or stored and no appointment is created. It has no backend, lead endpoint, appointment availability, booking confirmation, or data collection. Analytics/ad pixels are not present.
 - It does not transmit or store visitor details.
 
-The Hero, header, and final-section appointment links lead to the same appointment-request section. The Hero, final-section, and floating WhatsApp buttons reference contact-unavailable-dialog. The dialog explains that no real WhatsApp channel is connected; it does not open WhatsApp or send a message. The form has no network destination and clears its test values after displaying a demo-only status. The consistency and browser tests enforce these boundaries.
+The Hero, header, and final-section appointment links lead to the same appointment-request section. The Hero, final-section, and floating WhatsApp buttons reference contact-unavailable-dialog. The dialog explains that no real WhatsApp channel is connected; it does not open WhatsApp or send a message. The service-only demo interaction has no network destination and resets its sample selection after displaying a status. It never requests personal details. The consistency and browser tests enforce these boundaries.
 
 ## 5. Protected Hero image
 
 - Path: assets/ruwa-hero-90-768.webp
-- Approved Git blob SHA: 11209e185ca8d671f74e54eda8fdefb1d42382d2
-- File size: 105,004 bytes
+- Approved Git blob SHA: 170e1f3df855525aa96f75eface14dd0b7c1c674
+- File size: 23,890 bytes
 - Intrinsic dimensions: 768 × 1152
 - HTML class: hero-portrait
 - Loading: eager, fetchpriority high.
@@ -80,7 +80,7 @@ The source-of-truth page and its current alt/caption identify this asset as AI-g
 
 The repository does not contain verified:
 - Operating clinic identity or registered business details.
-- Confirmed service location, street address, map point, or opening hours.
+- Confirmed service location, street address, map point, or opening hours. The current location section is explicitly a non-navigational visual concept and does not identify Al Olaya, a street, or a clinic branch.
 - Official phone number or monitored WhatsApp Business account.
 - Actual booking destination or appointment inventory.
 - Named dentist, professional registration, licence, or qualifications.

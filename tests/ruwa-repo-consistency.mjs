@@ -42,21 +42,18 @@ const faqPosition = html.indexOf('id="faq"');
 const consultationPosition = html.indexOf('id="consultation"');
 assert.ok(reviewsPosition < visitPosition && visitPosition < faqPosition && faqPosition < consultationPosition, "FAQ must follow reviews/location and precede the final appointment request");
 const visitSection = html.slice(visitPosition, html.indexOf("</section>", visitPosition) + 10);
-assert.ok(visitSection.includes("الرياض") && visitSection.includes("المملكة العربية السعودية"), "Riyadh city and country must be visible");
-assert.ok(visitSection.includes('<h2 id="visit-title">زورونا في حيّ العليا بالرياض</h2>') && visitSection.includes("حيّ العليا") && visitSection.includes("شارع العليا"), "Location section must retain the currently approved Al Olaya heading, district, and street");
-assert.ok(visitSection.includes("في موقع حيوي يسهل الوصول إليه") && visitSection.includes("الطرق الرئيسية وخيارات النقل العام"), "Location copy must use the approved general accessibility description without inventing precise landmarks");
-assert.ok(visitSection.includes("حيّ العليا · الرياض") && visitSection.includes("منطقة حيوية بالقرب من المحاور الرئيسية"), "Map caption must match the approved illustrative district caption");
-assert.ok(visitSection.includes("الشارع") && visitSection.includes("شارع العليا") && visitSection.includes("العليا"), "Location details must show the selected street and district");
-const mapImage = visitSection.match(/<img\b[^>]*data-visit-map-image[^>]*>/)?.[0] || "";
+assert.ok(visitSection.includes("الرياض") && visitSection.includes("السعودية"), "Riyadh may appear only as visual inspiration, not a clinic location");
+assert.ok(visitSection.includes('<h2 id="visit-title">هذا النموذج لا يملك موقعًا فعليًا</h2>') && visitSection.includes("لا توجد عيادة أو فرع أو وجهة يمكن زيارتها"), "Location section must explicitly deny any real clinic or visitable location");
+assert.ok(visitSection.includes("لا يوجد عنوان أو فرع فعلي") && visitSection.includes("العنوان") && visitSection.includes("غير متوفر"), "Location information must not invent a street, district, or branch address");
+assert.ok(visitSection.includes("لا يتوفر عنوان أو رابط للوصول إلى موقع فعلي"), "Location panel must not provide a real-world navigation action");
+const mapImage = visitSection.match(/<img\\b[^>]*data-visit-map-image[^>]*>/)?.[0] || "";
 assert.ok(mapImage.includes('src="assets/riyadh-schematic-map.svg"'), "Use the committed local schematic SVG illustration");
 assert.ok(mapImage.includes('loading="lazy"') && mapImage.includes('width="1200"') && mapImage.includes('height="720"'), "Local illustration must lazy-load and reserve its intrinsic dimensions");
-assert.ok(mapImage.includes('alt="تصوير تجريدي مستوحى من حي العليا، لا يمثّل خريطة جغرافية"'), "Illustration alt text must accurately identify the artwork as abstract rather than a geographic map");
-assert.ok(html.includes("حيّ العليا وبيانات المنطقة الظاهرة في قسم الموقع عناصر تصوّرية، وليست عنوانًا فعليًا أو موقعًا معتمدًا لعيادة"), "Footer must clearly disclose that the displayed district is conceptual and not a verified clinic address");
-const cityMapLink = visitSection.match(/<a class="visit-map-action"[^>]*href="([^"]+)"/)?.[1] || "";
-assert.ok(cityMapLink.startsWith("https://www.google.com/maps/search/?api=1&amp;query=Olaya+Street%2C+Al+Olaya"), "Open a Google Maps search for Olaya Street in Al Olaya, not an exact clinic pin");
-assert.match(visitSection, /target="_blank" rel="noopener noreferrer"/, "Google Maps must open safely in a new tab");
-assert.ok(visitSection.includes("استكشف المنطقة على الخريطة"), "Map CTA must accurately describe the general map search action");
-assert.ok(!visitSection.includes("<iframe") && !visitSection.includes("دبوساً لعنوان غير مؤكد"), "Do not imply an interactive or verified clinic pin");
+assert.ok(mapImage.includes('alt="رسم تجريدي مستوحى بصريًا من مدينة الرياض لأغراض العرض، ولا يحدد موقعًا جغرافيًا"'), "Illustration alt text must identify the artwork as visual inspiration, not a location");
+assert.ok(!visitSection.includes("حيّ العليا") && !visitSection.includes("شارع العليا") && !visitSection.includes("Olaya"), "Location section must not name an unverified district or street");
+assert.ok(!visitSection.includes("google.com/maps") && !visitSection.includes("data-visit-map-link"), "No external map or directions link may imply a visitable clinic");
+assert.ok(visitSection.includes("لا توجد عيادة فعلية أو فرع أو عنوان أو موقع يمكن زيارته"), "Point-of-use location disclosure must be explicit");
+assert.ok(!visitSection.includes("<iframe") && !visitSection.includes('<a class="visit-map-action"'), "Location illustration must remain static and non-navigational");
 
 
 const faqSection = html.slice(faqPosition, html.indexOf("</section>", faqPosition) + 10);
@@ -233,9 +230,9 @@ assert.ok(html.includes("hasContentCollision") && html.includes("is-collision-hi
 const consultationStart = html.indexOf('<section class="contact-section"');
 const consultationEnd = html.indexOf("</section>", consultationStart) + 10;
 const consultationMarkup = html.slice(consultationStart, consultationEnd);
-assert.ok(consultationMarkup.includes('data-contact-action="phone"') && consultationMarkup.includes("اتصل بنا") && consultationMarkup.includes("تواصل عبر واتساب") && consultationMarkup.includes('id="appointment-request-form"') && consultationMarkup.includes("إرسال طلب الموعد"), "Appointment section must contain phone and WhatsApp actions plus the request form");
+assert.ok(consultationMarkup.includes('data-contact-action="phone"') && consultationMarkup.includes("اتصل بنا") && consultationMarkup.includes("تواصل عبر واتساب") && consultationMarkup.includes('id="appointment-request-form"') && consultationMarkup.includes("معاينة اختيار الخدمة"), "Appointment section must contain disclosed contact actions and a service-only demo interaction");
 assert.ok(consultationMarkup.indexOf('data-contact-action="whatsapp"') < consultationMarkup.indexOf('data-contact-action="phone"'), "WhatsApp CTA must precede the phone CTA in the final section");
-assert.doesNotMatch(consultationMarkup, /استعرض الأسئلة الشائعة|راجع خطوات التقييم|ملاحظة المعاينة|appointment-form-note/, "Removed secondary links and visible form notes must stay absent");
+assert.ok(consultationMarkup.includes('id="appointment-demo-note"') && consultationMarkup.indexOf('id="appointment-demo-note"') < consultationMarkup.indexOf('id="appointment-request-form"'), "Visible demo disclosure must appear immediately before the form");
 assert.doesNotMatch(consultationMarkup, /احجز تقييمك عبر واتساب|اتصل بالعيادة/, "Final contact actions must not promise unavailable booking or clinic contact");
 assert.match(html, /right:max\(12px,env\(safe-area-inset-right\)\)/, "Desktop floating WhatsApp button must sit slightly closer to the right edge");
 assert.match(html, /right:max\(10px,env\(safe-area-inset-right\)\)/, "Mobile floating WhatsApp button must sit slightly closer to the right edge");
@@ -259,8 +256,9 @@ const appointmentFormMarkup = appointmentFormStart >= 0 && appointmentFormEnd > 
   ? html.slice(appointmentFormStart, appointmentFormEnd + "</form>".length)
   : "";
 const appointmentFormTag = appointmentFormStart >= 0 ? html.slice(appointmentFormStart, html.indexOf(">", appointmentFormStart) + 1) : "";
-assert.ok(appointmentFormMarkup.includes('id="appointment-name"') && appointmentFormMarkup.includes('id="appointment-phone"') && appointmentFormMarkup.includes('id="appointment-service"'), "Appointment form must request only name, mobile number, and service");
-assert.ok(appointmentFormMarkup.includes('type="submit"') && appointmentFormTag.includes("معاينة تفاعلية فقط؛ لا تدخل بيانات شخصية حقيقية؛ لا يتم إرسال البيانات أو حفظها.") && html.includes("لم يُرسل طلبك ولم تُحفظ أي بيانات"), "Demo form must disclose its non-transmitting behavior");
+assert.ok(appointmentFormMarkup.includes('id="appointment-service"') && !appointmentFormMarkup.includes('id="appointment-name"') && !appointmentFormMarkup.includes('id="appointment-phone"'), "Demo form must offer only a non-personal service selector");
+assert.ok(appointmentFormMarkup.includes('type="submit"') && appointmentFormTag.includes('aria-describedby="appointment-demo-note"') && consultationMarkup.includes("لا تكتب اسمك أو رقم هاتفك أو أي معلومات شخصية") && consultationMarkup.includes("لن تُرسل أي بيانات أو تُحفظ") && html.includes("لم يُرسل أي طلب ولم تُرسل أو تُحفظ بيانات"), "Demo form must visibly disclose that it collects no personal data and transmits/stores nothing");
+assert.doesNotMatch(appointmentFormMarkup, /type="(?:text|tel|email)"|name="(?:name|phone|email)"/i, "Demo form must not request personal information");
 assert.doesNotMatch(appointmentFormTag, /\baction=/i, "Demo form must not claim a live collection endpoint");
 const anchorHrefs = [...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]);
 assert.equal(
@@ -348,12 +346,12 @@ assert.match(caseStudy, /10 أقسام رئيسية/);
 assert.match(caseStudy, /تسعة أسئلة/);
 assert.match(caseStudy, /ثلاثة أزرار واتساب/);
 assert.match(caseStudy, /«اطلب استشارة»/);
-assert.match(caseStudy, /نموذج عرض مختصر.*الاسم.*رقم الجوال.*الخدمة/);
+assert.match(caseStudy, /اختيار خدمة افتراضية من قائمة واحدة فقط/);
 assert.match(productionAudit, /10 main content sections/);
 assert.match(productionAudit, /9 native details entries/);
 assert.match(productionAudit, /one floating WhatsApp control/);
 
 console.log("RUWA repository consistency: PASS");
-console.log("Sections: 10 | Reviews: verified-review slots only | FAQ: 9 | Contact: three disclosed WhatsApp actions plus one non-transmitting appointment form");
+console.log("Sections: 10 | Reviews: verified-review slots only | FAQ: 9 | Contact: disclosed WhatsApp actions plus a service-only, non-transmitting demo interaction");
 console.log("ARIA controls: all targets exist | Hero AI illustration disclosure: present");
 console.log("Repository root and legacy preview paths: redirect to whitening-2026.html");
