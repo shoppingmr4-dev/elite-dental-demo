@@ -1,0 +1,110 @@
+name: RUWA Intrinsic Caption Width A-B
+
+on:
+  push:
+    branches:
+      - experiment/ruwa-caption-intrinsic-width-ab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruwa-caption-intrinsic-ab-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  browser-ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated experiment
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+        timeout-minutes: 3
+
+      - name: Verify exact base, one-declaration HTML diff, and protected image
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=ad82a87b49df525018d9ba48dbef799860ea93ec
+          PROD=1b6c567f39d4465632b02d59d13cea5763d31150
+          HERO=170e1f3df855525aa96f75eface14dd0b7c1c674
+          test "$(git merge-base HEAD "$BASE")" = "$BASE"
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "$HERO"
+          git diff --check "$BASE"...HEAD
+          git diff --unified=0 "$BASE"...HEAD -- whitening-2026.html > /tmp/page.diff
+          cat /tmp/page.diff
+          test "$(grep -c '^-.*hero-portrait-caption.*width:100%' /tmp/page.diff)" -eq 1
+          test "$(grep -c '^+.*hero-portrait-caption' /tmp/page.diff)" -eq 1
+          ! grep -qE '^[+-].*hero-copy' /tmp/page.diff
+          git diff --name-only "$BASE"...HEAD | sort > /tmp/changed-files
+          printf '%s\n' '.github/workflows/ruwa-caption-intrinsic-width-ab.yml' 'tests/ruwa-caption-intrinsic-width-ab.mjs' 'whitening-2026.html' | sort > /tmp/expected-files
+          diff -u /tmp/expected-files /tmp/changed-files
+          git fetch --no-tags --depth=1 origin "$PROD"
+          test "$(git rev-parse FETCH_HEAD:assets/ruwa-hero-90-768.webp)" = "$HERO"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+        timeout-minutes: 3
+
+      - name: Install dependencies
+        run: npm install --no-fund
+        timeout-minutes: 5
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        timeout-minutes: 8
+
+      - name: Prepare immutable existing-candidate and modified-candidate servers
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=ad82a87b49df525018d9ba48dbef799860ea93ec
+          git archive "$BASE" | tar -x -C "$RUNNER_TEMP"
+          python3 -m http.server 4173 --directory "$RUNNER_TEMP" > "$RUNNER_TEMP/base-server.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/base-server.pid"
+          python3 -m http.server 4174 --directory "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/candidate-server.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/candidate-server.pid"
+          for port in 4173 4174; do
+            for attempt in $(seq 1 30); do
+              curl --fail --silent "http://127.0.0.1:$port/whitening-2026.html" -o /dev/null && break
+              sleep 1
+            done
+            curl --fail --silent "http://127.0.0.1:$port/whitening-2026.html" -o /dev/null
+          done
+
+      - name: Run six cold-cache A/B pairs at mobile and desktop viewports
+        id: browser_ab
+        env:
+          BASELINE_URL: http://127.0.0.1:4173/whitening-2026.html
+          CANDIDATE_URL: http://127.0.0.1:4174/whitening-2026.html
+          ARTIFACT_DIR: artifacts/caption-intrinsic-ab
+        run: node tests/ruwa-caption-intrinsic-width-ab.mjs
+
+      - name: Record run disposition
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p artifacts/caption-intrinsic-ab
+          printf 'run_id=%s\ncommit=%s\ncomparison_step=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "${{ steps.browser_ab.outcome }}" > artifacts/caption-intrinsic-ab/run-status.txt
+          {
+            echo "## RUWA intrinsic caption width A/B"
+            echo "- Run: $GITHUB_RUN_ID"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Browser test: ${{ steps.browser_ab.outcome }}"
+            echo "- Existing candidate base: ad82a87b49df525018d9ba48dbef799860ea93ec"
+            echo "- Protected Hero image blob: $(git rev-parse HEAD:assets/ruwa-hero-90-768.webp 2>/dev/null || echo unavailable)"
+            echo "- No Lighthouse claim, merge, deployment, production change, or PR change."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload raw JSON, CDP font data, network logs, and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruwa-caption-intrinsic-width-ab-${{ github.run_id }}
+          path: artifacts/caption-intrinsic-ab/
+          if-no-files-found: warn
+          retention-days: 30
