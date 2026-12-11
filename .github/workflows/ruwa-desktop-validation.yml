@@ -1,0 +1,50 @@
+name: RUWA Final Desktop Validation
+on:
+  push:
+    branches:
+      - experiment/ruwa-final-desktop-validation
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v7
+        with: {node-version: "24"}
+      - run: npm install --no-fund
+        timeout-minutes: 5
+      - run: npx playwright install --with-deps chromium
+        timeout-minutes: 8
+      - name: Verify baseline and protected asset
+        run: |
+          set -euo pipefail
+          BASE=1b6c567f39d4465632b02d59d13cea5763d31150
+          test "$(git merge-base HEAD "$BASE")" = "$BASE"
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+      - name: Start baseline and candidate servers
+        run: |
+          mkdir -p /tmp/base
+          git archive 1b6c567f39d4465632b02d59d13cea5763d31150 | tar -x -C /tmp/base
+          python3 -m http.server 4173 --directory /tmp/base >/tmp/base.log 2>&1 &
+          python3 -m http.server 4174 --directory "$GITHUB_WORKSPACE" >/tmp/candidate.log 2>&1 &
+          for p in 4173 4174; do for i in $(seq 1 30); do curl -fsS http://127.0.0.1:$p/whitening-2026.html >/dev/null && break || sleep 1; done; done
+      - name: Run six desktop comparisons per version
+        env:
+          BASELINE_URL: http://127.0.0.1:4173/whitening-2026.html
+          CANDIDATE_URL: http://127.0.0.1:4174/whitening-2026.html
+        run: node tests/ruwa-desktop-validation.mjs
+      - name: Record status
+        if: always()
+        run: |
+          mkdir -p artifacts/desktop-validation
+          printf 'run=%s\ncommit=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" > artifacts/desktop-validation/run-status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ruwa-desktop-validation-${{ github.run_id }}
+          path: artifacts/desktop-validation/
+          if-no-files-found: warn
+          retention-days: 14
