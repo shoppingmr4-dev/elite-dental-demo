@@ -46,7 +46,7 @@ assert.ok(visitSection.includes("الرياض") && visitSection.includes("الس
 assert.ok(visitSection.includes('<h2 id="visit-title">هذا النموذج لا يملك موقعًا فعليًا</h2>') && visitSection.includes("لا توجد عيادة أو فرع أو وجهة يمكن زيارتها"), "Location section must explicitly deny any real clinic or visitable location");
 assert.ok(visitSection.includes("لا يوجد عنوان أو فرع فعلي") && visitSection.includes("العنوان") && visitSection.includes("غير متوفر"), "Location information must not invent a street, district, or branch address");
 assert.ok(visitSection.includes("لا يتوفر عنوان أو رابط للوصول إلى موقع فعلي"), "Location panel must not provide a real-world navigation action");
-const mapImage = visitSection.match(/<img\\b[^>]*data-visit-map-image[^>]*>/)?.[0] || "";
+const mapImage = visitSection.match(/<img\b[^>]*data-visit-map-image[^>]*>/)?.[0] || "";
 assert.ok(mapImage.includes('src="assets/riyadh-schematic-map.svg"'), "Use the committed local schematic SVG illustration");
 assert.ok(mapImage.includes('loading="lazy"') && mapImage.includes('width="1200"') && mapImage.includes('height="720"'), "Local illustration must lazy-load and reserve its intrinsic dimensions");
 assert.ok(mapImage.includes('alt="رسم تجريدي مستوحى بصريًا من مدينة الرياض لأغراض العرض، ولا يحدد موقعًا جغرافيًا"'), "Illustration alt text must identify the artwork as visual inspiration, not a location");
