@@ -105,6 +105,7 @@ async function runOne(version, viewport, index) {
 
   const fallback=await capture("fonts-held");
   if(held.length===0) throw new Error(`No target WOFF2 requests intercepted in ${tag}; fallback stage is invalid.`);
+  const heldFontRequestCount=held.length;
   holdFonts=false;
   for(const req of held.splice(0)) await cdp.send("Fetch.continueRequest",{requestId:req.requestId});
   await Promise.race([
@@ -114,7 +115,7 @@ async function runOne(version, viewport, index) {
   await page.waitForTimeout(1000);
   const settled=await capture("fonts-settled");
   await fs.writeFile(path.join(out,`${tag}-network.json`),JSON.stringify(network,null,2));
-  const result={version,viewport,index,fallback,settled,heldFontRequestCount:held.length,networkRequestCount:network.length};
+  const result={version,viewport,index,fallback,settled,heldFontRequestCount,networkRequestCount:network.length};
   results.push(result);
   await context.close();
 }
