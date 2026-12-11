@@ -164,7 +164,7 @@ assert.equal([...reviewsSection.matchAll(/reviews-stars|★|★★★★★/g)].
 assert.equal([...reviewsSection.matchAll(/review-card-footer-note">مثال توضيحي/g)].length, 3, "Each sample card must carry an illustrative-example note");
 assert.doesNotMatch(html, /AggregateRating|reviewCount|ratingValue|itemprop=["']review/i, "No review or rating structured data may be added");
 assert.match(html, /القسم التاسع: الأسئلة الشائعة/);
-assert.match(html, /القسم العاشر: طلب الموعد/);
+assert.match(html, /القسم العاشر: معاينة تفاعلية/);
 assert.deepEqual([...html.matchAll(/class="section-marker-number(?: [^"]*)?" aria-hidden="true">(\d+)<\/span>/g)].map(match => match[1]), ["01","02","03","04","05","06","07","08","09","10"], "All ten visible section markers must follow the page order");
 
 
