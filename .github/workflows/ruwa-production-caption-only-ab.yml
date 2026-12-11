@@ -1,0 +1,86 @@
+name: RUWA Production Baseline Caption-Only A-B
+on:
+  push:
+    branches:
+      - experiment/ruwa-production-caption-only-ab
+permissions:
+  contents: read
+jobs:
+  isolated-caption-ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright pngjs
+          npx playwright install --with-deps chromium
+      - name: Reconstruct exact baseline A and caption-only variant B
+        env:
+          BASE_SHA: 1b6c567f39d4465632b02d59d13cea5763d31150
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ruwa-A /tmp/ruwa-B
+          git archive "$BASE_SHA" | tar -x -C /tmp/ruwa-A
+          git archive HEAD | tar -x -C /tmp/ruwa-B
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('/tmp/ruwa-A/whitening-2026.html')
+          original=p.read_text()
+          marker='@media(max-width:720px){'
+          rule='.hero-portrait-caption{width:auto;max-width:min(100%,360px);box-sizing:border-box;text-align:center}'
+          assert original.count(marker) >= 1
+          b=Path('/tmp/ruwa-B/whitening-2026.html').read_text()
+          assert b.count(rule) == 1
+          expected=original.replace(marker, marker+'\\n '+rule, 1)
+          assert b == expected, 'Variant B differs from baseline by more than the one authorized CSS rule'
+          PY
+          test "$(git rev-parse "$BASE_SHA:assets/ruwa-hero-90-768.webp")" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          test "$(git rev-parse HEAD:assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          test "$(git hash-object /tmp/ruwa-A/assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          test "$(git hash-object /tmp/ruwa-B/assets/ruwa-hero-90-768.webp)" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
+          python3 -m http.server 4175 --directory /tmp/ruwa-A >/tmp/ruwa-A.log 2>&1 &
+          python3 -m http.server 4176 --directory /tmp/ruwa-B >/tmp/ruwa-B.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:4175/whitening-2026.html >/dev/null && break || sleep 1
+          done
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:4176/whitening-2026.html >/dev/null && break || sleep 1
+          done
+      - name: Run cold-cache mobile and desktop A/B validation
+        run: node tests/ruwa-production-caption-only-ab.mjs
+      - name: Verify experiment contains only the authorized CSS delta
+        if: always()
+        env:
+          BASE_SHA: 1b6c567f39d4465632b02d59d13cea5763d31150
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess
+          base='1b6c567f39d4465632b02d59d13cea5763d31150'
+          files=subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines()
+          assert files == ['.github/workflows/ruwa-production-caption-only-ab.yml','tests/ruwa-production-caption-only-ab.mjs','whitening-2026.html'], files
+          page=subprocess.check_output(['git','show','HEAD:whitening-2026.html'],text=True)
+          original=subprocess.check_output(['git','show',base+':whitening-2026.html'],text=True)
+          marker='@media(max-width:720px){'
+          rule='.hero-portrait-caption{width:auto;max-width:min(100%,360px);box-sizing:border-box;text-align:center}'
+          assert page == original.replace(marker,marker+'\\n '+rule,1)
+          assert subprocess.check_output(['git','rev-parse','HEAD:assets/ruwa-hero-90-768.webp'],text=True).strip() == '170e1f3df855525aa96f75eface14dd0b7c1c674'
+          PY
+      - name: Save run metadata
+        if: always()
+        run: |
+          mkdir -p artifacts/production-caption-only-ab
+          printf 'run=%s\\ncommit=%s\\nbase=%s\\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "1b6c567f39d4465632b02d59d13cea5763d31150" > artifacts/production-caption-only-ab/run-status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ruwa-production-caption-only-ab-evidence
+          path: artifacts/production-caption-only-ab/
+          if-no-files-found: warn
+          retention-days: 14
