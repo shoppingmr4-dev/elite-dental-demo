@@ -37,7 +37,7 @@ jobs:
           assert original.count(marker) >= 1
           b=Path('/tmp/ruwa-B/whitening-2026.html').read_text()
           assert b.count(rule) == 1
-          expected=original.replace(marker, marker+'\\n '+rule, 1)
+          expected=original.replace(marker, marker+chr(10)+' '+rule, 1)
           assert b == expected, 'Variant B differs from baseline by more than the one authorized CSS rule'
           PY
           test "$(git rev-parse "$BASE_SHA:assets/ruwa-hero-90-768.webp")" = "170e1f3df855525aa96f75eface14dd0b7c1c674"
@@ -69,7 +69,7 @@ jobs:
           original=subprocess.check_output(['git','show',base+':whitening-2026.html'],text=True)
           marker='@media(max-width:720px){'
           rule='.hero-portrait-caption{width:auto;max-width:min(100%,360px);box-sizing:border-box;text-align:center}'
-          assert page == original.replace(marker,marker+'\\n '+rule,1)
+          assert page == original.replace(marker,marker+chr(10)+' '+rule,1)
           assert subprocess.check_output(['git','rev-parse','HEAD:assets/ruwa-hero-90-768.webp'],text=True).strip() == '170e1f3df855525aa96f75eface14dd0b7c1c674'
           PY
       - name: Save run metadata
