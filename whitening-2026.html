@@ -189,7 +189,10 @@ body.dialog-open{overflow:hidden}
 .appointment-form-kicker{display:block;margin-bottom:6px;color:var(--blue-deep);font-size:11px;font-weight:800}
 .appointment-form-heading h3{margin:0 0 7px;font-family:var(--display);font-size:clamp(21px,2.3vw,27px);line-height:1.45}
 .appointment-form-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.85}
-/* The demo note is intentionally removed; keep the form grid. */
+.appointment-demo-note{margin:16px 0;padding:13px 15px;border:1px solid rgba(24,122,128,.2);border-right:3px solid var(--blue);border-radius:11px;background:#EAF3F8;color:var(--ink2);font-size:12px;line-height:1.9}
+.appointment-demo-note strong{display:block;margin-bottom:4px;color:var(--blue-deep);font-size:12px;font-weight:800}
+.appointment-demo-note p{margin:0}
+/* The demo intentionally offers a service-only sample interaction; it collects no personal details. */
 .appointment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .appointment-field{display:flex;flex-direction:column;gap:7px;min-width:0}
 .appointment-field--wide{grid-column:1/-1}
@@ -288,10 +291,7 @@ body.dialog-open{overflow:hidden}
 .visit-location-details li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
 .visit-location-details span{color:var(--muted);font-size:11px;font-weight:700;line-height:1.6}
 .visit-location-details strong{color:var(--ink);font-family:var(--display);font-size:13px;font-weight:800;line-height:1.7}
-.visit-map-action{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;margin-top:16px;padding:10px 15px;border:0;border-radius:13px;background:var(--blue);color:#FFFFFF;font-size:12px;font-weight:800;line-height:1.6;text-align:center;box-shadow:0 7px 18px rgba(24,122,128,.16);transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
-.visit-map-action:hover{transform:translateY(-2px);background:var(--blue-deep);box-shadow:0 10px 24px rgba(24,122,128,.2)}
-.visit-map-action:focus-visible{outline:3px solid var(--coral);outline-offset:4px}
-.visit-map-action svg{width:17px;height:17px;flex:none}
+.visit-map-action{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;margin-top:16px;padding:10px 15px;border:1px solid var(--line);border-radius:13px;background:#FFFFFF;color:var(--muted);font-size:12px;font-weight:700;line-height:1.6;text-align:center}
 .visit-note{margin:17px 0 0;padding:14px 15px;border-right:3px solid var(--blue);border-radius:10px;background:#FFFFFF;color:var(--ink2);font-size:11px;line-height:2}
 @media(max-width:900px){.visit-layout{grid-template-columns:1fr}.visit-map-image-frame{min-height:390px}.visit-info-panel{gap:20px}}
 @media(max-width:600px){.visit-head{margin-bottom:24px}.visit-layout{gap:13px}.visit-map-stage{border-radius:18px}.visit-map-image-frame{min-height:300px;aspect-ratio:4/3}.visit-map-city-tag{top:13px;right:13px;min-height:37px;padding:7px 11px;font-size:10px}.visit-map-caption{padding:14px 16px}.visit-info-panel{gap:17px;padding:20px;border-radius:18px}.visit-map-action{width:100%;font-size:11px}.visit-note{font-size:10px}}
@@ -2153,55 +2153,52 @@ main > section:not(.hero){
 
  
 <section class="content-section visit-section" id="visit" aria-labelledby="visit-title">
- <div class="wrap">
-  <header class="section-head visit-head">
-   <span class="eyebrow section-marker section-marker--paper" role="group" aria-label="القسم الثامن: الموقع وطرق الوصول">
-    <span class="section-marker-number" aria-hidden="true">08</span>
-    <span class="section-marker-divider" aria-hidden="true"></span>
-    <span class="section-marker-label">الموقع وطرق الوصول</span>
-   </span>
-   <h2 id="visit-title">زورونا في حيّ العليا بالرياض</h2>
-   <p>في موقع حيوي يسهل الوصول إليه، صُمّمت تجربة الزيارة لتكون واضحة ومريحة من لحظة التخطيط وحتى الوصول.</p>
-  </header>
-  <div class="visit-layout">
-   <figure class="visit-map-stage" aria-labelledby="visit-map-caption">
-    <div class="visit-map-image-frame">
-     <img class="visit-map-image" data-visit-map-image src="assets/riyadh-schematic-map.svg" alt="تصوير تجريدي مستوحى من حي العليا، لا يمثّل خريطة جغرافية" width="1200" height="720" loading="lazy" decoding="async">
-     <span class="visit-map-city-tag">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
-      حيّ العليا · الرياض
-     </span>
-    </div>
-    <div class="visit-map-fallback" data-visit-map-fallback hidden role="status">
-     <span>تعذّر عرض المخطط التوضيحي.</span>
-    </div>
-    <figcaption class="visit-map-caption" id="visit-map-caption">
-     <span class="visit-map-caption-title">حيّ العليا · الرياض</span>
-     <span class="visit-map-caption-source">منطقة حيوية بالقرب من المحاور الرئيسية</span>
-    </figcaption>
-   </figure>
-   <aside class="visit-info-panel" aria-label="معلومات موقع رُواء في حي العليا بالرياض">
-    <div>
-     <p class="visit-info-kicker">الرياض · المملكة العربية السعودية</p>
-     <h3>شارع العليا، حيّ العليا</h3>
-     <p class="visit-info-copy">يقع حيّ العليا ضمن أبرز المناطق الحيوية في الرياض، مع سهولة الوصول إليه عبر الطرق الرئيسية وخيارات النقل العام.</p>
-     <ul class="visit-location-details" aria-label="تفاصيل الموقع">
-      <li><span>الشارع</span><strong>شارع العليا</strong></li>
-      <li><span>الحي</span><strong>حيّ العليا</strong></li>
-      <li><span>المدينة</span><strong>الرياض، المملكة العربية السعودية</strong></li>
-     </ul>
-    </div>
-    <div>
-     <a class="visit-map-action" data-visit-map-link href="https://www.google.com/maps/search/?api=1&amp;query=Olaya+Street%2C+Al+Olaya%2C+Riyadh%2C+Saudi+Arabia" target="_blank" rel="noopener noreferrer" aria-label="استكشف شارع العليا في خرائط Google في نافذة جديدة">
-      <span>استكشف المنطقة على الخريطة</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
-     </a>
-    </div>
-   </aside>
+  <div class="wrap">
+   <header class="section-head visit-head">
+    <span class="eyebrow section-marker section-marker--paper" role="group" aria-label="القسم الثامن: التصوّر المكاني">
+     <span class="section-marker-number" aria-hidden="true">08</span>
+     <span class="section-marker-divider" aria-hidden="true"></span>
+     <span class="section-marker-label">تصوّر مكاني تجريبي</span>
+    </span>
+    <h2 id="visit-title">هذا النموذج لا يملك موقعًا فعليًا</h2>
+    <p>يعرض هذا القسم تصورًا بصريًا لكيفية تقديم معلومات الموقع في مشروع تصميمي؛ ولا توجد عيادة أو فرع أو وجهة يمكن زيارتها.</p>
+   </header>
+   <div class="visit-layout">
+    <figure class="visit-map-stage" aria-labelledby="visit-map-caption">
+     <div class="visit-map-image-frame">
+      <img class="visit-map-image" data-visit-map-image src="assets/riyadh-schematic-map.svg" alt="رسم تجريدي مستوحى بصريًا من مدينة الرياض لأغراض العرض، ولا يحدد موقعًا جغرافيًا" width="1200" height="720" loading="lazy" decoding="async">
+      <span class="visit-map-city-tag">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
+       تصوّر بصري · الرياض
+      </span>
+     </div>
+     <div class="visit-map-fallback" data-visit-map-fallback hidden role="status">
+      <span>تعذّر عرض الرسم التوضيحي.</span>
+     </div>
+     <figcaption class="visit-map-caption" id="visit-map-caption">
+      <span class="visit-map-caption-title">رسم تجريدي مستوحى من الرياض</span>
+      <span class="visit-map-caption-source">لا يمثّل خريطة جغرافية أو موقعًا لعيادة</span>
+     </figcaption>
+    </figure>
+    <aside class="visit-info-panel" aria-label="توضيح حدود التصوّر المكاني التجريبي">
+     <div>
+      <p class="visit-info-kicker">تصوّر بصري · الرياض، السعودية</p>
+      <h3>لا يوجد عنوان أو فرع فعلي</h3>
+      <p class="visit-info-copy">رُواء هنا نموذج تصميمي ضمن معرض أعمال Apex Studio. الإشارة إلى الرياض مصدر إلهام بصري فقط، وليست تحديدًا لموقع عيادة.</p>
+      <ul class="visit-location-details" aria-label="حدود معلومات الموقع في النموذج">
+       <li><span>حالة العيادة</span><strong>لا توجد عيادة فعلية</strong></li>
+       <li><span>العنوان</span><strong>غير متوفر</strong></li>
+       <li><span>الرسم</span><strong>توضيحي فقط</strong></li>
+      </ul>
+     </div>
+     <div>
+      <div class="visit-map-action" role="note">لا يتوفر عنوان أو رابط للوصول إلى موقع فعلي</div>
+     </div>
+    </aside>
+   </div>
+   <p class="visit-note">تنبيه: رُواء في هذه الصفحة نموذج تصميمي ضمن معرض أعمال Apex Studio، ولا توجد عيادة فعلية أو فرع أو عنوان أو موقع يمكن زيارته. الرسم مستوحى من الرياض لأغراض العرض فقط، ولا يحدد مكانًا حقيقيًا.</p>
   </div>
-  <p class="visit-note">حيّ العليا اختيار تصوّري لأغراض العرض فقط، وليس موقعًا معتمدًا لفرع رُواء. والصورة عمل توضيحي لا يمثّل خريطة جغرافية أو عنوانًا فعليًا للعيادة.</p>
- </div>
-</section>
+ </section>
 
  <section class="content-section faq-section" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
@@ -2273,39 +2270,31 @@ main > section:not(.hero){
      </div>
     </div>
     <div class="appointment-card">
-     <div class="appointment-form-heading">
-      <span class="appointment-form-kicker">خطوتك الأولى</span>
-      <h3 id="appointment-form-title">اطلب تقييمًا مبدئيًا</h3>
-      <p>اختر الخدمة التي ترغب في الاستفسار عنها وأكمل بيانات التواصل.</p>
-      
-     </div>
-     <form id="appointment-request-form" aria-labelledby="appointment-form-title" aria-description="معاينة تفاعلية فقط؛ لا تدخل بيانات شخصية حقيقية؛ لا يتم إرسال البيانات أو حفظها." autocomplete="off">
-      <div class="appointment-fields">
-       <div class="appointment-field">
-        <label for="appointment-name">الاسم</label>
-        <input id="appointment-name" name="name" type="text" placeholder="اكتب اسمك" minlength="2" maxlength="80" required>
-       </div>
-       <div class="appointment-field">
-        <label for="appointment-phone">رقم الهاتف</label>
-        <div class="appointment-phone-input-wrap">
-         <input id="appointment-phone" name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" pattern="[0-9+() -]{8,18}" maxlength="18" required>
-         <span class="appointment-phone-inline-label" dir="rtl">رقم الجوال</span>
+      <div class="appointment-form-heading">
+       <span class="appointment-form-kicker">تفاعل توضيحي</span>
+       <h3 id="appointment-form-title">استعرض اختيار الخدمة</h3>
+       <p>اختر خدمة افتراضية لمعاينة شكل هذا العنصر في التصميم فقط.</p>
+      </div>
+      <div class="appointment-demo-note" id="appointment-demo-note" role="note">
+       <strong>نموذج تجريبي فقط — لا تدخل بيانات شخصية</strong>
+       <p>لا تكتب اسمك أو رقم هاتفك أو أي معلومات شخصية. اختر خدمة افتراضية فقط؛ لن تُرسل أي بيانات أو تُحفظ، ولن يُنشأ موعد أو طلب حقيقي.</p>
+      </div>
+      <form id="appointment-request-form" aria-labelledby="appointment-form-title" aria-describedby="appointment-demo-note" autocomplete="off">
+       <div class="appointment-fields">
+        <div class="appointment-field appointment-field--wide">
+         <label for="appointment-service">الخدمة في المثال التوضيحي</label>
+         <select id="appointment-service" name="service" required>
+          <option value="" selected disabled>اختر خدمة افتراضية</option>
+          <option value="whitening">تبييض الأسنان</option>
+          <option value="consultation">فحص واستشارة</option>
+          <option value="other">خدمة أخرى</option>
+         </select>
         </div>
        </div>
-       <div class="appointment-field appointment-field--wide">
-        <label for="appointment-service">الخدمة المطلوبة</label>
-        <select id="appointment-service" name="service" required>
-         <option value="" selected disabled>اختر الخدمة</option>
-         <option value="whitening">تبييض الأسنان</option>
-         <option value="consultation">فحص واستشارة</option>
-         <option value="other">خدمة أخرى</option>
-        </select>
-       </div>
-      </div>
-      <button class="appointment-submit" type="submit">إرسال طلب الموعد</button>
-      <p class="appointment-status" id="appointment-form-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
-     </form>
-    </div>
+       <button class="appointment-submit" type="submit">معاينة اختيار الخدمة</button>
+       <p class="appointment-status" id="appointment-form-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+      </form>
+     </div>
    </div>
   </div>
  </section>
@@ -3142,7 +3131,7 @@ main > section:not(.hero){
  form.addEventListener("submit",event=>{
   event.preventDefault();
   status.hidden=false;
-  status.textContent="هذه معاينة تفاعلية فقط؛ لم يُرسل طلبك ولم تُحفظ أي بيانات. عند تخصيص الصفحة لعيادة فعلية، يلزم ربط النموذج بنظام استقبال آمن.";
+  status.textContent="تمت معاينة التفاعل فقط. لم يُرسل أي طلب ولم تُرسل أو تُحفظ بيانات، ولا يوجد موعد محجوز.";"
   form.reset();
   status.focus();
  });
