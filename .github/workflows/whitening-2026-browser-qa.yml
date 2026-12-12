@@ -276,12 +276,12 @@ jobs:
 
       - name: Verify the immutable public RUWA preview in desktop Chromium
         env:
-          PUBLIC_PREVIEW_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
+          PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
         run: node tests/whitening-2026-public-preview-qa.mjs
 
       - name: Capture three real Chrome performance traces from the immutable public mobile preview
         env:
-          PUBLIC_PREVIEW_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
+          PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
         run: |
           mkdir -p artifacts/whitening-2026/traces
           node --input-type=module <<'NODE'
@@ -299,6 +299,16 @@ jobs:
                 isMobile: true,
                 hasTouch: true
               });
+              // rawcdn.githack requires its documented confirmation cookie for HTML delivery.
+              await context.addCookies([{
+                name: "__Http-phish",
+                value: "1",
+                domain: "rawcdn.githack.com",
+                path: "/",
+                httpOnly: true,
+                secure: true,
+                sameSite: "Lax"
+              }]);
               await context.addInitScript(() => {
                 window.__ruwaLcpEntries = [];
                 try {
