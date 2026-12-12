@@ -973,13 +973,23 @@ body,button,input,select,textarea{font-family:var(--body)}
  align-self:center;
 }
 /* Keep the label exactly tied to its parent's responsive typography at every scroll state. */
-.site-header a.header-action > span {
- /* Prevent browser text autosizing from shrinking the label independently of its CTA. */
- -webkit-text-size-adjust:none !important;
- text-size-adjust:none !important;
+.site-header .header-action > span {
+ /* Mirror the CTA's exact scroll-linked font curve; do not rely on inherited text autosizing. */
+ -webkit-text-size-adjust:100% !important;
+ text-size-adjust:100% !important;
  font:inherit !important;
- font-size:inherit !important;
+ font-size:calc(14px - 2px * var(--header-progress,0)) !important;
  line-height:inherit !important;
+}
+@media(max-width:720px) {
+ .site-header .header-action > span {
+  font-size:calc(11px - 1px * var(--header-progress,0)) !important;
+ }
+}
+@media(max-width:390px) {
+ .site-header .header-action > span {
+  font-size:calc(10.5px - .5px * var(--header-progress,0)) !important;
+ }
 }
 .site-header .header-action::before {
  content:"";
