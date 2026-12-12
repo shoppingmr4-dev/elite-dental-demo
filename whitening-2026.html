@@ -969,9 +969,9 @@ body,button,input,select,textarea{font-family:var(--body)}
 }
 /* Keep the CTA label tied to the responsive button typography at every scroll state. */
 .site-header .header-action > span {
- /* Keep the label locked to the CTA font metrics in expanded and compact states. */
- font-size:inherit !important;
- line-height:inherit !important;
+ /* Mirror the CTA's exact scroll-linked font metrics; do not depend on inherited text sizing. */
+ font-size:calc(14px - 2px * var(--header-progress)) !important;
+ line-height:calc(14px - 2px * var(--header-progress)) !important;
 }
 .site-header .header-action::before {
  content:"";
