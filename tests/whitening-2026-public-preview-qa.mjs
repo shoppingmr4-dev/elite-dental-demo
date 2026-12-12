@@ -59,31 +59,18 @@ try {
       assert.match(socialMeta.pageDescription, /تبييض الأسنان وخياراته، وأسباب تغيّر اللون/, "Search description must explain the whitening content without a demo label");
       assert.ok(socialMeta.imageAlt.includes("صورة توضيحية لطبيب أسنان"), "Open Graph image alt must accurately describe the portrait");
       const footerDisclosure=await page.locator(".footer-notes").innerText();
-      const phoneContrast = await page.locator(".appointment-phone-inline-label").evaluate(element => {
-        const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number).map(channel => {
-          const normalized = channel / 255;
-          return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
-        });
-        const luminance = value => {
-          const channels = rgb(value);
-          return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-        };
-        const foreground = getComputedStyle(element).color;
-        const background = getComputedStyle(element.parentElement.querySelector("input")).backgroundColor;
-        const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
-        return {
-          foreground,
-          background,
-          ratio: (values[0] + 0.05) / (values[1] + 0.05),
-          placeholder: getComputedStyle(element.parentElement.querySelector("input"), "::placeholder").color
-        };
-      });
-      assert.ok(phoneContrast.ratio >= 4.5,
-        `Phone inline label must meet WCAG AA 4.5:1 contrast: ${JSON.stringify(phoneContrast)}`);
-      assert.equal(phoneContrast.foreground, "rgb(106, 119, 125)",
-        `Phone inline label must use the approved minimal contrast correction: ${JSON.stringify(phoneContrast)}`);
-      assert.equal(phoneContrast.placeholder, phoneContrast.foreground,
-        `Phone placeholder and inline label must retain consistent contrast: ${JSON.stringify(phoneContrast)}`);
+      const demoNote = page.locator("#appointment-demo-note");
+      assert.equal(await demoNote.getAttribute("role"), "note",
+        "The appointment demo must expose its privacy disclosure as a note");
+      const demoNoteText = (await demoNote.innerText()).replace(/\\s+/g, " ").trim();
+      assert.ok(demoNoteText.includes("لا تكتب اسمك أو رقم هاتفك أو أي معلومات شخصية"),
+        `The appointment demo must clearly prohibit entering personal information: ${demoNoteText}`);
+      assert.equal(await page.locator("#appointment-request-form").getAttribute("aria-describedby"),
+        "appointment-demo-note", "The form must be programmatically associated with its privacy disclosure");
+      assert.equal(await page.locator("#appointment-request-form input, #appointment-request-form textarea").count(), 0,
+        "The demo form must not collect names, phone numbers, or free-text personal information");
+      assert.equal(await page.locator("#appointment-request-form select[name='service']").count(), 1,
+        "The demo form must expose only its non-personal service selector");
       const footerLogoLink = page.locator("a.footer-brand-link");
       const footerLogoVisibleText = (await footerLogoLink.innerText()).replace(/\s+/g, " ").trim();
       const footerLogoAccessibleName = await footerLogoLink.getAttribute("aria-label");
