@@ -219,7 +219,7 @@ assert.equal(contactActions.filter(action => action === "phone").length, 1, "The
 const contactHeaderScanStart = html.indexOf('<header class="site-header"');
 const contactHeaderScanEnd = html.indexOf("</header>", contactHeaderScanStart) + "</header>".length;
 const contactHeaderMarkup = html.slice(contactHeaderScanStart, contactHeaderScanEnd);
-assert.ok(contactHeaderMarkup.includes('<a class="header-action phone-cta" href="#consultation"><svg class="phone-brand-icon"') && contactHeaderMarkup.includes('<span style="font-size:var(--header-action-label-size)!important;line-height:var(--header-action-label-size)!important">اتصل بنا</span>'), "Header Contact CTA must include a phone icon and lead to the appointment form without inventing a number");
+assert.ok(contactHeaderMarkup.includes('<a class="header-action phone-cta" href="#consultation"><svg class="phone-brand-icon"') && contactHeaderMarkup.includes('<span>اتصل بنا</span>'), "Header Contact CTA must include a phone icon and lead to the appointment form without inventing a number");
 
 assert.match(html, /id=["']whatsapp-float["']/);
 assert.match(html, /class=["']whatsapp-float["']/);
