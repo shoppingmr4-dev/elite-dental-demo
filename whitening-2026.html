@@ -923,6 +923,9 @@ body,button,input,select,textarea{font-family:var(--body)}
   min-height: calc(36px - 1px * var(--header-progress));
   padding-inline: calc(10px - 1px * var(--header-progress));
   font-size: calc(10.5px - .5px * var(--header-progress));
+  /* Keep the narrow-screen CTA's flex geometry deterministic across scroll restoration. */
+  width: calc(83px - 3px * var(--header-progress));
+  flex: 0 0 calc(83px - 3px * var(--header-progress));
  }
  .site-header .menu-toggle {
   width: 36px;
