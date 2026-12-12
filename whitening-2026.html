@@ -922,7 +922,7 @@ body,button,input,select,textarea{font-family:var(--body)}
  .site-header .header-action {
   min-height: calc(36px - 1px * var(--header-progress));
   padding-inline: calc(10px - 1px * var(--header-progress));
-  font-size: 10.5px;
+  font-size: calc(10.5px - .5px * var(--header-progress));
   /* Keep the narrow-screen CTA's flex geometry deterministic across scroll restoration. */
   width: calc(83px - 3px * var(--header-progress));
   flex: 0 0 calc(83px - 3px * var(--header-progress));
@@ -970,31 +970,10 @@ body,button,input,select,textarea{font-family:var(--body)}
  flex:0 0 auto;
  align-self:center;
 }
-/* Keep the CTA label tied to the responsive button typography at every scroll state. */
+/* Keep the label exactly tied to its parent's responsive typography at every scroll state. */
 .site-header .header-action > span {
- /* Match the parent's scroll-linked font metrics explicitly; do not rely on inherited text sizing. */
- font-size:calc(14px - 2px * var(--header-progress)) !important;
- line-height:calc(14px - 2px * var(--header-progress)) !important;
-}
-@media(max-width:720px) {
- .site-header .header-action > span {
-  font-size:calc(11px - 1px * var(--header-progress)) !important;
-  line-height:calc(11px - 1px * var(--header-progress)) !important;
- }
-}
-@media(max-width:390px) {
- .site-header .header-action > span {
-  font-size:10.5px !important;
-  line-height:10.5px !important;
- }
-}
-@media(max-width:390px) {
- /* Keep the tiny-screen label and its parent on matching compact metrics. */
- .site-header.is-compact .header-action { font-size:10px; }
- .site-header.is-compact .header-action > span {
-  font-size:10px !important;
-  line-height:10px !important;
- }
+ font-size:1em !important;
+ line-height:1 !important;
 }
 .site-header .header-action::before {
  content:"";
