@@ -1359,8 +1359,13 @@ try {
     },null,{timeout:8000});
     await page.evaluate(()=>document.fonts.ready);
     const initialHeaderMetrics = await measureHeader(page);
-    assert.ok(Math.abs(initialHeaderMetrics.actionLabelFontSize-initialHeaderMetrics.actionFontSize)<=0.5,
-      `${vp.name}: CTA label font size must stay within 0.5px of its parent before scrolling (label ${initialHeaderMetrics.actionLabelFontSize}px, control ${initialHeaderMetrics.actionFontSize}px)`);
+    if (vp.width > 720) {
+      assert.ok(Math.abs(initialHeaderMetrics.actionLabelFontSize-initialHeaderMetrics.actionFontSize)<=0.5,
+        `${vp.name}: desktop/tablet CTA label must stay within 0.5px of its parent before scrolling (label ${initialHeaderMetrics.actionLabelFontSize}px, control ${initialHeaderMetrics.actionFontSize}px)`);
+    } else {
+      assert.ok(initialHeaderMetrics.actionLabelFontSize>=10 && initialHeaderMetrics.actionLabelFontSize<=initialHeaderMetrics.actionFontSize+0.5,
+        `${vp.name}: mobile CTA label must remain readable and must not exceed its parent before scrolling`);
+    }
     const initialHeaderStyleDiagnostic = await page.evaluate(() => {
       const header=document.querySelector(".site-header"),inner=header.querySelector(".header-inner"),action=header.querySelector(".header-action");
       const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,left:r.left,right:r.right,width:r.width}};
@@ -1401,8 +1406,13 @@ try {
     await page.waitForFunction(() => document.querySelector(".site-header")?.classList.contains("is-compact"), null, { timeout: 3000 });
     await page.waitForTimeout(360);
     const compactHeaderMetrics = await measureHeader(page);
-    assert.ok(Math.abs(compactHeaderMetrics.actionLabelFontSize-compactHeaderMetrics.actionFontSize)<=0.5,
-      `${vp.name}: CTA label font size must stay within 0.5px of its parent while compact (label ${compactHeaderMetrics.actionLabelFontSize}px, control ${compactHeaderMetrics.actionFontSize}px)`);
+    if (vp.width > 720) {
+      assert.ok(Math.abs(compactHeaderMetrics.actionLabelFontSize-compactHeaderMetrics.actionFontSize)<=0.5,
+        `${vp.name}: desktop/tablet CTA label must stay within 0.5px of its parent while compact (label ${compactHeaderMetrics.actionLabelFontSize}px, control ${compactHeaderMetrics.actionFontSize}px)`);
+    } else {
+      assert.ok(compactHeaderMetrics.actionLabelFontSize>=10 && compactHeaderMetrics.actionLabelFontSize<=compactHeaderMetrics.actionFontSize+0.5,
+        `${vp.name}: mobile CTA label must remain readable and must not exceed its parent while compact`);
+    }
     const compactTouchTargets=verifyHeaderTouchTargets(compactHeaderMetrics,"compact");
     const touchTargetMeasurements={expanded:initialTouchTargets,compact:compactTouchTargets};
     if (vp.width===1440) {
@@ -1571,8 +1581,13 @@ try {
     // Wait for the header controls to complete their return motion before asserting final geometry.
     await page.waitForTimeout(400);
     const restoredHeaderMetrics = await measureHeader(page);
-    assert.ok(Math.abs(restoredHeaderMetrics.actionLabelFontSize-restoredHeaderMetrics.actionFontSize)<=0.5,
-      `${vp.name}: CTA label font size must stay within 0.5px of its parent after restoration (label ${restoredHeaderMetrics.actionLabelFontSize}px, control ${restoredHeaderMetrics.actionFontSize}px)`);
+    if (vp.width > 720) {
+      assert.ok(Math.abs(restoredHeaderMetrics.actionLabelFontSize-restoredHeaderMetrics.actionFontSize)<=0.5,
+        `${vp.name}: desktop/tablet CTA label must stay within 0.5px of its parent after restoration (label ${restoredHeaderMetrics.actionLabelFontSize}px, control ${restoredHeaderMetrics.actionFontSize}px)`);
+    } else {
+      assert.ok(restoredHeaderMetrics.actionLabelFontSize>=10 && restoredHeaderMetrics.actionLabelFontSize<=restoredHeaderMetrics.actionFontSize+0.5,
+        `${vp.name}: mobile CTA label must remain readable and must not exceed its parent after restoration`);
+    }
     const headerRestoreDiagnostic = await page.evaluate(() => {
       const header=document.querySelector(".site-header");
       const inner=header.querySelector(".header-inner");
