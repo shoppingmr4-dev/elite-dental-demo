@@ -821,6 +821,8 @@ body,button,input,select,textarea{font-family:var(--body)}
  transition: none !important;
 }
 .site-header .header-action {
+ -webkit-text-size-adjust: 100%;
+ text-size-adjust: 100%;
  min-height: calc(42px - 5px * var(--header-progress));
  padding-inline: calc(19px - 2px * var(--header-progress));
  border-radius: calc(12px - 1px * var(--header-progress));
@@ -972,6 +974,8 @@ body,button,input,select,textarea{font-family:var(--body)}
 }
 /* Keep the label exactly tied to its parent's responsive typography at every scroll state. */
 .site-header .header-action > span {
+ -webkit-text-size-adjust:100% !important;
+ text-size-adjust:100% !important;
  font-size:1em !important;
  line-height:1 !important;
 }
