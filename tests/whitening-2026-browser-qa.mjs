@@ -56,11 +56,9 @@ async function measureHeader(page) {
     const stylesheetDiagnostics=[];
     const inspectLabelRules=(rules,media=[],sheetIndex=0)=>{
       for(const rule of rules){
-        if(rule.cssRules){
-          let nested=[];
-          try{nested=rule.cssRules}catch(error){stylesheetDiagnostics.push({sheetIndex,nestedRulesError:String(error)})}
-          if(nested.length)inspectLabelRules(nested,[...media,rule.conditionText||rule.name||rule.constructor?.name||"grouping-rule"],sheetIndex);
-        }else if(rule.selectorText && rule.style){
+        // CSSStyleRule may expose an empty cssRules list in Chromium when CSS nesting is supported.
+        // Inspect selectorText first so ordinary style rules are never skipped.
+        if(rule.selectorText && rule.style){
           let matches=false;
           try{matches=actionLabelElement.matches(rule.selectorText)}catch(error){}
           if(matches)matchedLabelRules.push({
@@ -74,6 +72,13 @@ async function measureHeader(page) {
             lineHeight:rule.style.getPropertyValue("line-height"),
             media
           });
+        }
+        let nested=[];
+        try{nested=rule.cssRules||[]}catch(error){stylesheetDiagnostics.push({sheetIndex,nestedRulesError:String(error),ruleType:rule.constructor?.name||""})}
+        if(nested.length){
+          const condition=rule.conditionText||rule.name||rule.constructor?.name||"grouping-rule";
+          const conditionMatches=rule.conditionText?matchMedia(rule.conditionText).matches:true;
+          inspectLabelRules(nested,[...media,{condition,matches:conditionMatches}],sheetIndex);
         }
       }
     };
