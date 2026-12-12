@@ -49,8 +49,45 @@ async function measureHeader(page) {
     const menuVisible=menuStyle.display!=="none" && menuStyle.visibility!=="hidden" && menu.width>0 && menu.height>0;
     const actionIconElement=document.querySelector(".header-action svg");
     const actionIcon=actionIconElement?rect(actionIconElement):null;
-    const actionFontSize=Number.parseFloat(getComputedStyle(document.querySelector(".header-action")).fontSize);
-    const actionLabelFontSize=Number.parseFloat(getComputedStyle(document.querySelector(".header-action > span")).fontSize);
+    const actionLabelElement=actionElement.querySelector(":scope > span");
+    const actionLabelStyle=getComputedStyle(actionLabelElement);
+    const actionFontStyle=getComputedStyle(actionElement);
+    const matchedFontRules=[];
+    const inspectFontRules=(rules,media=[])=>{
+      for(const rule of rules){
+        if(rule.type===CSSRule.MEDIA_RULE){
+          if(matchMedia(rule.conditionText).matches)inspectFontRules(rule.cssRules,[...media,rule.conditionText]);
+        }else if(rule.cssRules){
+          inspectFontRules(rule.cssRules,media);
+        }else if(rule.selectorText && rule.style && rule.style.getPropertyValue("font-size")){
+          try{
+            if(actionLabelElement.matches(rule.selectorText))matchedFontRules.push({
+              selector:rule.selectorText,
+              fontSize:rule.style.getPropertyValue("font-size"),
+              important:rule.style.getPropertyPriority("font-size"),
+              media
+            });
+          }catch{}
+        }
+      }
+    };
+    for(const sheet of document.styleSheets){try{inspectFontRules(sheet.cssRules)}catch{}}
+    const actionFontSize=Number.parseFloat(actionFontStyle.fontSize);
+    const actionLabelFontSize=Number.parseFloat(actionLabelStyle.fontSize);
+    const actionLabelDiagnostics={
+      viewportWidth:window.innerWidth,
+      scrollY:window.scrollY,
+      headerClass:header.className,
+      actionProgress:actionFontStyle.getPropertyValue("--header-progress"),
+      labelProgress:actionLabelStyle.getPropertyValue("--header-progress"),
+      actionFontSize:actionFontStyle.fontSize,
+      labelFontSize:actionLabelStyle.fontSize,
+      inlineStyle:actionLabelElement.getAttribute("style"),
+      textSizeAdjust:actionLabelStyle.getPropertyValue("text-size-adjust"),
+      webkitTextSizeAdjust:actionLabelStyle.getPropertyValue("-webkit-text-size-adjust"),
+      transition:actionLabelStyle.transition,
+      matchedFontRules
+    };
     const headerProgress=Number.parseFloat(getComputedStyle(header).getPropertyValue("--header-progress"));
     const linkRects=[...document.querySelectorAll("#main-nav a")].filter(link=>getComputedStyle(link).display!=="none").map(rect).sort((a,b)=>a.left-b.left);
     const navLinkGaps=linkRects.slice(0,-1).map((link,index)=>linkRects[index+1].left-link.right);
@@ -81,7 +118,7 @@ async function measureHeader(page) {
       headerWidth:headerRect.width,
       headerCenter:headerRect.left+headerRect.width/2,
       actionHeight:action.height,
-      actionFontSize,actionLabelFontSize,actionVisualHeight,actionIcon,arabicBrandSize,brandMark,brandMarkImage,headerProgress,
+      actionFontSize,actionLabelFontSize,actionLabelDiagnostics,actionVisualHeight,actionIcon,arabicBrandSize,brandMark,brandMarkImage,headerProgress,
       wordmarkSize:Number.parseFloat(getComputedStyle(document.querySelector(".brand-name strong")).fontSize),
       brand,nav,navVisibility:getComputedStyle(document.querySelector("#main-nav")).visibility,navInert:document.querySelector("#main-nav").inert,action,menu,menuVisible,
       brandNavGap:brand.left-nav.right,
@@ -1361,7 +1398,7 @@ try {
     const initialHeaderMetrics = await measureHeader(page);
     if (vp.width > 720) {
       assert.ok(Math.abs(initialHeaderMetrics.actionLabelFontSize-initialHeaderMetrics.actionFontSize)<=0.5,
-        `${vp.name}: desktop/tablet CTA label must stay within 0.5px of its parent before scrolling (label ${initialHeaderMetrics.actionLabelFontSize}px, control ${initialHeaderMetrics.actionFontSize}px)`);
+        `${vp.name}: desktop/tablet CTA label must stay within 0.5px of its parent before scrolling (label ${initialHeaderMetrics.actionLabelFontSize}px, control ${initialHeaderMetrics.actionFontSize}px; diagnostics ${JSON.stringify(initialHeaderMetrics.actionLabelDiagnostics)})`);
     } else {
       assert.ok(initialHeaderMetrics.actionLabelFontSize>=10 && initialHeaderMetrics.actionLabelFontSize<=initialHeaderMetrics.actionFontSize+0.5,
         `${vp.name}: mobile CTA label must remain readable and must not exceed its parent before scrolling`);
