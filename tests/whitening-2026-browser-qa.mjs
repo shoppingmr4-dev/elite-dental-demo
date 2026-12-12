@@ -1441,6 +1441,9 @@ try {
     // resulting micro-transition finish before measuring the expanded header.
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const initialHeaderMetrics = await measureHeader(page);
+    if (vp.width === 1366) {
+      console.log("[CTA-ROOT-CAUSE-SNAPSHOT]", JSON.stringify(initialHeaderMetrics.actionLabelDiagnostics));
+    }
     if (vp.width > 720) {
       assert.ok(Math.abs(initialHeaderMetrics.actionLabelFontSize-initialHeaderMetrics.actionFontSize)<=0.5,
         `${vp.name}: desktop/tablet CTA label must stay within 0.5px of its parent before scrolling (label ${initialHeaderMetrics.actionLabelFontSize}px, control ${initialHeaderMetrics.actionFontSize}px; diagnostics ${JSON.stringify(initialHeaderMetrics.actionLabelDiagnostics)})`);
