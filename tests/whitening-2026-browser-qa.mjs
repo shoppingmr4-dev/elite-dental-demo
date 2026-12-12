@@ -50,6 +50,7 @@ async function measureHeader(page) {
     const actionIconElement=document.querySelector(".header-action svg");
     const actionIcon=actionIconElement?rect(actionIconElement):null;
     const actionFontSize=Number.parseFloat(getComputedStyle(document.querySelector(".header-action")).fontSize);
+    const actionLabelFontSize=Number.parseFloat(getComputedStyle(document.querySelector(".header-action > span")).fontSize);
     const headerProgress=Number.parseFloat(getComputedStyle(header).getPropertyValue("--header-progress"));
     const linkRects=[...document.querySelectorAll("#main-nav a")].filter(link=>getComputedStyle(link).display!=="none").map(rect).sort((a,b)=>a.left-b.left);
     const navLinkGaps=linkRects.slice(0,-1).map((link,index)=>linkRects[index+1].left-link.right);
@@ -80,7 +81,7 @@ async function measureHeader(page) {
       headerWidth:headerRect.width,
       headerCenter:headerRect.left+headerRect.width/2,
       actionHeight:action.height,
-      actionFontSize,actionVisualHeight,actionIcon,arabicBrandSize,brandMark,brandMarkImage,headerProgress,
+      actionFontSize,actionLabelFontSize,actionVisualHeight,actionIcon,arabicBrandSize,brandMark,brandMarkImage,headerProgress,
       wordmarkSize:Number.parseFloat(getComputedStyle(document.querySelector(".brand-name strong")).fontSize),
       brand,nav,navVisibility:getComputedStyle(document.querySelector("#main-nav")).visibility,navInert:document.querySelector("#main-nav").inert,action,menu,menuVisible,
       brandNavGap:brand.left-nav.right,
@@ -1358,6 +1359,8 @@ try {
     },null,{timeout:8000});
     await page.evaluate(()=>document.fonts.ready);
     const initialHeaderMetrics = await measureHeader(page);
+    assert.equal(initialHeaderMetrics.actionLabelFontSize, initialHeaderMetrics.actionFontSize,
+      `${vp.name}: CTA label font size must match the parent control before scrolling`);
     const initialHeaderStyleDiagnostic = await page.evaluate(() => {
       const header=document.querySelector(".site-header"),inner=header.querySelector(".header-inner"),action=header.querySelector(".header-action");
       const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,left:r.left,right:r.right,width:r.width}};
@@ -1398,6 +1401,8 @@ try {
     await page.waitForFunction(() => document.querySelector(".site-header")?.classList.contains("is-compact"), null, { timeout: 3000 });
     await page.waitForTimeout(360);
     const compactHeaderMetrics = await measureHeader(page);
+    assert.equal(compactHeaderMetrics.actionLabelFontSize, compactHeaderMetrics.actionFontSize,
+      `${vp.name}: CTA label font size must match the parent control while compact`);
     const compactTouchTargets=verifyHeaderTouchTargets(compactHeaderMetrics,"compact");
     const touchTargetMeasurements={expanded:initialTouchTargets,compact:compactTouchTargets};
     if (vp.width===1440) {
@@ -1566,6 +1571,8 @@ try {
     // Wait for the header controls to complete their return motion before asserting final geometry.
     await page.waitForTimeout(400);
     const restoredHeaderMetrics = await measureHeader(page);
+    assert.equal(restoredHeaderMetrics.actionLabelFontSize, restoredHeaderMetrics.actionFontSize,
+      `${vp.name}: CTA label font size must match the parent control after scroll restoration`);
     const headerRestoreDiagnostic = await page.evaluate(() => {
       const header=document.querySelector(".site-header");
       const inner=header.querySelector(".header-inner");
