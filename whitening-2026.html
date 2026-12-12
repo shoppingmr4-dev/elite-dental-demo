@@ -922,7 +922,7 @@ body,button,input,select,textarea{font-family:var(--body)}
  .site-header .header-action {
   min-height: calc(36px - 1px * var(--header-progress));
   padding-inline: calc(10px - 1px * var(--header-progress));
-  font-size: calc(10.5px - .5px * var(--header-progress));
+  font-size: 10.5px;
   /* Keep the narrow-screen CTA's flex geometry deterministic across scroll restoration. */
   width: calc(83px - 3px * var(--header-progress));
   flex: 0 0 calc(83px - 3px * var(--header-progress));
@@ -984,8 +984,8 @@ body,button,input,select,textarea{font-family:var(--body)}
 }
 @media(max-width:390px) {
  .site-header .header-action > span {
-  font-size:calc(10.5px - .5px * var(--header-progress)) !important;
-  line-height:calc(10.5px - .5px * var(--header-progress)) !important;
+  font-size:10.5px !important;
+  line-height:10.5px !important;
  }
 }
 .site-header .header-action::before {
