@@ -974,9 +974,11 @@ body,button,input,select,textarea{font-family:var(--body)}
 }
 /* Keep the label exactly tied to its parent's responsive typography at every scroll state. */
 .site-header a.header-action > span {
- -webkit-text-size-adjust:100% !important;
- text-size-adjust:100% !important;
+ /* Prevent browser text autosizing from shrinking the label independently of its CTA. */
+ -webkit-text-size-adjust:none !important;
+ text-size-adjust:none !important;
  font:inherit !important;
+ font-size:inherit !important;
  line-height:inherit !important;
 }
 .site-header .header-action::before {
