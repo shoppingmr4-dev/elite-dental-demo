@@ -52,32 +52,59 @@ async function measureHeader(page) {
     const actionLabelElement=actionElement.querySelector(":scope > span");
     const actionLabelStyle=getComputedStyle(actionLabelElement);
     const actionFontStyle=getComputedStyle(actionElement);
-    const matchedFontRules=[];
-    const inspectFontRules=(rules,media=[])=>{
+    const matchedLabelRules=[];
+    const stylesheetDiagnostics=[];
+    const inspectLabelRules=(rules,media=[],sheetIndex=0)=>{
       for(const rule of rules){
-        if(rule.type===CSSRule.MEDIA_RULE){
-          if(matchMedia(rule.conditionText).matches)inspectFontRules(rule.cssRules,[...media,rule.conditionText]);
-        }else if(rule.cssRules){
-          inspectFontRules(rule.cssRules,media);
-        }else if(rule.selectorText && rule.style && rule.style.getPropertyValue("font-size")){
-          try{
-            if(actionLabelElement.matches(rule.selectorText))matchedFontRules.push({
-              selector:rule.selectorText,
-              fontSize:rule.style.getPropertyValue("font-size"),
-              important:rule.style.getPropertyPriority("font-size"),
-              media
-            });
-          }catch{}
+        if(rule.cssRules){
+          let nested=[];
+          try{nested=rule.cssRules}catch(error){stylesheetDiagnostics.push({sheetIndex,nestedRulesError:String(error)})}
+          if(nested.length)inspectLabelRules(nested,[...media,rule.conditionText||rule.name||rule.constructor?.name||"grouping-rule"],sheetIndex);
+        }else if(rule.selectorText && rule.style){
+          let matches=false;
+          try{matches=actionLabelElement.matches(rule.selectorText)}catch(error){}
+          if(matches)matchedLabelRules.push({
+            selector:rule.selectorText,
+            cssText:rule.style.cssText,
+            font:rule.style.getPropertyValue("font"),
+            fontSize:rule.style.getPropertyValue("font-size"),
+            fontSizeImportant:rule.style.getPropertyPriority("font-size"),
+            textSizeAdjust:rule.style.getPropertyValue("text-size-adjust"),
+            webkitTextSizeAdjust:rule.style.getPropertyValue("-webkit-text-size-adjust"),
+            lineHeight:rule.style.getPropertyValue("line-height"),
+            media
+          });
         }
       }
     };
-    for(const sheet of document.styleSheets){try{inspectFontRules(sheet.cssRules)}catch{}}
+    for(const [sheetIndex,sheet] of [...document.styleSheets].entries()){
+      const info={sheetIndex,href:sheet.href,disabled:sheet.disabled,media:sheet.media?.mediaText||""};
+      try{
+        const rules=sheet.cssRules;
+        info.ruleCount=rules.length;
+        inspectLabelRules(rules,[],sheetIndex);
+      }catch(error){info.cssRulesError=String(error)}
+      stylesheetDiagnostics.push(info);
+    }
+    const parentChain=[];
+    for(let node=actionLabelElement;node&&node.nodeType===1;node=node.parentElement){
+      const style=getComputedStyle(node);
+      parentChain.push({tag:node.tagName,className:typeof node.className==="string"?node.className:"",id:node.id,
+        fontSize:style.fontSize,font:style.font,lineHeight:style.lineHeight,zoom:style.zoom,
+        textSizeAdjust:style.getPropertyValue("text-size-adjust"),
+        webkitTextSizeAdjust:style.getPropertyValue("-webkit-text-size-adjust")});
+    }
     const actionFontSize=Number.parseFloat(actionFontStyle.fontSize);
     const actionLabelFontSize=Number.parseFloat(actionLabelStyle.fontSize);
     const actionLabelDiagnostics={
       viewportWidth:window.innerWidth,
       scrollY:window.scrollY,
       headerClass:header.className,
+      actionOuterHTML:actionElement.outerHTML,
+      labelOuterHTML:actionLabelElement.outerHTML,
+      labelMatchesExpectedSelector:actionLabelElement.matches(".site-header .header-action > span"),
+      labelParentIsAction:actionLabelElement.parentElement===actionElement,
+      parentChain,
       actionProgress:actionFontStyle.getPropertyValue("--header-progress"),
       labelProgress:actionLabelStyle.getPropertyValue("--header-progress"),
       actionFontSize:actionFontStyle.fontSize,
@@ -86,7 +113,9 @@ async function measureHeader(page) {
       textSizeAdjust:actionLabelStyle.getPropertyValue("text-size-adjust"),
       webkitTextSizeAdjust:actionLabelStyle.getPropertyValue("-webkit-text-size-adjust"),
       transition:actionLabelStyle.transition,
-      matchedFontRules
+      stylesheetCount:document.styleSheets.length,
+      stylesheetDiagnostics,
+      matchedLabelRules
     };
     const headerProgress=Number.parseFloat(getComputedStyle(header).getPropertyValue("--header-progress"));
     const linkRects=[...document.querySelectorAll("#main-nav a")].filter(link=>getComputedStyle(link).display!=="none").map(rect).sort((a,b)=>a.left-b.left);
