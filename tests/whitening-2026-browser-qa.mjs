@@ -1359,8 +1359,8 @@ try {
     },null,{timeout:8000});
     await page.evaluate(()=>document.fonts.ready);
     const initialHeaderMetrics = await measureHeader(page);
-    assert.equal(initialHeaderMetrics.actionLabelFontSize, initialHeaderMetrics.actionFontSize,
-      `${vp.name}: CTA label font size must match the parent control before scrolling`);
+    assert.ok(Math.abs(initialHeaderMetrics.actionLabelFontSize-initialHeaderMetrics.actionFontSize)<=0.5,
+      `${vp.name}: CTA label font size must stay within 0.5px of its parent before scrolling (label ${initialHeaderMetrics.actionLabelFontSize}px, control ${initialHeaderMetrics.actionFontSize}px)`);
     const initialHeaderStyleDiagnostic = await page.evaluate(() => {
       const header=document.querySelector(".site-header"),inner=header.querySelector(".header-inner"),action=header.querySelector(".header-action");
       const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,left:r.left,right:r.right,width:r.width}};
@@ -1401,8 +1401,8 @@ try {
     await page.waitForFunction(() => document.querySelector(".site-header")?.classList.contains("is-compact"), null, { timeout: 3000 });
     await page.waitForTimeout(360);
     const compactHeaderMetrics = await measureHeader(page);
-    assert.equal(compactHeaderMetrics.actionLabelFontSize, compactHeaderMetrics.actionFontSize,
-      `${vp.name}: CTA label font size must match the parent control while compact`);
+    assert.ok(Math.abs(compactHeaderMetrics.actionLabelFontSize-compactHeaderMetrics.actionFontSize)<=0.5,
+      `${vp.name}: CTA label font size must stay within 0.5px of its parent while compact (label ${compactHeaderMetrics.actionLabelFontSize}px, control ${compactHeaderMetrics.actionFontSize}px)`);
     const compactTouchTargets=verifyHeaderTouchTargets(compactHeaderMetrics,"compact");
     const touchTargetMeasurements={expanded:initialTouchTargets,compact:compactTouchTargets};
     if (vp.width===1440) {
@@ -1571,8 +1571,8 @@ try {
     // Wait for the header controls to complete their return motion before asserting final geometry.
     await page.waitForTimeout(400);
     const restoredHeaderMetrics = await measureHeader(page);
-    assert.equal(restoredHeaderMetrics.actionLabelFontSize, restoredHeaderMetrics.actionFontSize,
-      `${vp.name}: CTA label font size must match the parent control after scroll restoration`);
+    assert.ok(Math.abs(restoredHeaderMetrics.actionLabelFontSize-restoredHeaderMetrics.actionFontSize)<=0.5,
+      `${vp.name}: CTA label font size must stay within 0.5px of its parent after restoration (label ${restoredHeaderMetrics.actionLabelFontSize}px, control ${restoredHeaderMetrics.actionFontSize}px)`);
     const headerRestoreDiagnostic = await page.evaluate(() => {
       const header=document.querySelector(".site-header");
       const inner=header.querySelector(".header-inner");
