@@ -118,6 +118,13 @@ async function measureHeader(page) {
       textSizeAdjust:actionLabelStyle.getPropertyValue("text-size-adjust"),
       webkitTextSizeAdjust:actionLabelStyle.getPropertyValue("-webkit-text-size-adjust"),
       transition:actionLabelStyle.transition,
+      activeAnimations:actionLabelElement.getAnimations().map(animation=>({
+        type:animation.constructor?.name||"",
+        playState:animation.playState,
+        currentTime:animation.currentTime,
+        transitionProperty:animation.transitionProperty||"",
+        effectTiming:animation.effect?.getComputedTiming?.()||null
+      })),
       stylesheetCount:document.styleSheets.length,
       stylesheetDiagnostics,
       matchedLabelRules
@@ -1429,6 +1436,10 @@ try {
         document.fonts.check('700 14px "IBM Plex Sans Arabic"',"اتصل بنا");
     },null,{timeout:8000});
     await page.evaluate(()=>document.fonts.ready);
+    // The reduced-motion stylesheet sets a 0.01ms transition duration globally.
+    // Wait two rendered frames so the initial font-face/style recalculation and any
+    // resulting micro-transition finish before measuring the expanded header.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const initialHeaderMetrics = await measureHeader(page);
     if (vp.width > 720) {
       assert.ok(Math.abs(initialHeaderMetrics.actionLabelFontSize-initialHeaderMetrics.actionFontSize)<=0.5,
