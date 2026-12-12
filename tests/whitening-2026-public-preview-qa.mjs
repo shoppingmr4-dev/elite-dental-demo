@@ -62,7 +62,7 @@ try {
       const demoNote = page.locator("#appointment-demo-note");
       assert.equal(await demoNote.getAttribute("role"), "note",
         "The appointment demo must expose its privacy disclosure as a note");
-      const demoNoteText = (await demoNote.innerText()).replace(/\\s+/g, " ").trim();
+      const demoNoteText = (await demoNote.innerText()).replace(/\s+/g, " ").trim();
       assert.ok(demoNoteText.includes("لا تكتب اسمك أو رقم هاتفك أو أي معلومات شخصية"),
         `The appointment demo must clearly prohibit entering personal information: ${demoNoteText}`);
       assert.equal(await page.locator("#appointment-request-form").getAttribute("aria-describedby"),
