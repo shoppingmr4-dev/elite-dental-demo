@@ -64,6 +64,14 @@ try {
       // The page defers off-screen section rendering with content-visibility:auto.
       // Bring the point-of-use disclosure into the viewport before auditing rendered text.
       await demoNote.scrollIntoViewIfNeeded();
+      // #consultation uses content-visibility:auto. Its intrinsic placeholder can
+      // enter the viewport before Chromium activates the real subtree; boundingBox()
+      // alone therefore does not prove the disclosure text has been rendered.
+      await page.waitForFunction(() => {
+        const note=document.querySelector("#appointment-demo-note");
+        return Boolean(note && note.checkVisibility({contentVisibilityAuto:true}));
+      }, null, {timeout:8000});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const demoNoteBox = await demoNote.boundingBox();
       assert.ok(demoNoteBox && demoNoteBox.y >= 0 && demoNoteBox.y + demoNoteBox.height <= viewport.height,
         "The appointment privacy disclosure must be visible in the viewport when audited");
