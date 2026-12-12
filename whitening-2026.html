@@ -973,11 +973,11 @@ body,button,input,select,textarea{font-family:var(--body)}
  align-self:center;
 }
 /* Keep the label exactly tied to its parent's responsive typography at every scroll state. */
-.site-header .header-action > span {
+.site-header a.header-action > span {
  -webkit-text-size-adjust:100% !important;
  text-size-adjust:100% !important;
- font-size:1em !important;
- line-height:1 !important;
+ font:inherit !important;
+ line-height:inherit !important;
 }
 .site-header .header-action::before {
  content:"";
@@ -2918,7 +2918,16 @@ main > section:not(.hero){
   });
  };
 
-
+ // Establish the measured expanded/compact geometry before the first scroll.
+ // Otherwise the first scroll can apply a late convergence offset after the
+ // browser-QA baseline (and after the user has already seen the expanded header).
+ if(document.fonts&&document.fonts.ready){
+  document.fonts.ready.then(()=>{
+   if(!convergenceMeasured)measureConvergence();
+  });
+ }else{
+  measureConvergence();
+ }
 
  const SCROLL_RANGE=600;
  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
