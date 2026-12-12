@@ -16,25 +16,13 @@ const results = [];
 try {
   for (const viewport of viewports) {
     const context = await browser.newContext({ viewport });
-    // raw.githack shows a one-time anti-phishing confirmation for HTML pages.
-    // This HttpOnly cookie is the service-documented automation bypass.
-    await context.addCookies([{
-      name: "__Http-phish",
-      value: "1",
-      domain: "rawcdn.githack.com",
-      path: "/",
-      httpOnly: true,
-      secure: true,
-      sameSite: "Lax"
-    }]);
-
     const page = await context.newPage();
     const pageErrors = [];
     const localResourceFailures = [];
     page.on("pageerror", error => pageErrors.push(error.message));
     page.on("response", response => {
       try {
-        if (new URL(response.url()).origin === "https://rawcdn.githack.com" && response.status() >= 400) {
+        if (new URL(response.url()).origin === "https://raw.githubusercontent.com" && response.status() >= 400) {
           localResourceFailures.push({ status: response.status(), url: response.url() });
         }
       } catch {}
