@@ -957,6 +957,8 @@ body,button,input,select,textarea{font-family:var(--body)}
 .site-header .header-action {
  position:relative;
  left:4px; /* Slightly inset from the left edge without changing header layout. */
+ -webkit-text-size-adjust:none !important;
+ text-size-adjust:none !important;
  isolation:isolate;
  display:inline-flex;
  align-items:center;
@@ -972,32 +974,13 @@ body,button,input,select,textarea{font-family:var(--body)}
  flex:0 0 auto;
  align-self:center;
 }
-/* Keep the label exactly tied to its parent's responsive typography at every scroll state. */
+/* Inherit the control's responsive font metrics; disable text autosizing on the control itself. */
 .site-header .header-action > span {
- /* Mirror the CTA's exact scroll-linked font curve; do not rely on inherited text autosizing. */
- -webkit-text-size-adjust:100% !important;
- text-size-adjust:100% !important;
+ -webkit-text-size-adjust:none !important;
+ text-size-adjust:none !important;
  font:inherit !important;
- font-size:calc(14px - 2px * var(--header-progress,0)) !important;
+ font-size:inherit !important;
  line-height:inherit !important;
-}
-@media(max-width:720px) {
- .site-header .header-action > span {
-  font-size:calc(11px - 1px * var(--header-progress,0)) !important;
- }
-}
-@media(max-width:390px) {
- .site-header .header-action > span {
-  font-size:calc(10.5px - .5px * var(--header-progress,0)) !important;
- }
-}
-/* Keep desktop and tablet phone CTA labels on the exact same scroll-linked font curve as their control. */
-@media(min-width:721px) {
- .site-header a.header-action.phone-cta > span {
-  font-size:calc(14px - 2px * var(--header-progress,0)) !important;
-  -webkit-text-size-adjust:none !important;
-  text-size-adjust:none !important;
- }
 }
 .site-header .header-action::before {
  content:"";
