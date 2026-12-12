@@ -16,6 +16,17 @@ const results = [];
 try {
   for (const viewport of viewports) {
     const context = await browser.newContext({ viewport });
+    // rawcdn.githack serves an interstitial unless its documented confirmation
+    // cookie is present; preserve HTML parsing by using this static-file host.
+    await context.addCookies([{
+      name: "__Http-phish",
+      value: "1",
+      domain: "rawcdn.githack.com",
+      path: "/",
+      httpOnly: true,
+      secure: true,
+      sameSite: "Lax"
+    }]);
     const page = await context.newPage();
     const pageErrors = [];
     const localResourceFailures = [];
