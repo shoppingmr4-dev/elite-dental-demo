@@ -62,9 +62,17 @@ try {
       const demoNote = page.locator("#appointment-demo-note");
       assert.equal(await demoNote.getAttribute("role"), "note",
         "The appointment demo must expose its privacy disclosure as a note");
+      // The page defers off-screen section rendering with content-visibility:auto.
+      // Bring the point-of-use disclosure into the viewport before auditing rendered text.
+      await demoNote.scrollIntoViewIfNeeded();
+      const demoNoteBox = await demoNote.boundingBox();
+      assert.ok(demoNoteBox && demoNoteBox.y >= 0 && demoNoteBox.y + demoNoteBox.height <= viewport.height,
+        "The appointment privacy disclosure must be visible in the viewport when audited");
       const demoNoteText = (await demoNote.innerText()).replace(/\s+/g, " ").trim();
       assert.ok(demoNoteText.includes("لا تكتب اسمك أو رقم هاتفك أو أي معلومات شخصية"),
         `The appointment demo must clearly prohibit entering personal information: ${demoNoteText}`);
+      await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+      await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 3000 });
       assert.equal(await page.locator("#appointment-request-form").getAttribute("aria-describedby"),
         "appointment-demo-note", "The form must be programmatically associated with its privacy disclosure");
       assert.equal(await page.locator("#appointment-request-form input, #appointment-request-form textarea").count(), 0,
