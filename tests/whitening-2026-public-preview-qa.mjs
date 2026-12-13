@@ -258,9 +258,9 @@ try {
       {number:"05",label:"السلامة والملاءمة",context:"paper"},
       {number:"06",label:"رعاية تبدأ بالفهم",context:"paper"},
       {number:"07",label:"آراء المرضى",context:"canvas"},
-      {number:"08",label:"الموقع وطرق الوصول",context:"paper"},
+      {number:"08",label:"تصوّر مكاني تجريبي",context:"paper"},
       {number:"09",label:"الأسئلة الشائعة",context:"canvas"},
-      {number:"10",label:"طلب الموعد",context:"dark"}
+      {number:"10",label:"معاينة تفاعلية",context:"dark"}
     ], `${viewport.name}: immutable preview does not render the complete approved ten-marker system`);
     assert.ok(initial.markerSystem.markers.every(marker=>marker.numberWidth>=10&&marker.numberWidth<=22&&
       marker.numberHeight>=12&&marker.numberHeight<=18&&marker.numberBorder==="0px"&&
