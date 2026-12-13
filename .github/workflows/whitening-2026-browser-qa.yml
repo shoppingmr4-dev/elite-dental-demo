@@ -279,6 +279,71 @@ jobs:
           PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
         run: node tests/whitening-2026-public-preview-qa.mjs
 
+      - name: Run three independent Lighthouse audits against the immutable public mobile preview
+        env:
+          PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
+        run: |
+          mkdir -p artifacts/whitening-2026/lighthouse-public
+          CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome | head -n 1)"
+          if [ -z "$CHROME_PATH" ] || [ ! -x "$CHROME_PATH" ]; then
+            echo "Playwright Chromium executable could not be resolved for public Lighthouse."
+            exit 1
+          fi
+          export CHROME_PATH
+          for run in 1 2 3; do
+            npx --yes lighthouse@13.6.0 "$PUBLIC_PREVIEW_URL" \
+              --form-factor=mobile \
+              --throttling-method=devtools \
+              --throttling.rttMs=150 \
+              --throttling.throughputKbps=1638.4 \
+              --throttling.uploadThroughputKbps=768 \
+              --throttling.cpuSlowdownMultiplier=4 \
+              --screenEmulation.mobile=true \
+              --screenEmulation.width=390 \
+              --screenEmulation.height=844 \
+              --screenEmulation.deviceScaleFactor=1 \
+              --extra-headers='{"Cookie":"__Http-phish=1"}' \
+              --only-categories=performance,accessibility,best-practices,seo \
+              --output=json \
+              --output-path="artifacts/whitening-2026/lighthouse-public/public-mobile-$run.json" \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          done
+          node --input-type=module <<'NODE'
+          import { readFile, appendFile } from "node:fs/promises";
+          const rows = [];
+          for (let run = 1; run <= 3; run++) {
+            const json = JSON.parse(await readFile(`artifacts/whitening-2026/lighthouse-public/public-mobile-${run}.json`, "utf8"));
+            const row = {
+              run,
+              requestedUrl: json.requestedUrl,
+              finalDisplayedUrl: json.finalDisplayedUrl,
+              lighthouseVersion: json.lighthouseVersion,
+              formFactor: json.configSettings.formFactor,
+              performance: Math.round(json.categories.performance.score * 100),
+              accessibility: Math.round(json.categories.accessibility.score * 100),
+              bestPractices: Math.round(json.categories["best-practices"].score * 100),
+              seo: Math.round(json.categories.seo.score * 100),
+              lcpMs: json.audits["largest-contentful-paint"].numericValue,
+              fcpMs: json.audits["first-contentful-paint"].numericValue,
+              tbtMs: json.audits["total-blocking-time"].numericValue,
+              cls: json.audits["cumulative-layout-shift"].numericValue
+            };
+            if (row.finalDisplayedUrl !== row.requestedUrl || !row.finalDisplayedUrl.includes("rawcdn.githack.com")) {
+              throw new Error(`Public Lighthouse run ${run} did not audit the immutable public preview: ${JSON.stringify(row)}`);
+            }
+            rows.push(row);
+          }
+          const lines = [
+            "## Public immutable preview — three independent mobile Lighthouse reports",
+            "",
+            "| Run | Performance | Accessibility | Best Practices | SEO | LCP | FCP | TBT | CLS |",
+            "|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+            ...rows.map(r => `| ${r.run} | ${r.performance} | ${r.accessibility} | ${r.bestPractices} | ${r.seo} | ${Math.round(r.lcpMs)} ms | ${Math.round(r.fcpMs)} ms | ${Math.round(r.tbtMs)} ms | ${r.cls.toFixed(4)} |`)
+          ].join("\\n");
+          console.log(lines);
+          await appendFile(process.env.GITHUB_STEP_SUMMARY, "\\n" + lines + "\\n\\n```json\\n" + JSON.stringify(rows, null, 2) + "\\n```\\n");
+          NODE
+
       - name: Capture three real Chrome performance traces from the immutable public mobile preview
         env:
           PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
