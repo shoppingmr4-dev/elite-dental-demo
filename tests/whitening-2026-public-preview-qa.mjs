@@ -10,6 +10,8 @@ const viewports = [
   { name: "desktop-1440", width: 1440, height: 900 }
 ];
 
+const ctaAuditViewport = { name: "tablet-768", width: 768, height: 800 };
+
 const browser = await chromium.launch({ headless: true });
 const results = [];
 
@@ -371,6 +373,36 @@ try {
     console.log(`[PASS] ${viewport.name}: public URL rendered complete RUWA page; assets, RTL and synchronized header passed.`);
     await context.close();
   }
+  const context = await browser.newContext({ viewport: ctaAuditViewport });
+  await context.addCookies([{
+    name: "__Http-phish", value: "1", domain: "rawcdn.githack.com", path: "/",
+    httpOnly: true, secure: true, sameSite: "Lax"
+  }]);
+  const page = await context.newPage();
+  const response = await page.goto(previewUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+  assert.ok(response && response.ok(), "tablet-768: public preview did not return HTTP 2xx");
+  await page.waitForSelector(".header-action > span", { state: "visible", timeout: 30000 });
+  await page.evaluate(() => document.fonts.ready);
+  const ctaTypography = await page.evaluate(() => {
+    const parent = document.querySelector(".header-action");
+    const label = parent?.querySelector(":scope > span");
+    if (!parent || !label) return null;
+    const parentStyle = getComputedStyle(parent);
+    const labelStyle = getComputedStyle(label);
+    return {
+      parentFontSizePx: Number.parseFloat(parentStyle.fontSize),
+      labelFontSizePx: Number.parseFloat(labelStyle.fontSize),
+      differencePx: Math.abs(Number.parseFloat(parentStyle.fontSize) - Number.parseFloat(labelStyle.fontSize)),
+      parentFontFamily: parentStyle.fontFamily,
+      labelFontFamily: labelStyle.fontFamily
+    };
+  });
+  assert.ok(ctaTypography, "tablet-768: CTA parent or direct label was not found");
+  assert.ok(ctaTypography.differencePx <= 0.5,
+    `tablet-768: CTA parent/label font-size difference exceeds 0.5px: ${JSON.stringify(ctaTypography)}`);
+  results.push({ ...ctaAuditViewport, ctaTypography });
+  console.log(`[PASS] tablet-768: CTA parent/label font-size difference ${ctaTypography.differencePx}px.`);
+  await context.close();
 } finally {
   await browser.close();
 }
