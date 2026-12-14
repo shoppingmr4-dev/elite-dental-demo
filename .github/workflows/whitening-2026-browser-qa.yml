@@ -306,6 +306,7 @@ jobs:
               --only-categories=performance,accessibility,best-practices,seo \
               --output=json \
               --output-path="artifacts/whitening-2026/lighthouse-public/public-mobile-$run.json" \
+              --save-assets \
               --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
           done
           node --input-type=module <<'NODE'
