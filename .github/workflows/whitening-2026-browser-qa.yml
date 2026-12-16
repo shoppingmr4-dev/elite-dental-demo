@@ -279,6 +279,11 @@ jobs:
           PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
         run: node tests/whitening-2026-public-preview-qa.mjs
 
+      - name: Compare immutable Hero delivery origins and attribute public layout shifts
+        env:
+          PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
+        run: node tests/whitening-2026-cdn-cls-forensics.mjs
+
       - name: Run three independent Lighthouse audits against the immutable public mobile preview
         env:
           PUBLIC_PREVIEW_URL: https://rawcdn.githack.com/${{ github.repository }}/${{ github.event.pull_request.head.sha || github.sha }}/whitening-2026.html
