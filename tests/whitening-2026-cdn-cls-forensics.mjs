@@ -40,6 +40,12 @@ async function test(origin,vp,run,cache){
  if(origin.url)await page.route("**"+path,r=>r.continue({url:origin.url}));
  const imageResponses=[];
  page.on("response",async r=>{if(r.url().includes(path)&&r.request().resourceType()==="image"){try{const b=await r.body();imageResponses.push({url:r.url(),status:r.status(),bytes:b.length,sha256:createHash("sha256").update(b).digest("hex"),contentType:r.headers()["content-type"]||""});}catch(e){imageResponses.push({error:String(e)});}}});
+ if(cache==="warm"){
+  const prime=await page.goto(base,{waitUntil:"load",timeout:90000});
+  if(!prime?.ok())throw new Error("Warm-cache priming navigation failed");
+  await page.waitForTimeout(1500);
+  net.requests.length=0;net.responses.length=0;net.finished.length=0;imageResponses.length=0;
+ }
  const start=Date.now(),resp=await page.goto(base,{waitUntil:"load",timeout:90000});
  if(!resp?.ok())throw new Error("Preview failed: "+origin.id+" "+vp.id);
  await page.waitForTimeout(2500);
