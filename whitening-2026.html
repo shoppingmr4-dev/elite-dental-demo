@@ -1823,6 +1823,14 @@ main > section:not(.hero){
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  .reviews-grid > .review-card:hover{translate:0 -4px!important}
 }
+
+/* RUWA refinement: reduce only the outer header container height. */
+.site-header{height:64px!important}
+.site-header .header-inner{height:64px!important}
+@media(max-width:720px){
+ .site-header{height:58px!important}
+ .site-header .header-inner{height:58px!important}
+}
 </style>
 
 <!-- GSAP is loaded on demand for desktop only; mobile never downloads the animation runtime. -->
